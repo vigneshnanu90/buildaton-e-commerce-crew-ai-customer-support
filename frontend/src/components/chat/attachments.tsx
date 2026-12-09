@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CheckCircle2, ChevronRight, DatabaseZap, FileText, Hourglass, Loader2, MapPin, PackageX, ShieldQuestion } from "lucide-react";
+import { CheckCircle2, ChevronRight, Trash2, DatabaseZap, FileText, Hourglass, Loader2, MapPin, PackageX, ShieldQuestion } from "lucide-react";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api/http";
-import type { ActionResult, ChatAttachment, Order, PendingAction } from "@/lib/types";
+import type { ActionResult, Cart, ChatAttachment, Order, PendingAction } from "@/lib/types";
 import { money } from "@/lib/format";
 import { ProductCard } from "../products";
 import { LearnedChip, MatchChip, PaymentPill, StatusPill } from "../ui";
 import { OrderTimeline } from "../order-timeline";
 import { EscalationForm, TicketConfirmation } from "../escalation-form";
-import { useChat } from "../providers";
+import { useCart, useChat } from "../providers";
 
 /** Event the home page listens for: show this order on the Live Tracking road and scroll there. */
 export const TRACK_ORDER_EVENT = "nova:track-order";
@@ -51,23 +51,7 @@ export function Attachment({ a }: { a: ChatAttachment }) {
         </div>
       );
     case "cart":
-      return (
-        <div className="rounded-xl border border-line bg-white/[0.03] p-3">
-          <ul className="space-y-2">
-            {a.cart.items.map((i) => (
-              <li key={i.item_id} className="flex items-center gap-2 text-sm">
-                <span className="text-lg">{i.image}</span>
-                <span className="flex-1 truncate">{i.name} <span className="text-muted">× {i.quantity}</span></span>
-                <span>{money(i.price * i.quantity)}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-sm">
-            <span className="text-muted">Subtotal</span><span className="font-semibold">{money(a.cart.subtotal)}</span>
-          </div>
-          <Link href="/cart" className="mt-2 block text-center text-sm text-violet hover:underline">Open cart</Link>
-        </div>
-      );
+      return <CartCard cart={a.cart} />;
     case "faq": {
       const top = a.faqs[0];
       if (a.used === false) // the agent answered from general knowledge: these FAQs are only related
@@ -215,6 +199,59 @@ function ConfirmActionCard({ action, order }: { action: PendingAction; order: Or
         </>
       )}
       {error && <p className="mt-2 text-xs text-amber" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+/** The cart under a reply. Each item has a remove button, so the customer can take it out with one click
+ *  (same DELETE /api/cart/items/{id} as the Cart page; the header badge and Cart page update too). */
+function CartCard({ cart: initial }: { cart: Cart }) {
+  const { setCart } = useCart();
+  const [cart, setLocal] = useState(initial);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const remove = async (item_id: string, name: string) => {
+    setBusy(item_id);
+    setError(null);
+    try {
+      const next = await api.removeCartItem(item_id);
+      setLocal(next); setCart(next); setRemoved(name);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) { // already gone (removed on another page): show the cart as it is
+        const next = await api.getCart().catch(() => null);
+        if (next) { setLocal(next); setCart(next); }
+      } else setError(e instanceof ApiError && e.status !== 0 ? e.message : "Couldn't reach the store. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <div className="rounded-xl border border-line bg-white/[0.03] p-3" data-testid="cart-card">
+      {cart.items.length === 0 ? (
+        <p className="text-sm text-muted">Your cart is empty.</p>
+      ) : (
+        <ul className="space-y-2">
+          {cart.items.map((i) => (
+            <li key={i.item_id} className="flex items-center gap-2 text-sm">
+              <span className="text-lg">{i.image}</span>
+              <span className="flex-1 truncate">{i.name} <span className="text-muted">× {i.quantity}</span></span>
+              <span>{money(i.price * i.quantity)}</span>
+              <button onClick={() => remove(i.item_id, i.name)} disabled={busy !== null}
+                aria-label={`Remove ${i.name}`} title="Remove from cart"
+                className="grid size-7 place-items-center rounded-lg text-muted transition hover:bg-[#e5484d]/15 hover:text-[#ff8a8d] disabled:opacity-40">
+                {busy === i.item_id ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {removed && <p className="mt-2 text-xs text-mint" role="status">Removed {removed} from your cart.</p>}
+      {error && <p className="mt-2 text-xs text-amber" role="alert">{error}</p>}
+      <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-sm">
+        <span className="text-muted">Subtotal</span><span className="font-semibold">{money(cart.subtotal)}</span>
+      </div>
+      <Link href="/cart" className="mt-2 block text-center text-sm text-violet hover:underline">Open cart</Link>
     </div>
   );
 }

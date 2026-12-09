@@ -24,6 +24,7 @@ For a step-by-step walk through every happy and unhappy path the backend handles
 - **Streaming replies:** the chat uses `POST /api/chat/stream`. The Live Route lights each agent and data store as the agents reach it, and the reply is written into the chat as the model produces it.
 - **Chat:** the "Ask Nova" icon in the bottom corner opens the chat, docked on the right on desktop (full screen on mobile), with a close button. A mini Live Route sits at the top of the chat.
 - **Live Route:** follows your real chat. Each question lights You → Safety gate → Managing → specialist → data store once, continuing from Managing when the reply arrives instead of starting over. The specialist shows that reply's token use (`tokens · calls`). Sending a question scrolls the Live Route into view only if it isn't already on screen.
+- **Cards you can act on:** the cart card under a reply has a remove button on each item (the header badge and Cart page update at once); a cancel or delete shows **Confirm** / **Keep my order**.
 - **Tracker:** a reply about one order shows that order on the road, without scrolling the page. "View on tracker" on an order card takes you there.
 
 ## Token use

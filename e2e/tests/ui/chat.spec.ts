@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { cartRows, readSheet, resetData } from "../../helpers/data";
+import { API_URL } from "../../helpers/env";
 import { tc } from "../../helpers/tc";
 import { askNova, cartLink, chatPanel, flowNode, openChat } from "../../helpers/ui";
 
@@ -200,4 +201,29 @@ tc("UI-CHAT-11", "A streamed reply is read from Server-Sent Events", {
   await panel.locator("#chat-input").fill("And shipping?");
   await panel.getByRole("button", { name: "Send" }).click();
   await expect(panel.getByRole("alert")).toContainText("something went wrong on our side");
+});
+
+tc("UI-CHAT-12", "Remove a product straight from the cart card in the chat", {
+  type: "positive", req: ["REQ-UI", "REQ-CART"],
+  expected: "The sample cart (water bottle ×1, socks ×2) shows a remove button per item; removing the bottle deletes its row in cart.xlsx, leaves one item on the card, the header badge drops from 3 to 2, and 'Removed …' is shown",
+}, async ({ page, request }) => {
+  const cart = await (await request.get(`${API_URL}/api/cart`)).json();
+  expect(cart.items).toHaveLength(2);
+  await expect(cartLink(page)).toContainText("3");
+  const sse = `event: done\ndata: ${JSON.stringify({ message_id: "m1", reply: "Which item would you like to remove?", agent: "order",
+    tool: "cart", engine: "agents", route: ["managing_agent", "order_agent"], attachments: [{ type: "cart", cart }], suggestions: [] })}\n\n`;
+  await page.route("**/api/chat/stream", (route) => route.fulfill({ status: 200, contentType: "text/event-stream", body: sse }));
+  const panel = await openChat(page);
+  await panel.locator("#chat-input").fill("Remove an item");
+  await panel.getByRole("button", { name: "Send" }).click();
+
+  const card = panel.getByTestId("cart-card");
+  const first = cart.items[0];
+  await card.getByRole("button", { name: `Remove ${first.name}` }).click();
+  await expect(card.getByRole("status")).toContainText(`Removed ${first.name}`);
+  await expect(card.getByRole("listitem")).toHaveCount(1);
+  await expect(cartLink(page)).toContainText("2");
+  const rows = await cartRows();
+  expect(rows).toHaveLength(1);
+  expect(rows.some((r) => r.item_id === first.item_id)).toBe(false);
 });
