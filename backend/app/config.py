@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     # are kept. Restore with scripts/backup.py restore <name>.
     backup_interval_h: float = 24
     backup_keep: int = 7
+    # Off-machine copy: every backup is also written, encrypted (Fernet: AES-128 + HMAC), as one file to
+    # BACKUP_COPY_DIR, e.g. a synced cloud folder or a network share. Generate the key with
+    # `python scripts/backup.py keygen` and keep it somewhere else too: without it the copies can't be read.
+    backup_copy_dir: Path | None = None
+    backup_encryption_key: str = ""
     # Cancelling or deleting an order from chat waits for the customer to press Confirm on a card;
     # an unconfirmed request expires after this many minutes.
     action_confirm_minutes: int = 15

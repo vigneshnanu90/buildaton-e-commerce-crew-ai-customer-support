@@ -45,9 +45,13 @@ def agents(monkeypatch):
     return script
 
 
+LONG_REPLY = ("Your Travel Backpack is out for delivery with BlueDart and should reach you by 8 pm today. Y"
+              "ou can follow it on the tracker below.")
+
+
 def test_stream_reports_steps_then_text_then_the_response(client, agents):
     agents(call("transfer_to_order_agent"), call("get_order", order_id="NV558721"),
-           text("Your Travel Backpack is out for delivery."))
+           text(LONG_REPLY))
     r = client.post("/api/chat/stream", json={"conversation_id": "st1", "message": "Where is order NV558721?"})
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
     evs = events(r.text)
@@ -59,10 +63,12 @@ def test_stream_reports_steps_then_text_then_the_response(client, agents):
     assert {"type": "step", "agent": "managing", "handoff": "order"} in steps
     assert {"type": "step", "agent": "order", "tool": "get_order", "source": "orders_xlsx", "error": False} in steps
     streamed = "".join(d["text"] for e, d in evs if e == "delta")
-    assert streamed.strip() == "Your Travel Backpack is out for delivery."
+    # the draft holds back its last ~40 characters until the reply is complete (StreamMasker), so the
+    # streamed text is the start of the reply and the final message has all of it
+    assert streamed and LONG_REPLY.startswith(streamed) and len(streamed) >= len(LONG_REPLY) - 60
     assert names.index("delta") > max(i for i, n in enumerate(names) if n == "step")  # text after the tool call
     done = evs[-1][1]
-    assert done["reply"] == "Your Travel Backpack is out for delivery."
+    assert done["reply"] == LONG_REPLY
     assert done["route"] == ["managing_agent", "order_agent"] and done["tool"] == "orders_xlsx"
     assert done["attachments"][0]["order"]["order_id"] == "NV558721"
 

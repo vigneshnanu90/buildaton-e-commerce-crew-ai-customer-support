@@ -20,6 +20,7 @@ category, the rule that fired and an excerpt with digits of card/SSN numbers mas
 
 import logging
 import re
+import threading
 from dataclasses import dataclass
 
 from app.config import get_settings
@@ -107,6 +108,39 @@ def redact(text: str) -> tuple[str, int]:
         text, n = pattern.subn(repl, text)
         count += n
     return text, count
+
+
+class StreamMasker:
+    """Masks a reply that arrives in pieces (SSE deltas) before any piece is shown.
+
+    Text is released only up to a space at least HOLD characters before the end of what has arrived,
+    so a card number, CVV or password phrase (all shorter than HOLD) is always complete, and masked,
+    before any of it is sent; a key or password is a single word, released only once the space after it
+    has arrived. The rest comes with the final message, which is masked as a whole."""
+
+    HOLD = 40
+
+    def __init__(self) -> None:
+        self._raw = ""
+        self._sent = ""
+        self._lock = threading.Lock()
+
+    def feed(self, piece: str) -> str:
+        """The masked text that is now safe to show ("" = hold it for now)."""
+        with self._lock:
+            self._raw += piece
+            masked = redact(self._raw)[0]
+            limit = len(masked) - self.HOLD
+            if limit <= 0:  # a negative end would count from the end of the string
+                return ""
+            cut = max(masked.rfind(" ", 0, limit), masked.rfind("\n", 0, limit))
+            if cut < len(self._sent):
+                return ""
+            ready = masked[: cut + 1]
+            if not ready.startswith(self._sent):  # masking changed text already shown: stop, the final reply follows
+                return ""
+            out, self._sent = ready[len(self._sent):], ready
+            return out
 
 
 def mask(text: str, limit: int = 160) -> str:

@@ -137,8 +137,14 @@ async def stream_message(req: ChatRequest, checked: Checked) -> AsyncIterator[st
     events go through a queue on this event loop."""
     loop = asyncio.get_running_loop()
     queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
+    masker = safety_service.StreamMasker()  # the draft is masked too, not only the final reply
 
     def emit(event: dict[str, Any]) -> None:
+        if event.get("type") == "delta":
+            text = masker.feed(event.get("text", ""))
+            if not text:
+                return
+            event = {**event, "text": text}
         loop.call_soon_threadsafe(queue.put_nowait, event)
 
     if not checked.refusal:

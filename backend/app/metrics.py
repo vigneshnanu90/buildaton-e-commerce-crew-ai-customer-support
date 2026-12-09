@@ -36,6 +36,7 @@ _HELP = {
     "novashop_learned_faqs_total": "Answers the Support Agent tried to save",
     "novashop_http_responses_total": "HTTP responses by method and status class",
     "novashop_replies_masked_total": "Card numbers, passwords or keys masked in replies before sending",
+    "novashop_backup_copies_total": "Encrypted off-machine backup copies by result",
 }
 
 Labels = tuple[tuple[str, str], ...]

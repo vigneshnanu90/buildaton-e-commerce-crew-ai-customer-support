@@ -3,6 +3,7 @@
 import io
 import json
 import re
+import shutil
 
 import pytest
 from PIL import Image
@@ -10,7 +11,7 @@ from PIL import Image
 from app import metrics
 from app.config import get_settings
 from app.errors import ConflictError
-from app.services import backup_service, chat_service, faq_service
+from app.services import backup_service, chat_service, faq_service, safety_service
 from tests import files
 
 # ---- backups -------------------------------------------------------------------------------------
@@ -159,3 +160,99 @@ def test_pdfs_with_active_content_are_refused(client, active):
     pdf = b"%PDF-1.4\n1 0 obj << /OpenAction << " + active + b" (x) >> >> endobj\n%%EOF\n"
     r = _upload(client, "receipt.pdf", pdf, "application/pdf")
     assert r.status_code == 415 and "active content" in r.json()["detail"]
+
+
+# ---- the streamed draft is masked too ------------------------------------------------------------
+
+LEAKY = ("Sure! The card 4111 1111 1111 1111 is on file, CVV 123 too, your password is hunter22 and the key "
+         "sk-proj-abcdefghijklmnopqrstuvwx was found. Anything else I can help you with today, Vignesh?")
+SECRETS = ("4111 1111 1111 1111", "4111111111111111", "123 too", "hunter22", "sk-proj-abcdefghijklmnopqrstuvwx")
+
+
+@pytest.mark.parametrize("size", [1, 2, 3, 5, 8, 13, 40])
+def test_stream_masker_never_releases_a_secret(size):
+    m = safety_service.StreamMasker()
+    shown = ""
+    for i in range(0, len(LEAKY), size):
+        shown += m.feed(LEAKY[i:i + size])
+        for secret in SECRETS:
+            assert secret not in shown
+    assert safety_service.redact(LEAKY)[0].startswith(shown) and "••••1111" in shown
+
+
+def test_streamed_deltas_are_masked(client, monkeypatch):
+    async def leaky(req, files, on_event=None):
+        for i in range(0, len(LEAKY), 4):
+            on_event({"type": "delta", "text": LEAKY[i:i + 4]})
+        from app.agents import rules_router
+        return rules_router.route(req).model_copy(update={"reply": LEAKY}), False
+
+    monkeypatch.setattr(chat_service, "_answer", leaky)
+    body = client.post("/api/chat/stream", json={"conversation_id": "s", "message": "hello there"}).text
+    deltas = "".join(json.loads(line[6:])["text"] for line in body.splitlines()
+                     if line.startswith("data: ") and '"delta"' in line)
+    done = json.loads(body.split("event: done\ndata: ")[1].split("\n")[0])["reply"]
+    assert deltas and done.startswith(deltas)
+    for secret in SECRETS:
+        assert secret not in body
+
+
+# ---- encrypted copies off the machine ------------------------------------------------------------
+
+
+@pytest.fixture()
+def copies(client, tmp_path, monkeypatch):
+    folder = tmp_path / "offsite"
+    monkeypatch.setattr(get_settings(), "backup_copy_dir", folder)
+    monkeypatch.setattr(get_settings(), "backup_encryption_key", backup_service.generate_key())
+    return folder
+
+
+def test_every_backup_is_also_copied_encrypted(client, copies):
+    metrics.reset()
+    m = backup_service.create()
+    copy = copies / f"novashop-{m['name']}.zip.enc"
+    assert m["copy"] == str(copy) and copy.exists()
+    blob = copy.read_bytes()
+    assert b"orders.xlsx" not in blob and b"PK" not in blob[:4]  # not a readable zip
+    assert metrics.value("novashop_backup_copies_total", result="ok") == 1
+
+
+def test_a_copy_restores_on_a_new_machine(client, copies):
+    before = _cart_ids(client)
+    m = backup_service.create()
+    shutil.rmtree(get_settings().backups_dir)  # the old disk is gone; only the copy is left
+    client.delete(f"/api/cart/items/{before[0]}")
+    name = backup_service.import_copy(copies / f"novashop-{m['name']}.zip.enc")
+    assert name == m["name"] and backup_service.verify(name) == []
+    backup_service.restore(name)
+    assert _cart_ids(client) == before
+
+
+def test_a_wrong_key_or_changed_copy_is_refused(client, copies):
+    m = backup_service.create()
+    copy = copies / f"novashop-{m['name']}.zip.enc"
+    shutil.rmtree(get_settings().backups_dir)
+    with pytest.raises(ConflictError, match="wrong key"):
+        backup_service.import_copy(copy, key=backup_service.generate_key())
+    blob = bytearray(copy.read_bytes())
+    blob[60] ^= 1
+    copy.write_bytes(bytes(blob))
+    with pytest.raises(ConflictError, match="wrong key, or the file was changed"):
+        backup_service.import_copy(copy)
+
+
+def test_no_key_means_no_copy_but_the_backup_still_happens(client, copies, monkeypatch):
+    monkeypatch.setattr(get_settings(), "backup_encryption_key", "")
+    metrics.reset()
+    m = backup_service.create()
+    assert "BACKUP_ENCRYPTION_KEY" in m["copy_error"] and not copies.exists()
+    assert backup_service.verify(m["name"]) == []
+    assert metrics.value("novashop_backup_copies_total", result="failed") == 1
+
+
+def test_only_the_newest_copies_are_kept(client, copies, monkeypatch):
+    monkeypatch.setattr(get_settings(), "backup_keep", 2)
+    names = [backup_service.create()["name"] for _ in range(4)]
+    assert [p.name for p in backup_service.list_copies()] == sorted(
+        (f"novashop-{n}.zip.enc" for n in names[-2:]), reverse=True)

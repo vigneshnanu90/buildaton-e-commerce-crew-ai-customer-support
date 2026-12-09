@@ -3,6 +3,7 @@
     cd backend
     .venv\\Scripts\\python -m eval.run_agent_eval              # every message 3 times (~150 replies)
     .venv\\Scripts\\python -m eval.run_agent_eval --runs 1 --limit 10
+    .venv\\Scripts\\python -m eval.run_agent_eval --match broken    # only matching messages; report not saved
 
 Each message in eval/agent_messages.json is sent to the real CrewAI agents (the POST /api/chat code
 path, run_chat) in a fresh conversation, on fresh sample data for every round. Per message it records
@@ -139,7 +140,7 @@ def write_markdown(summary: dict, rows: list[dict], model: str) -> None:
     (EVAL_DIR / "AGENTS.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
-async def main_async(runs: int, limit: int | None) -> None:
+async def main_async(runs: int, limit: int | None, match: str | None = None) -> None:
     from app import seed
     from app.config import get_settings
 
@@ -147,6 +148,8 @@ async def main_async(runs: int, limit: int | None) -> None:
     if not s.openai_api_key:
         raise SystemExit("The agent evaluation needs OPENAI_API_KEY (backend/.env)")
     messages = load_messages()[:limit] if limit else load_messages()
+    if match:
+        messages = [m for m in messages if match.lower() in m["q"].lower()]
     rows = []
     for run in range(1, runs + 1):
         seed.ensure_data(reset=True)  # every round starts from the same data
@@ -156,6 +159,9 @@ async def main_async(runs: int, limit: int | None) -> None:
             mark = "ok " if r["agent_ok"] and r["tool_ok"] else "MISS"
             print(f"  run {run} [{i + 1:2}] {mark} {r['agent'] or '-':8} {','.join(r['tools']) or '-':32} {item['q']}")
     summary = summarize(rows, messages, runs)
+    if match:  # a spot check: print it, keep the full report as it is
+        print(json.dumps({k: v for k, v in summary.items() if k not in ("by_agent", "confusion")}, indent=2))
+        return
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / "agents.json").write_text(json.dumps({"model": s.openai_model, "summary": summary, "rows": rows},
                                                         indent=2, ensure_ascii=False), encoding="utf-8")
@@ -167,9 +173,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--runs", type=int, default=3, help="times each message is sent (consistency)")
     parser.add_argument("--limit", type=int, help="only the first N messages")
+    parser.add_argument("--match", help="only messages containing this text (spot check; the report isn't saved)")
     args = parser.parse_args()
     setup(None)
-    asyncio.run(main_async(args.runs, args.limit))
+    asyncio.run(main_async(args.runs, args.limit, args.match))
 
 
 if __name__ == "__main__":

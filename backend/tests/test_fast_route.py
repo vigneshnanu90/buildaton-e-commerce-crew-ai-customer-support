@@ -27,6 +27,12 @@ from tests.test_agents import ScriptedLLM, call, text
     ("My parcel for order NV558721 arrived damaged. Please email your support team about it right away, "
      "don't show me a form.", SUPPORT),
     ("Contact customer service about order NV553104", SUPPORT),
+    # damage reports go to Support (returns + escalation), even with "my parcel" or an order ID
+    ("my parcel came broken, what do I do", SUPPORT),
+    ("Order NV558721 arrived damaged", SUPPORT),
+    ("I got the wrong size in my order", SUPPORT),
+    ("The power bank stopped working after a week", SUPPORT),
+    ("Remove the broken charger from my cart", ORDER),  # a cart change stays with the Order Agent
     ("Does the support team reply on weekends?", None),  # a question about support, not a request
     # left to the Managing Agent's LLM
     ("Hi there!", None),

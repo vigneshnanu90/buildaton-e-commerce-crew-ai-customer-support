@@ -6,6 +6,7 @@ tool. For an unmistakable message that call always picks the same specialist, so
     order ID, "my order(s)", "my cart", add to / remove from the cart     -> Order Agent
     a person / human / real agent, "email your support team", or
     "... policy" (no order ID)                                             -> Support Agent
+    a damaged, broken, wrong or missing item (not a cart change)          -> Support Agent
 
 Anything else goes to the Managing Agent's LLM as before: greetings and small talk, off-topic
 questions, follow-ups ("remove it"), general how-to questions, complaints, and mixed messages that
@@ -32,11 +33,20 @@ _GENERAL = re.compile(r"\b(refund|refunds|return|returns|warranty|exchange|how d
                       r"what does .+ mean|payment methods?|password|account)\b")
 
 
+# a damaged, broken, wrong or missing item: returns policy and an escalation, so the Support Agent
+# (eval/AGENTS.md: "my parcel came broken" went to the Order Agent through "my parcel")
+_DAMAGE = re.compile(r"\b(broken|damaged|defective|faulty|cracked|smashed|shattered|torn|leaking|dented|"
+                     r"(stopped|not|isn't|doesn't|won't) work(ing|s)?|wrong (item|size|colou?r|product|order)|"
+                     r"missing (part|parts|item|items|piece|pieces))\b")
+
+
 def fast_route(message: str) -> str | None:
     """The specialist for an obvious message, or None to let the Managing Agent's LLM decide."""
     text = " ".join(message.lower().split())
     if _HUMAN.search(text):
         return SUPPORT  # the Managing prompt's rule: a person -> Support, even with an order ID
+    if _DAMAGE.search(text) and not _CART_ACTION.search(text):
+        return SUPPORT  # returns policy, then the escalation form (Managing prompt: damage -> Support)
     orderish = bool(_ORDER_ID.search(text) or _MINE.search(text) or _CART_ACTION.search(text))
     if orderish and not _GENERAL.search(text) and not _POLICY.search(text):
         return ORDER

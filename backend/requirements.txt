@@ -5,6 +5,7 @@ pydantic>=2.7
 pydantic-settings>=2.3
 openpyxl>=3.1
 pillow>=11  # uploaded photos are re-saved without metadata (upload_service)
+cryptography>=43  # encrypted off-machine backup copies (backup_service)
 
 # multi-agent (Managing / Order / Support agents): CrewAI agents, crews and a flow, on OpenAI.
 # (The earlier AutoGen version is kept on the backup/autogen-implementation branch.)

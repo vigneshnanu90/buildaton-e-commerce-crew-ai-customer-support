@@ -13,17 +13,26 @@
   files, so a restore can itself be undone. The FAQ vector index is rebuilt from the documents.
   Use scripts/backup.py (stop the API first, so nothing writes while files are replaced).
 
+Off the machine: with BACKUP_COPY_DIR (a synced cloud folder, a network share, a mounted disk) every
+backup is also written there as one encrypted file, novashop-<name>.zip.enc (Fernet: AES-128-CBC with an
+HMAC-SHA256 check, key BACKUP_ENCRYPTION_KEY from `scripts/backup.py keygen`). The newest BACKUP_KEEP
+copies are kept there too. On a new machine: `scripts/backup.py import <file>` decrypts it into
+data/backups/ (a wrong key or a changed file is refused), then `restore <name>`.
+
 Recovery objectives with the defaults: at most 24 h of changes lost (RPO), restore in about a minute (RTO).
 """
 
 import hashlib
+import io
 import json
 import logging
 import re
 import shutil
+import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
+from app import metrics
 from app.config import get_settings
 from app.errors import ConflictError, NotFoundError
 from app.storage.xlsx_store import _lock_for
@@ -77,6 +86,14 @@ def create(reason: str = "scheduled", prune_old: bool = True) -> dict:
                 "reason": reason, "files": entries}
     (target / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     log.info("Backup %s: %d files", target.name, len(entries))
+    if s.backup_copy_dir:
+        try:
+            manifest["copy"] = str(export_copy(target.name))
+            metrics.inc("novashop_backup_copies_total", result="ok")
+        except Exception as e:  # the local backup still exists; the alert NovaShopBackupCopyFailing fires
+            log.error("Off-machine copy of backup %s failed: %s", target.name, e)
+            metrics.inc("novashop_backup_copies_total", result="failed")
+            manifest["copy_error"] = str(e)
     if prune_old:
         prune()
     return manifest
@@ -171,3 +188,90 @@ def restore(name: str) -> dict:
     log.warning("Restored backup %s (%d files); the previous state is in backup %s",
                 name, len(manifest["files"]), safety["name"])
     return {"restored": name, "files": len(manifest["files"]), "pre_restore_backup": safety["name"]}
+
+
+# ---- encrypted copies off the machine ------------------------------------------------------------
+
+COPY_PREFIX, COPY_SUFFIX = "novashop-", ".zip.enc"
+
+
+def generate_key() -> str:
+    from cryptography.fernet import Fernet
+
+    return Fernet.generate_key().decode()
+
+
+def _fernet(key: str | None = None):
+    from cryptography.fernet import Fernet
+
+    key = key or get_settings().backup_encryption_key
+    if not key:
+        raise ConflictError("BACKUP_ENCRYPTION_KEY is not set: run `python scripts/backup.py keygen` and add it "
+                            "to .env (copies are never written unencrypted).")
+    try:
+        return Fernet(key.encode())
+    except ValueError as e:
+        raise ConflictError("BACKUP_ENCRYPTION_KEY is not a valid key (use `scripts/backup.py keygen`).") from e
+
+
+def export_copy(name: str, to: Path | None = None) -> Path:
+    """One encrypted file holding the whole backup, written to BACKUP_COPY_DIR (or `to`)."""
+    folder = _folder(name)
+    target_dir = to or get_settings().backup_copy_dir
+    if not target_dir:
+        raise ConflictError("BACKUP_COPY_DIR is not set.")
+    fernet = _fernet()
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+            z.write(path, path.relative_to(folder).as_posix())
+    target_dir = Path(target_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    out = target_dir / f"{COPY_PREFIX}{name}{COPY_SUFFIX}"
+    tmp = out.with_suffix(".tmp")
+    tmp.write_bytes(fernet.encrypt(buf.getvalue()))
+    tmp.replace(out)  # a sync client never picks up a half-written file
+    prune_copies(target_dir)
+    return out
+
+
+def list_copies(folder: Path | None = None) -> list[Path]:
+    folder = folder or get_settings().backup_copy_dir
+    if not folder or not Path(folder).exists():
+        return []
+    return sorted((p for p in Path(folder).iterdir() if p.name.startswith(COPY_PREFIX) and p.name.endswith(COPY_SUFFIX)),
+                  key=lambda p: p.name, reverse=True)
+
+
+def prune_copies(folder: Path, keep: int | None = None) -> None:
+    keep = get_settings().backup_keep if keep is None else keep
+    for old in list_copies(folder)[max(keep, 1):]:
+        old.unlink(missing_ok=True)
+
+
+def import_copy(path: Path, key: str | None = None) -> str:
+    """Decrypt a copy into data/backups/ (e.g. on a new machine) and return the backup's name."""
+    from cryptography.fernet import InvalidToken
+
+    path = Path(path)
+    name = path.name.removeprefix(COPY_PREFIX).removesuffix(COPY_SUFFIX)
+    if not _NAME.match(name):
+        raise NotFoundError(f"{path.name} is not a NovaShop backup copy")
+    try:
+        data = _fernet(key).decrypt(path.read_bytes())
+    except InvalidToken as e:
+        raise ConflictError(f"{path.name} can't be decrypted: wrong key, or the file was changed.") from e
+    target = get_settings().backups_dir / name
+    if target.exists():
+        raise ConflictError(f"Backup {name} already exists in {target.parent}.")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for member in z.namelist():  # never write outside the backup folder
+            dest = (target / member).resolve()
+            if not dest.is_relative_to(target.resolve()):
+                raise ConflictError(f"{path.name} holds an unsafe path: {member}")
+        z.extractall(target)
+    bad = verify(name)
+    if bad:
+        shutil.rmtree(target, ignore_errors=True)
+        raise ConflictError(f"{path.name} is damaged ({', '.join(bad[:5])}).")
+    return name

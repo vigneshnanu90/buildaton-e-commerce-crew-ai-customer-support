@@ -65,6 +65,13 @@ groups:
           summary: No backup of the data files in the last 26 h
           runbook: "RUNBOOK.md#backup-stale"
 
+      - alert: NovaShopBackupCopyFailing
+        expr: increase(novashop_backup_copies_total{result="failed"}[26h]) > 0
+        labels: {severity: warn}
+        annotations:
+          summary: The encrypted off-machine copy of a backup could not be written
+          runbook: "RUNBOOK.md#backup-copy-failing"
+
       - alert: NovaShopLearnedAnswersWaiting
         expr: novashop_learned_faqs_pending_review > 10
         for: 24h

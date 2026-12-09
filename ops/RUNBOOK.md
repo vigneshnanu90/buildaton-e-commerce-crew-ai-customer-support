@@ -16,8 +16,24 @@ Each backup in `backend/data/backups/<name>/` holds `orders.xlsx`, `cart.xlsx`, 
 with a `manifest.json` of SHA-256 checksums. Workbooks are copied under the same lock the app saves with,
 so a backup never catches a half-written file.
 
-> The backups sit on the same disk as the data. For a real deployment, copy `data/backups/` off the
-> machine (object storage, another host) on a schedule, e.g. `rclone sync data/backups remote:novashop-backups`.
+### Off the machine, encrypted
+
+Local backups share the disk with the data. Set two values in `backend/.env` and every backup is also
+written, encrypted, as one file `novashop-<name>.zip.enc` to a folder that leaves the machine (a OneDrive /
+Google Drive / Dropbox synced folder, a network share, a mounted bucket):
+
+```powershell
+python scripts/backup.py keygen          # prints BACKUP_ENCRYPTION_KEY=...
+```
+
+```
+BACKUP_COPY_DIR=C:\Users\<you>\OneDrive\NovaShop-backups
+BACKUP_ENCRYPTION_KEY=<the key>
+```
+
+The copies are useless without the key (Fernet: AES-128 + HMAC, a changed byte is detected), so the
+synced folder can be ordinary cloud storage. **Keep the key in a password manager as well**: a lost key
+means the copies can't be restored. The newest `BACKUP_KEEP` copies are kept.
 
 ## Backups
 
@@ -35,6 +51,13 @@ python scripts/backup.py verify <name>   # checksums (also: GET /api/backups/<na
    files as a `<time>-pre-restore` backup, so the restore can be undone the same way.
 4. Start the API. The FAQ vector index rebuilds itself from the restored documents.
 5. Check: `GET /api/health` is `ok`, the Orders page shows the expected orders.
+
+**On a new machine** (the old disk is gone): install the backend, put the key in `.env`, then
+
+```powershell
+python scripts/backup.py import <folder>\novashop-<name>.zip.enc   # decrypts and checks every file
+python scripts/backup.py restore <name>
+```
 
 A single workbook that won't open (the API logs `StoreUnavailableError` and returns 503 for that area):
 restore the latest backup, or copy just that file out of `data/backups/<name>/`.
@@ -68,6 +91,11 @@ the MCP connection, then `POST /api/escalations/retry?force=true` to send them a
 ### backup-stale
 No backup for 26 h. Check the log for `Backup failed` (disk full, permissions), then
 `python scripts/backup.py create`.
+
+### backup-copy-failing
+The local backup was made but its encrypted copy wasn't written. The log line `Off-machine copy of backup
+… failed` gives the reason: the folder is missing or full, or `BACKUP_ENCRYPTION_KEY` is unset or invalid.
+Fix it, then `python scripts/backup.py export <name>` for the newest backup.
 
 ### review-queue
 Learned answers wait for review: Help center → *Review* → Approve or Reject. Unapproved answers are
