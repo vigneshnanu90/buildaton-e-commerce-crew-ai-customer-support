@@ -16,11 +16,12 @@ class EscalationRequest(BaseModel):
 
 class EscalationTicket(BaseModel):
     ticket_id: str
-    status: Literal["sent", "queued"]
+    status: Literal["sent", "queued", "failed"]  # queued = waiting for a (re)try; failed = gave up
     channel: Literal["gmail"] = "gmail"
     created_at: str
     expected_response: str
     attachments: list[str] = []  # file names emailed with the ticket
+    attempts: int = 0  # email attempts so far (0 = Gmail was off when it was created)
 
 
 class Attachment(BaseModel):

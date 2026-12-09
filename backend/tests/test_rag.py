@@ -74,10 +74,15 @@ def test_agent_answers_new_question_and_saves_it(client):
     ], conversation_id="learn")
     saved = [a for a in first.attachments if a.type == "knowledge_saved"]
     assert saved and saved[0].created and saved[0].faq.origin == "learned"
+    assert saved[0].faq.status == "pending"  # waits for review
     assert first.tool == "faq_docs" and first.intent == "record_answer"
 
-    # asked again (in other words): now a strong vector match from the learned entry
     from app.agents.tools import search_faqs
+    # not used before someone approves it
+    result = json.loads(search_faqs("student discount offer"))
+    assert all(m["id"] != saved[0].faq.id for m in result.get("matches", []))
+    assert client.post(f"/api/faqs/{saved[0].faq.id}/approve").status_code == 200
+    # asked again (in other words): now a strong vector match from the learned entry
     result = json.loads(search_faqs("student discount offer"))
     assert result["match"] == "strong" and result["matches"][0]["id"] == saved[0].faq.id
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cards, chat, newConversation, orderIds } from "../../helpers/chat";
+import { cards, chat, newConversation, orderIds, confirmCard } from "../../helpers/chat";
 import { cartRows, readSheet, resetData } from "../../helpers/data";
 import { tc } from "../../helpers/tc";
 
@@ -133,12 +133,15 @@ tc("AGT-ORD-07", "Unknown order ID: no invented order", {
   expect(r.reply).toMatch(/couldn.t find|not find|no order|not found|doesn.t (seem to )?exist|unable to find|can.t find/i);
 });
 
-tc("AGT-ORD-08", "Cancel an order before shipping updates orders.xlsx", {
-  type: "positive", req: ["REQ-ORDERS"],
-  expected: "cancel_order; NV549870 row status cancelled and payment refunded",
+tc("AGT-ORD-08", "Cancel an order before shipping: nothing changes until Confirm, then orders.xlsx is updated", {
+  type: "positive", req: ["REQ-ORDERS", "REQ-GOVERN"],
+  expected: "cancel_order shows a confirm card and NV549870 is unchanged; after Confirm the row is cancelled and refunded",
 }, async ({ request }) => {
   const r = await chat(request, newConversation("cancel"), "Please cancel order NV549870, I don't need it anymore.");
   expect(r.intent).toBe("cancel_order");
+  expect(cards(r, "confirm_action")[0]?.action).toMatchObject({ action: "cancel_order", order_id: "NV549870", status: "pending" });
+  expect((await readSheet("orders.xlsx", "orders")).find((o) => o.order_id === "NV549870")?.status).not.toBe("cancelled");
+  await confirmCard(request, r);
   const row = (await readSheet("orders.xlsx", "orders")).find((o) => o.order_id === "NV549870");
   expect(row).toMatchObject({ status: "cancelled", payment_status: "refunded" });
 });
@@ -154,15 +157,19 @@ tc("AGT-ORD-09", "Cancelling a shipped order is refused with the real alternativ
   expect(r.reply).toMatch(/refuse|return/i);
 });
 
-tc("AGT-ORD-10", "Remove an order: its record is deleted from orders.xlsx", {
-  type: "positive", req: ["REQ-ORDERS"],
-  expected: "delete_order; NV512985 rows gone from orders and order_events; no card for the deleted order",
+tc("AGT-ORD-10", "Remove an order: after Confirm it is gone from the order history (soft delete)", {
+  type: "positive", req: ["REQ-ORDERS", "REQ-GOVERN"],
+  expected: "delete_order shows a confirm card; after Confirm GET is 404, the row has deleted_at and the action log says confirmed",
 }, async ({ request }) => {
   const r = await chat(request, newConversation("delete"), "Please delete order NV512985 from my order history");
   expect(r.intent).toBe("delete_order");
   expect(orderIds(r)).not.toContain("NV512985");
-  expect((await readSheet("orders.xlsx", "orders")).some((o) => o.order_id === "NV512985")).toBe(false);
-  expect((await readSheet("orders.xlsx", "order_events")).some((o) => o.order_id === "NV512985")).toBe(false);
+  expect((await request.get("/api/orders/NV512985")).status()).toBe(200);
+  const done = await confirmCard(request, r);
+  expect(done.action.status).toBe("confirmed");
+  expect((await request.get("/api/orders/NV512985")).status()).toBe(404);
+  expect((await readSheet("orders.xlsx", "orders")).find((o) => o.order_id === "NV512985")?.deleted_at).toBeTruthy();
+  expect((await readSheet("orders.xlsx", "actions")).find((a) => a.order_id === "NV512985")?.status).toBe("confirmed");
 });
 
 tc("AGT-ORD-11", "Change the shipping address of an open order", {
@@ -180,7 +187,9 @@ tc("AGT-ORD-12", "Conversation memory: a follow-up acts on the order from the pr
 }, async ({ request }) => {
   const conv = newConversation("memory");
   await chat(request, conv, "What's the status of order NV549870?");
-  await chat(request, conv, "Please cancel it.");
+  const r = await chat(request, conv, "Please cancel it.");
+  expect(cards(r, "confirm_action")[0]?.action.order_id).toBe("NV549870");
+  await confirmCard(request, r);
   const row = (await readSheet("orders.xlsx", "orders")).find((o) => o.order_id === "NV549870");
   expect(row?.status).toBe("cancelled");
 });

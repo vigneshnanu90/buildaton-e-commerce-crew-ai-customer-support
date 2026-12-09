@@ -13,9 +13,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
-from app import sample_dates, seed
+from app import metrics, sample_dates, seed
 from app.config import get_settings
 from app.customer import CUSTOMER, Profile
 from app.errors import (
@@ -26,8 +26,8 @@ from app.errors import (
     StoreUnavailableError,
 )
 from app.middleware import RateLimitMiddleware, RequestIdMiddleware
-from app.routers import attachments, cart, chat, escalations, faqs, orders, safety
-from app.services import faq_service, upload_service
+from app.routers import actions, attachments, cart, chat, escalations, faqs, orders, safety
+from app.services import actions_service, escalation_service, faq_service, upload_service
 
 log = logging.getLogger("uvicorn.error")
 
@@ -50,6 +50,26 @@ async def _refresh_sample_dates_daily():
             log.exception("Couldn't move the sample orders' dates forward")
 
 
+async def _retry_escalations():
+    """Email the queued escalation tickets that are due (see escalation_service.retry_queued)."""
+    while True:
+        await asyncio.sleep(get_settings().escalation_retry_interval_s)
+        try:
+            counts = await asyncio.to_thread(escalation_service.retry_queued)
+            if any(counts.values()):
+                log.info("Escalation email retry: %s", counts)
+        except Exception:
+            log.exception("Escalation email retry failed")
+
+
+metrics.gauge("novashop_escalations_queued", "Escalation tickets waiting for an email (re)try",
+              escalation_service.queued_count)
+metrics.gauge("novashop_learned_faqs_pending_review", "Answers learned in chat that wait for approval",
+              lambda: len(faq_service.list_pending()))
+metrics.gauge("novashop_order_actions_pending", "Cancel/delete requests waiting for the customer to confirm",
+              actions_service.pending_count)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     written = seed.ensure_data()
@@ -57,6 +77,7 @@ async def lifespan(_: FastAPI):
         log.info("Seeded sample data: %s", ", ".join(written))
     sample_dates.refresh()  # sample orders' dates follow today, so open orders aren't shown as overdue
     daily = asyncio.create_task(_refresh_sample_dates_daily())
+    retry = asyncio.create_task(_retry_escalations()) if _retry_enabled() else None
     purged = upload_service.purge_unsent()
     if purged:
         log.info("Deleted %d uploaded file(s) that were never sent to support", purged)
@@ -80,6 +101,12 @@ async def lifespan(_: FastAPI):
         yield
     finally:
         daily.cancel()
+        if retry:
+            retry.cancel()
+
+
+def _retry_enabled() -> bool:
+    return get_settings().escalation_retry_interval_s > 0
 
 
 app = FastAPI(
@@ -122,14 +149,20 @@ app.add_exception_handler(NotFoundError, _error(404))
 app.add_exception_handler(ConflictError, _error(409))
 app.add_exception_handler(StoreUnavailableError, _error(503))
 
-for r in (chat.router, orders.router, cart.router, faqs.router, escalations.router, attachments.router,
-          safety.router):
+for r in (chat.router, orders.router, actions.router, cart.router, faqs.router, escalations.router,
+          attachments.router, safety.router):
     app.include_router(r)
 
 
 @app.get("/api/customer", response_model=Profile, tags=["Customer"], summary="The customer this demo serves")
 def customer():
     return CUSTOMER
+
+
+@app.get("/metrics", tags=["Health"], response_class=PlainTextResponse,
+         summary="Counters and latency in the Prometheus text format")
+def metrics_endpoint():
+    return PlainTextResponse(metrics.render(), media_type="text/plain; version=0.0.4; charset=utf-8")
 
 
 @app.get("/health", tags=["Health"])
@@ -170,6 +203,15 @@ def health_details():
         "chat_engine": "agents" if settings.use_agents else "rules",
         "model": settings.openai_model if settings.use_agents else None,
         "gmail": f"on ({settings.gmail_transport})" if settings.gmail_enabled else "off (tickets are saved as queued)",
+        "escalations_queued": _safe(escalation_service.queued_count),
+        "learned_answers_pending_review": _safe(lambda: len(faq_service.list_pending())),
         "safety_gate": settings.safety_gate,
         "safety_moderation": settings.safety_moderation and bool(settings.openai_api_key),
     }
+
+
+def _safe(read) -> int | None:
+    try:
+        return read()
+    except Exception:
+        return None

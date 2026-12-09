@@ -45,6 +45,18 @@ What keeps it down:
 - **Stable prompt prefix:** the fixed instructions come first and the per-customer, per-day context last, so OpenAI's prompt cache can reuse the long part.
 - **Shorter history:** the last 6 exchanges (`CHAT_HISTORY_TURNS`).
 
+## Safeguards
+
+The agents can change orders and add to the knowledge base, so their actions are checked:
+
+- **Confirm before cancel or delete.** When the agent decides to cancel or delete an order, the chat shows a card with **Confirm** and **Keep my order**; nothing changes until the customer presses Confirm, and the order is checked again at that moment. Requests expire after 15 minutes. Deleting hides the order but keeps its record.
+- **Action log.** Every cancel and delete, from chat or the API, is a row in `orders.xlsx` → `actions` (asked, decided, outcome) and is listed by `GET /api/actions`.
+- **Review before reuse.** A new answer the Support Agent learns is saved as *pending*: it isn't used for other customers until someone approves it on the Help center page (or `POST /api/faqs/{id}/approve`). Answers holding personal data, order numbers, contact details or prompt-injection text are never saved.
+- **Email retries.** A failed escalation email stays queued and is retried in the background (1, 4, 16, 64 minutes, with its attachments); after 5 tries the ticket is marked `failed` and logged.
+- **Metrics.** `GET /metrics` (Prometheus format): messages by agent and outcome, latency, tokens, safety blocks, email results, confirmations, review outcomes and queue sizes.
+
+Details: [backend README, "Safeguards"](backend/README.md#safeguards-around-what-the-agents-do).
+
 ## Data in Excel
 
 Everything the store knows is kept in Excel workbooks in `backend/data/`, and every customer action updates them right away:
@@ -55,11 +67,12 @@ Everything the store knows is kept in Excel workbooks in `backend/data/`, and ev
 | Change the quantity / remove from the cart | `cart.xlsx` · `cart` | The row is updated / **deleted** |
 | Any cart change | `cart.xlsx` · `cart_log` | One history row (add, update, remove, clear) |
 | Place an order | `orders.xlsx` · `orders`, `order_events` | The order and its timeline are added |
-| Cancel an order | `orders.xlsx` · `orders` | Status set to `cancelled` (the record is kept) |
-| Remove an order ("delete my order NV…") | `orders.xlsx` · `orders`, `order_events` | The order's rows are **deleted** |
+| Cancel an order (after Confirm in chat) | `orders.xlsx` · `orders` | Status set to `cancelled` (the record is kept) |
+| Remove an order ("delete my order NV…", after Confirm) | `orders.xlsx` · `orders` | `deleted_at` is set: hidden from the app, the record is kept |
+| Ask to cancel / delete, Confirm or Keep | `orders.xlsx` · `actions` | One action-log row per request, updated with the decision |
 | Escalate to a human / refused message | `escalations.xlsx`, `safety_log.xlsx` | A ticket / a masked log row |
 
-`backend/tests/test_customers.py` checks these by opening the .xlsx files themselves.
+`backend/tests/test_workbooks.py` checks these by opening the .xlsx files themselves.
 
 ## MCP servers
 
@@ -127,12 +140,12 @@ To point the UI at the API, create `frontend/.env.local` with `NEXT_PUBLIC_USE_M
   npm run report           # regenerates TEST_REPORT.md
   ```
 
-- **Latest run (Dec 9, 2026, commit `1b03c49`: one customer, prices in ₹, Gmail escalation through MCP):** 208/208 pytest, ruff and mypy clean; [CI](https://github.com/vigneshnanu90/buildaton-e-commerce-crew-ai-customer-support/actions/runs/48222972032) green (backend, frontend, `api` project). **Live E2E on GitHub Actions:** [run #2](https://github.com/vigneshnanu90/buildaton-e-commerce-crew-ai-customer-support/actions/runs/48230862745) passed **140/140** with no retries (`all`: 63 API, 38 live agents on gpt-4.1-mini with fast routing on, 39 UI in Chromium) in 7.7 min. [TEST_REPORT.md](TEST_REPORT.md) is the detailed local run before the DEF-03 fix (139/140). The suite runs with `QUICK_ORDER_STATUS=false` so its "Where is order NV…?" cases test the agents; the instant answer is covered by `backend/tests/test_tokens.py`.
+- **Latest run (Dec 9, 2026, safeguards: confirm before cancel/delete, review of learned answers, email retries, `/metrics`):** 233/233 pytest, ruff and mypy clean. Playwright, run locally: `api` 71 passed and 2 skipped (they need OpenAI embeddings; the run had no key, as in CI), `agents` **38/38** live on gpt-4.1-mini, `ui` **39/39** in Chromium (UI-CHAT-04 was rewritten for the review step and re-run on its own). Previous CI Live E2E: [run #2](https://github.com/vigneshnanu90/buildaton-e-commerce-crew-ai-customer-support/actions/runs/48230862745), 140/140 before these changes. [TEST_REPORT.md](TEST_REPORT.md) is an older detailed run (139/140). The suite runs with `QUICK_ORDER_STATUS=false` so its "Where is order NV…?" cases test the agents; the instant answer is covered by `backend/tests/test_tokens.py`.
 - **Backend unit/integration tests:** `cd backend && pytest` (no API key needed; the agent tests replay scripted model replies).
 - **Backend lint and types:** `cd backend && pip install -r requirements-dev.txt && ruff check . && mypy`.
 - **CI:** [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request: ruff, mypy and pytest for the backend, frontend lint and build, and the Playwright `api` project. None of them needs an OpenAI key.
 - **Live E2E (OpenAI):** [.github/workflows/live-e2e.yml](.github/workflows/live-e2e.yml) runs the live-agent and UI projects with the `OPENAI_API_KEY` repository secret. It only runs when started by hand, because each run costs OpenAI credit: Actions → "Live E2E (OpenAI)" → Run workflow, then choose `agents`, `ui` or `all`. The test report appears on the run's summary page and is uploaded with the Playwright report.
-- **Health:** `GET /api/health` reports whether each workbook can be read (a file open in Excel shows here), the FAQ index, the chat engine and Gmail.
+- **Health and metrics:** `GET /api/health` reports whether each workbook can be read (a file open in Excel shows here), the FAQ index, the chat engine, Gmail and the queue sizes; `GET /metrics` has the counters for a Prometheus scrape.
 - **RAG evaluation:** `cd backend && python -m eval.run_eval [--faithfulness]` scores retrieval (hit@1, hit@3, MRR) and answer faithfulness (RAGAS) on a labelled question set. Results: [backend/eval/RESULTS.md](backend/eval/RESULTS.md).
 
 ## Troubleshooting

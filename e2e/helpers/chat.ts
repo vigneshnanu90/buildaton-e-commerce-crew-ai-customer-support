@@ -28,4 +28,12 @@ export async function chat(request: APIRequestContext, conversation_id: string, 
 }
 
 export const cards = (r: ChatReply, type: string) => r.attachments.filter((a) => a.type === type);
+/** Press Confirm on the confirm_action card of a reply (what the customer does in the UI). */
+export async function confirmCard(request: APIRequestContext, r: ChatReply): Promise<Record<string, any>> {
+  const card = cards(r, "confirm_action")[0];
+  if (!card) throw new Error(`No confirm card in the reply: ${r.reply}`);
+  const res = await request.post(`/api/actions/${card.action.action_id}/confirm`);
+  if (!res.ok()) throw new Error(`Confirm failed: ${res.status()} ${await res.text()}`);
+  return res.json();
+}
 export const orderIds = (r: ChatReply) => cards(r, "order").map((a) => a.order.order_id as string);

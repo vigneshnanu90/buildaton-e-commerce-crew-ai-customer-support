@@ -4,6 +4,8 @@ Every workbook check reads the .xlsx file itself with openpyxl, so it proves wha
 what the API returns.
 """
 
+import json
+
 from openpyxl import load_workbook
 
 from app.config import get_settings
@@ -69,21 +71,26 @@ def test_removing_from_the_cart_deletes_the_row_in_excel(client):
     assert sheet_rows(get_settings().cart_path, "cart_log")[-1]["action"] == "remove"
 
 
-def test_removing_an_order_deletes_its_rows_in_excel(client):
-    """What the Order Agent's delete_order tool does when a customer asks to remove an order."""
+def test_delete_order_tool_changes_nothing_until_confirmed(client):
+    """The Order Agent's delete_order tool only asks: the order stays until the customer confirms."""
     from app.agents.tools import delete_order
 
     order_id = client.get("/api/orders").json()[-1]["order_id"]
-    assert '"deleted": true' in delete_order(order_id)
-    path = get_settings().orders_path
-    assert order_id not in {r["order_id"] for r in sheet_rows(path, "orders")}
-    assert order_id not in {r["order_id"] for r in sheet_rows(path, "order_events")}
+    result = json.loads(delete_order(order_id))
+    assert result["needs_confirmation"] and result["action"]["status"] == "pending"
+    assert client.get(f"/api/orders/{order_id}").status_code == 200
+    log = {r["action_id"]: r for r in sheet_rows(get_settings().orders_path, "actions")}
+    assert log[result["action"]["action_id"]]["status"] == "pending"
 
 
-def test_hard_delete_through_the_api_removes_the_rows_too(client):
+def test_hard_delete_through_the_api_is_a_logged_soft_delete(client):
     order_id = client.get("/api/orders").json()[-1]["order_id"]
     assert client.delete(f"/api/orders/{order_id}?hard=true").status_code == 200
-    assert order_id not in {r["order_id"] for r in sheet_rows(get_settings().orders_path, "orders")}
+    assert order_id not in {o["order_id"] for o in client.get("/api/orders").json()}
+    row = next(r for r in sheet_rows(get_settings().orders_path, "orders") if r["order_id"] == order_id)
+    assert row["deleted_at"]
+    log = sheet_rows(get_settings().orders_path, "actions")
+    assert any(r["order_id"] == order_id and r["source"] == "api" and r["status"] == "done" for r in log)
 
 
 def test_cancelling_keeps_the_order_row_marked_cancelled(client):

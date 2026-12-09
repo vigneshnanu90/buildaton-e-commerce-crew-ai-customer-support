@@ -1,5 +1,5 @@
 import type {
-  Cart, ChatRequest, ChatResponse, ChatStreamEvent, EscalationRequest, EscalationTicket, Faq, KnowledgeStats, Order, Product, UploadedFile,
+  ActionResult, Cart, ChatRequest, ChatResponse, ChatStreamEvent, EscalationRequest, EscalationTicket, Faq, KnowledgeStats, Order, Product, UploadedFile,
 } from "../types";
 import { ENDPOINTS } from "./endpoints";
 import type { SupportApi } from "./index";
@@ -115,4 +115,9 @@ export const httpApi: SupportApi = {
     if (conversation_id) body.append("conversation_id", conversation_id);
     return request<UploadedFile>(ENDPOINTS.attachments, { method: "POST", body });
   },
+  confirmAction: (id) => request<ActionResult>(ENDPOINTS.confirmAction(id), { method: "POST" }),
+  declineAction: (id) => request<ActionResult>(ENDPOINTS.declineAction(id), { method: "POST" }),
+  pendingFaqs: () => request<Faq[]>(ENDPOINTS.faqsPending),
+  approveFaq: (id) => request<Faq>(ENDPOINTS.faqApprove(id), { method: "POST" }),
+  rejectFaq: (id) => request<Faq>(ENDPOINTS.faq(id), { method: "DELETE" }),
 };

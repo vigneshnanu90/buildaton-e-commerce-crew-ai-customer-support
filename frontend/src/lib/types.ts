@@ -93,6 +93,7 @@ export interface Faq {
   source: string; // which FAQ document the answer came from
   origin?: "document" | "learned"; // "learned" = the Support Agent added it from a chat answer
   learned_at?: string | null;
+  status?: "approved" | "pending"; // "pending" = learned in chat, waiting for review (not used in search yet)
   score?: number | null; // vector similarity to the search query (0-1), only in searches
 }
 
@@ -101,6 +102,7 @@ export interface KnowledgeStats {
   total: number;
   documents: number;
   learned: number;
+  pending_review?: number; // learned answers waiting for approval
   indexed: number;
   embedder: string;
   vector_store: string;
@@ -118,11 +120,34 @@ export interface EscalationRequest {
 
 export interface EscalationTicket {
   ticket_id: string;
-  status: "sent" | "queued";
+  status: "sent" | "queued" | "failed"; // queued = waiting for an email (re)try; failed = gave up after retries
   channel: "gmail";
   created_at: string;
   expected_response: string;
   attachments?: string[]; // file names emailed with the ticket
+  attempts?: number;
+}
+
+export type OrderAction = "cancel_order" | "delete_order";
+
+/** A cancel/delete waiting for the customer's Confirm, and its outcome (orders.xlsx → actions). */
+export interface PendingAction {
+  action_id: string;
+  action: OrderAction;
+  order_id: string;
+  status: "pending" | "confirmed" | "declined" | "expired" | "done";
+  source?: "chat" | "api";
+  conversation_id?: string | null;
+  created_at: string;
+  expires_at?: string | null;
+  decided_at?: string | null;
+  detail?: string | null;
+}
+
+export interface ActionResult {
+  action: PendingAction;
+  order: Order | null; // null once deleted
+  message: string;
 }
 
 /** Rich content the assistant can attach under a text reply. */
@@ -133,7 +158,8 @@ export type ChatAttachment =
   | { type: "knowledge_saved"; faq: Faq; created: boolean }
   | { type: "escalation_form"; order_id?: string }
   | { type: "escalation_ticket"; ticket: EscalationTicket; duplicate?: boolean }
-  | { type: "products"; products: Product[]; out_of_stock?: Product | null };
+  | { type: "products"; products: Product[]; out_of_stock?: Product | null }
+  | { type: "confirm_action"; action: PendingAction; order: Order };
 
 export interface ChatRequest {
   conversation_id: string;

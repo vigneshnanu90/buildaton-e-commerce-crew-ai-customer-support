@@ -15,7 +15,14 @@ each entry carries its own metadata lines:
     Id: learned-1a2b3c4d
     Category: Orders
     Learned: 2026-12-06T10:00:00Z
+    Status: pending
     Answer text...
+
+Review: an answer learned from chat is saved as "Status: pending" (LEARNED_FAQ_REVIEW=true) and is not
+searchable until someone approves it (POST /api/faqs/{id}/approve); DELETE /api/faqs/{id} rejects it.
+Before saving, answers are screened: personal data, prompt-injection text, abuse, order numbers, email
+addresses and phone numbers are refused, so a manipulated or customer-specific answer never reaches the
+next customer. Entries without a Status line (older files, answers added through the API) are approved.
 """
 
 import logging
@@ -23,11 +30,13 @@ import re
 import threading
 from pathlib import Path
 
+from app import metrics
 from app.config import get_settings
 from app.errors import ConflictError, NotFoundError
 from app.rag.embeddings import Embedder, get_embedder, keyword_tokens
 from app.rag.vector_store import FaqVectorStore
 from app.schemas.faqs import Faq, FaqCreate, FaqSaveResult, KnowledgeStats
+from app.services import safety_service
 from app.utils import now_iso, short_id
 
 log = logging.getLogger(__name__)
@@ -35,9 +44,10 @@ _write_lock = threading.Lock()
 LEARNED_HEADER = (
     "# Learned from chat\n"
     "Answers the support agent gave to questions that weren't in the FAQ documents yet.\n"
-    "Added automatically. Review them; delete an entry here (or via DELETE /api/faqs/{id}) to forget it.\n"
+    "Added automatically. Pending answers are not used until approved (POST /api/faqs/{id}/approve);\n"
+    "delete an entry here (or via DELETE /api/faqs/{id}) to reject or forget it.\n"
 )
-_META = re.compile(r"^(Id|Category|Learned):\s*(.+)$", re.I)
+_META = re.compile(r"^(Id|Category|Learned|Status):\s*(.+)$", re.I)
 _STOPWORDS = {
     "the", "and", "how", "what", "can", "you", "does", "for", "with", "your", "are", "this", "that", "when",
     "why", "will", "from", "have", "about", "into", "not", "but", "any", "all", "get", "there", "was", "its",
@@ -62,6 +72,7 @@ def _parse(path: Path) -> list[Faq]:
             id=entry.get("id") or f"{path.stem}-{len(faqs) + 1}", category=category.strip().title(),
             question=entry["question"], answer=" ".join(entry["answer"]).strip(), source=path.name,
             origin="learned" if learned else "document", learned_at=entry.get("learned"),
+            status="pending" if learned and entry.get("status", "").lower() == "pending" else "approved",
         ))
 
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -82,7 +93,8 @@ def _parse(path: Path) -> list[Faq]:
     return faqs
 
 
-def load_faqs() -> list[Faq]:
+def load_faqs(include_pending: bool = False) -> list[Faq]:
+    """Every FAQ in the documents. Answers waiting for review are left out unless include_pending."""
     folder = get_settings().faqs_dir
     if not folder.exists():
         return []
@@ -92,7 +104,7 @@ def load_faqs() -> list[Faq]:
             faqs.extend(_parse(path))
         except Exception:  # one bad document must not take the help center down
             log.exception("Skipping unreadable FAQ document %s", path.name)
-    return faqs
+    return faqs if include_pending else [f for f in faqs if f.status == "approved"]
 
 
 # ---- retrieval ------------------------------------------------------------------------------
@@ -195,39 +207,108 @@ def search_faqs(query: str = "", category: str | None = None, limit: int | None 
 
 # ---- learning -------------------------------------------------------------------------------
 
-def add_learned_faq(data: FaqCreate) -> FaqSaveResult:
-    """Add a new question/answer to the knowledge base, unless an equivalent question exists."""
+# Customer-specific details an FAQ answer must never carry (it is shown to every later customer).
+_SPECIFIC = [
+    ("order_number", re.compile(r"\bNV\d{6}\b", re.I)),
+    ("email_address", re.compile(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", re.I)),
+    ("phone_number", re.compile(r"(?<!\d)(?:\+?\d[\s-]?){10,13}(?!\d)")),
+    ("ticket_number", re.compile(r"\bESC-\d{6}\b", re.I)),
+]
+
+
+class RefusedAnswerError(ConflictError):
+    """The answer failed screening and was not saved (HTTP 409)."""
+
+
+def screen(data: FaqCreate) -> str | None:
+    """Why this question/answer must not be saved, or None when it is fine."""
+    text = f"{data.question}\n{data.answer}"
+    verdict = safety_service.check(text)
+    if not verdict.ok:
+        return f"{verdict.category} ({verdict.rule})"
+    return next((rule for rule, pattern in _SPECIFIC if pattern.search(text)), None)
+
+
+def _same_question(a: str, b: str) -> bool:
+    """Cheap duplicate check for answers waiting for review (they are not in the vector index)."""
+    wa, wb = set(keyword_tokens(a)), set(keyword_tokens(b))
+    return bool(wa and wb) and len(wa & wb) / len(wa | wb) >= 0.8
+
+
+def add_learned_faq(data: FaqCreate, review: bool = False) -> FaqSaveResult:
+    """Add a new question/answer to the knowledge base, unless an equivalent question exists.
+    review=True (answers learned in chat) saves it as pending: not searchable until approved."""
+    reason = screen(data)
+    if reason:
+        metrics.inc("novashop_learned_faqs_total", status="refused")
+        log.info("Learned answer not saved: %s", reason)
+        raise RefusedAnswerError(f"Not saved to the FAQs: the answer contains {reason.replace('_', ' ')}.")
     matches, embedder = semantic_search(data.question, k=1, kind="q")  # question vs question
     if matches and (matches[0].score or 0) >= embedder.duplicate:
         return FaqSaveResult(created=False, faq=matches[0], similar_score=matches[0].score)
+    waiting = next((f for f in list_pending() if _same_question(f.question, data.question)), None)
+    if waiting:
+        return FaqSaveResult(created=False, faq=waiting)
 
     path = get_settings().learned_faqs_path
     faq_id, learned_at = short_id("learned-"), now_iso()
     question = " ".join(data.question.split())
     answer = " ".join(data.answer.split())
+    status = "pending" if review else "approved"
     with _write_lock:
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists():
             path.write_text(LEARNED_HEADER, encoding="utf-8")
         with path.open("a", encoding="utf-8") as fh:
-            fh.write(f"\n## {question}\nId: {faq_id}\nCategory: {data.category}\nLearned: {learned_at}\n{answer}\n")
-    _store()  # embeds just the new entry
-    faq = next(f for f in load_faqs() if f.id == faq_id)
+            fh.write(f"\n## {question}\nId: {faq_id}\nCategory: {data.category}\nLearned: {learned_at}\n"
+                     f"Status: {status}\n{answer}\n")
+    _store()  # embeds just the new entry (nothing for a pending one)
+    metrics.inc("novashop_learned_faqs_total", status=status)
+    faq = next(f for f in load_faqs(include_pending=True) if f.id == faq_id)
     return FaqSaveResult(created=True, faq=faq, similar_score=matches[0].score if matches else None)
 
 
-def delete_learned_faq(faq_id: str) -> Faq:
-    faq = next((f for f in load_faqs() if f.id == faq_id), None)
+def list_pending() -> list[Faq]:
+    """Answers learned in chat that wait for review, oldest first."""
+    return [f for f in load_faqs(include_pending=True) if f.status == "pending"]
+
+
+def _learned(faq_id: str) -> Faq:
+    faq = next((f for f in load_faqs(include_pending=True) if f.id == faq_id), None)
     if not faq:
         raise NotFoundError(f"FAQ {faq_id} not found")
     if faq.origin != "learned":
-        raise ConflictError("Only answers learned from chat can be deleted here; edit the FAQ document instead")
+        raise ConflictError("Only answers learned from chat can be changed here; edit the FAQ document instead")
+    return faq
+
+
+def approve_learned_faq(faq_id: str) -> Faq:
+    """Make a pending answer searchable (it is embedded into the vector index now)."""
+    faq = _learned(faq_id)
+    if faq.status == "approved":
+        return faq
+    path = get_settings().learned_faqs_path
+    with _write_lock:
+        text = path.read_text(encoding="utf-8")
+        blocks = re.split(r"(?m)^(?=## )", text)
+        path.write_text("".join(re.sub(r"(?m)^Status:\s*pending\s*$", "Status: approved", b)
+                                if f"Id: {faq_id}\n" in b else b for b in blocks), encoding="utf-8")
+    _store()
+    metrics.inc("novashop_learned_faqs_total", status="approved")
+    return faq.model_copy(update={"status": "approved"})
+
+
+def delete_learned_faq(faq_id: str) -> Faq:
+    """Forget a learned answer, or reject one waiting for review."""
+    faq = _learned(faq_id)
     path = get_settings().learned_faqs_path
     with _write_lock:
         text = path.read_text(encoding="utf-8")
         blocks = re.split(r"(?m)^(?=## )", text)
         path.write_text("".join(b for b in blocks if f"Id: {faq_id}\n" not in b), encoding="utf-8")
     _store()  # removes it from the index
+    if faq.status == "pending":
+        metrics.inc("novashop_learned_faqs_total", status="rejected")
     return faq
 
 
@@ -236,4 +317,4 @@ def stats() -> KnowledgeStats:
     store = _store()
     learned = sum(f.origin == "learned" for f in faqs)
     return KnowledgeStats(total=len(faqs), documents=len(faqs) - learned, learned=learned,
-                          indexed=store.count(), embedder=store.embedder.name)
+                          pending_review=len(list_pending()), indexed=store.count(), embedder=store.embedder.name)

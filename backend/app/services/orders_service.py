@@ -10,6 +10,7 @@ import re
 from collections.abc import Sequence
 from datetime import timedelta
 
+from app import metrics
 from app.config import get_settings
 from app.customer import CUSTOMER
 from app.errors import ConflictError, NotFoundError
@@ -46,7 +47,7 @@ def _build(row: Row, events: list[Row]) -> Order:
 def _load(tx: Transaction, order_id: str) -> Order:
     order_id = order_id.strip().upper()
     row = tx.table("orders").first(order_id=order_id)
-    if not row:
+    if not row or row.get("deleted_at"):
         raise NotFoundError(f"Order {order_id} not found")
     return _build(row, tx.table("order_events").find(order_id=order_id))
 
@@ -89,7 +90,7 @@ def _apply_status(tx: Transaction, order: Order, status: str) -> None:
 def list_orders() -> list[Order]:
     """The customer's orders, newest first."""
     with orders_store().transaction() as tx:
-        rows = tx.table("orders").all()
+        rows = [r for r in tx.table("orders").all() if not r.get("deleted_at")]
         events = tx.table("order_events").all()
     orders = [_build(r, [e for e in events if e["order_id"] == r["order_id"]]) for r in rows]
     return sorted(orders, key=lambda o: o.ordered_at, reverse=True)
@@ -199,22 +200,53 @@ def update_order(order_id: str, data: OrderUpdate) -> Order:
         return _load(tx, order.order_id)
 
 
+def check_cancellable(order: Order) -> None:
+    if order.status == "cancelled":
+        raise ConflictError(f"Order {order.order_id} is already cancelled.")
+    if order.status in SHIPPED_STATUSES:
+        raise ConflictError(f"Order {order.order_id} has already shipped, so it can't be cancelled. "
+                            f"{AFTER_SHIPPING_CANCEL}")
+
+
+def cancel_in(tx: Transaction, order_id: str) -> Order:
+    """Cancel inside an open transaction (also used when a chat confirmation is accepted)."""
+    order = _load(tx, order_id)
+    if order.status == "cancelled":
+        return order
+    check_cancellable(order)
+    _apply_status(tx, order, "cancelled")
+    return _load(tx, order.order_id)
+
+
+def delete_in(tx: Transaction, order_id: str) -> Order:
+    """Delete inside an open transaction. A soft delete: the row and its timeline stay in the workbook
+    with deleted_at set, so the history can be audited or restored; the app no longer shows it."""
+    order = _load(tx, order_id)
+    tx.table("orders").update({"order_id": order.order_id}, {"deleted_at": now_iso(), "updated_at": now_iso()})
+    return order
+
+
+def log_action(tx: Transaction, action: str, order_id: str, detail: str) -> None:
+    """Record a cancel/delete done straight through the REST API in the action log."""
+    tx.table("actions").append({
+        "action_id": "ACT-" + digits(8), "created_at": now_iso(), "action": action, "order_id": order_id,
+        "status": "done", "source": "api", "decided_at": now_iso(), "detail": detail})
+
+
 def cancel_order(order_id: str) -> Order:
     with orders_store().transaction() as tx:
-        order = _load(tx, order_id)
-        if order.status == "cancelled":
-            return order
-        if order.status in SHIPPED_STATUSES:
-            raise ConflictError(f"Order {order.order_id} has already shipped, so it can't be cancelled. "
-                                f"{AFTER_SHIPPING_CANCEL}")
-        _apply_status(tx, order, "cancelled")
-        return _load(tx, order.order_id)
+        before = _load(tx, order_id)
+        order = cancel_in(tx, order_id)
+        if before.status != "cancelled":
+            log_action(tx, "cancel_order", order.order_id, "cancelled through the API")
+    metrics.inc("novashop_order_actions_total", action="cancel_order", decision="api")
+    return order
 
 
 def delete_order(order_id: str) -> Order:
-    """Remove the order and its timeline from the workbook. Returns what was deleted."""
+    """Hide the order from the app (soft delete, see delete_in). Returns what was deleted."""
     with orders_store().transaction() as tx:
-        order = _load(tx, order_id)
-        tx.table("orders").delete({"order_id": order.order_id})
-        tx.table("order_events").delete({"order_id": order.order_id})
-        return order
+        order = delete_in(tx, order_id)
+        log_action(tx, "delete_order", order.order_id, "deleted through the API")
+    metrics.inc("novashop_order_actions_total", action="delete_order", decision="api")
+    return order

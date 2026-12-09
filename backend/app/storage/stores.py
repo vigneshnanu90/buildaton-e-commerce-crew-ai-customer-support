@@ -8,8 +8,12 @@ ORDERS_SCHEMA = {
         "order_id", "customer_email", "product_id", "product_name", "product_image", "product_description",
         "quantity", "unit_price", "total", "currency", "ordered_at", "status", "eta", "shipping_address",
         "payment_method", "payment_status", "carrier", "tracking_number", "updated_at",
+        "deleted_at",  # set when the customer deletes the order: the row stays, hidden from the app
     ],
     "order_events": ["order_id", "status", "label", "at", "estimated"],
+    # action log: every cancel/delete, asked for in chat (waits for Confirm) or done through the API
+    "actions": ["action_id", "created_at", "action", "order_id", "status", "source", "conversation_id",
+                "expires_at", "decided_at", "detail"],
     "catalog": ["product_id", "name", "image", "price", "category", "description", "brand", "product_type", "stock"],
 }
 
@@ -24,6 +28,7 @@ ESCALATIONS_SCHEMA = {
     "tickets": [
         "ticket_id", "created_at", "status", "channel", "expected_response",
         "name", "email", "subject", "message", "order_id", "conversation_id", "error", "attachments",
+        "attempts", "last_attempt_at", "next_attempt_at",  # email retries (escalation_service.retry_queued)
     ],
     # files uploaded in chat (proof such as a photo of a damaged item); the bytes are in data/uploads/
     "attachments": ["attachment_id", "conversation_id", "filename", "content_type", "size", "stored_as",

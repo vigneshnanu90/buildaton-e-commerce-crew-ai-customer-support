@@ -13,6 +13,8 @@ class Faq(BaseModel):
     source: str  # which FAQ document the answer came from
     origin: Literal["document", "learned"] = "document"  # "learned" = added from a chat answer
     learned_at: str | None = None
+    # "pending" = learned in chat, waiting for review: not used in search until approved
+    status: Literal["approved", "pending"] = "approved"
     score: float | None = Field(None, description="Similarity to the search query (1 = identical); only in searches")
 
 
@@ -31,7 +33,8 @@ class FaqSaveResult(BaseModel):
 class KnowledgeStats(BaseModel):
     total: int
     documents: int
-    learned: int
+    learned: int  # approved answers learned from chat
+    pending_review: int = 0  # learned answers waiting for approval
     indexed: int
     embedder: str
     vector_store: str = "chromadb"

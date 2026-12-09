@@ -80,9 +80,9 @@
     <div class="row">
       <div class="box"><h3>🧠 Managing Agent</h3><p>Answers small talk, hands off with transfer tools · obvious asks skip its LLM call · ≤ 6 turns</p></div>
       <div class="arrow">⇄</div>
-      <div class="box"><h3>📦 Order Agent</h3><p>Orders, tracking, address changes, cancellations, cart, substitutes</p></div>
+      <div class="box"><h3>📦 Order Agent</h3><p>Orders, tracking, address changes, cancellations (after Confirm), cart, substitutes</p></div>
       <div class="arrow">⇄</div>
-      <div class="box"><h3>🎧 Support Agent</h3><p>Policies &amp; FAQs (hybrid RAG), learns general answers, escalates to a human</p></div>
+      <div class="box"><h3>🎧 Support Agent</h3><p>Policies &amp; FAQs (hybrid RAG), learns general answers (after review), escalates to a human</p></div>
     </div>
   </div>
   <div class="down"><i></i><span>▼</span></div>
@@ -104,7 +104,7 @@
       <div class="box"><h3>💰 Rupees</h3><p>200-product catalog, orders &amp; cart priced in ₹</p></div>
       <div class="box"><h3>📄 orders.xlsx</h3><p>Orders, timelines, 200-product catalog</p></div>
       <div class="box"><h3>🛒 cart.xlsx</h3><p>Add = row added · remove = row deleted · history</p></div>
-      <div class="box"><h3>📚 FAQ → ChromaDB + BM25</h3><p>50 FAQs + learned answers</p></div>
+      <div class="box"><h3>📚 FAQ → ChromaDB + BM25</h3><p>50 FAQs + reviewed learned answers</p></div>
       <div class="box"><h3>🎫 escalations.xlsx</h3><p>Tickets · uploaded files</p></div>
     </div>
   </div>
@@ -124,7 +124,7 @@
     </div>
   </div>
 
-  <footer><b>Every reply</b> reports its own tokens · <b>208 pytest</b> · ruff + mypy in CI · <b>140/140</b> live API, agent &amp; UI e2e on OpenAI (GitHub Actions) · detailed diagram: <b>architecture.html</b></footer>
+  <footer><b>Every reply</b> reports its own tokens · <b>233 pytest</b> · ruff + mypy in CI · <b>148 passed</b>, 2 skipped: API, live agent &amp; UI e2e on OpenAI · detailed diagram: <b>architecture.html</b></footer>
 </div>
 </body>
 </html>

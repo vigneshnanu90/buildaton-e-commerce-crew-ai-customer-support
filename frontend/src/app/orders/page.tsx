@@ -19,7 +19,12 @@ function OrdersView() {
   const [lookupError, setLookupError] = useState<string | null>(null);
   const selectedId = params.get("id");
 
-  useEffect(() => { api.listOrders().then(setOrders).catch(() => setOrders([])); }, []);
+  useEffect(() => {
+    const load = () => api.listOrders().then(setOrders).catch(() => setOrders([]));
+    load();
+    window.addEventListener("nova:orders-changed", load); // a cancel/delete confirmed in the chat
+    return () => window.removeEventListener("nova:orders-changed", load);
+  }, []);
   const selected = orders?.find((o) => o.order_id === selectedId) ?? orders?.[0] ?? null;
 
   const lookup = async (e: React.FormEvent) => {

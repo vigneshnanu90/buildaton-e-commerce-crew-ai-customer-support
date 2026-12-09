@@ -50,7 +50,9 @@ export function TicketConfirmation({ ticket, sent, compact = false, duplicate = 
         </p>
       ) : null}
       {!emailed && (
-        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-amber"><Mail className="size-3.5" /> The email notification couldn&apos;t be sent right now (status: queued).</p>
+        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-amber"><Mail className="size-3.5" /> {ticket.status === "failed"
+          ? <>The email notification couldn&apos;t be sent; the team picks it up from the support queue.</>
+          : <>The email notification couldn&apos;t be sent yet (status: queued). We retry automatically.</>}</p>
       )}
     </div>
   );

@@ -187,15 +187,17 @@ tc("API-ORD-17", "Changing a cancelled order is refused", {
   expect(res.status()).toBe(409);
 });
 
-tc("API-ORD-18", "Delete an order record: its rows are removed from orders.xlsx", {
-  type: "positive", req: ["REQ-API", "REQ-ORDERS"],
-  expected: "DELETE ?hard=true returns the order; then GET is 404 and neither the orders nor order_events sheet has its rows",
+tc("API-ORD-18", "Delete an order record: hidden from the app, kept in orders.xlsx and logged", {
+  type: "positive", req: ["REQ-API", "REQ-ORDERS", "REQ-GOVERN"],
+  expected: "DELETE ?hard=true returns the order; then GET is 404 and the list has 15; the row has deleted_at; the action log has it (source api)",
 }, async ({ request }) => {
   const res = await request.delete("/api/orders/NV512985", { params: { hard: true } });
   expect(res.status()).toBe(200);
   expect((await request.get("/api/orders/NV512985")).status()).toBe(404);
-  expect((await readSheet("orders.xlsx", "orders")).some((r) => r.order_id === "NV512985")).toBe(false);
-  expect((await readSheet("orders.xlsx", "order_events")).some((r) => r.order_id === "NV512985")).toBe(false);
+  expect(await (await request.get("/api/orders")).json()).toHaveLength(15);
+  expect((await readSheet("orders.xlsx", "orders")).find((r) => r.order_id === "NV512985")?.deleted_at).toBeTruthy();
+  expect((await readSheet("orders.xlsx", "actions")).find((r) => r.order_id === "NV512985"))
+    .toMatchObject({ action: "delete_order", source: "api", status: "done" });
 });
 
 tc("API-ORD-19", "Deleting an unknown order returns 404", {

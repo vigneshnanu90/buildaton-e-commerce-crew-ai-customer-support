@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChevronDown, DatabaseZap, FileText, MessageCircle, Search } from "lucide-react";
+import { Check, ChevronDown, DatabaseZap, FileText, Hourglass, MessageCircle, Search, X } from "lucide-react";
 import { Card, LearnedChip, MatchChip, SectionTitle, Skeleton } from "@/components/ui";
 import { useChat } from "@/components/providers";
 import { api } from "@/lib/api";
@@ -24,7 +24,15 @@ function FaqView() {
     const t = setTimeout(() => api.searchFaqs(q).then(setFaqs).catch(() => setFaqs([])), 200);
     return () => clearTimeout(t);
   }, [q]);
-  useEffect(() => { api.faqStats().then(setStats).catch(() => setStats(null)); }, []);
+  const [pending, setPending] = useState<Faq[]>([]);
+  const [reloads, setReloads] = useState(0);
+  useEffect(() => { api.faqStats().then(setStats).catch(() => setStats(null)); }, [reloads]);
+  useEffect(() => { api.pendingFaqs().then(setPending).catch(() => setPending([])); }, [reloads]);
+  const review = async (f: Faq, approve: boolean) => {
+    try { await (approve ? api.approveFaq(f.id) : api.rejectFaq(f.id)); } catch {}
+    setReloads((n) => n + 1);
+    api.searchFaqs(q).then(setFaqs).catch(() => {});
+  };
 
   // Search results keep their vector-similarity order; the full list shows answers learned from chat first.
   const shown = useMemo(() => {
@@ -42,9 +50,28 @@ function FaqView() {
           <DatabaseZap className="size-3.5 text-mint" />
           <span><b className="text-[#d8d6f5]">{stats.total}</b> answers</span>·
           <span><b className="text-mint">{stats.learned}</b> learned from chat</span>·
+          {!!stats.pending_review && <><span><b className="text-amber">{stats.pending_review}</b> waiting for review</span>·</>}
           <span>{stats.indexed} indexed in {stats.vector_store === "chromadb" ? "ChromaDB" : stats.vector_store}</span>·
           <span>embeddings: {stats.embedder}</span>
         </p>
+      )}
+      {pending.length > 0 && (
+        <Card className="mb-5 p-4" id="review" data-testid="faq-review">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-amber"><Hourglass className="size-4" /> Learned in chat · waiting for review</p>
+          <p className="mt-1 text-xs text-muted">The assistant answered these new questions. They aren&apos;t used for other customers until approved.</p>
+          <ul className="mt-3 space-y-3">
+            {pending.map((f) => (
+              <li key={f.id} className="rounded-xl border border-line p-3">
+                <p className="text-sm font-medium">{f.question} <span className="ml-1 rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] text-muted">{f.category}</span></p>
+                <p className="mt-1 text-sm text-[#d8d6f5]">{f.answer}</p>
+                <div className="mt-2 flex gap-2">
+                  <button onClick={() => review(f, true)} className="flex items-center gap-1 rounded-lg bg-mint/15 px-3 py-1.5 text-xs text-mint hover:bg-mint/25"><Check className="size-3.5" /> Approve</button>
+                  <button onClick={() => review(f, false)} className="flex items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-xs hover:bg-white/5"><X className="size-3.5" /> Reject</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
       <div className="glass mb-4 flex items-center gap-2 rounded-2xl px-3">
         <Search className="size-5 text-muted" />

@@ -4,7 +4,7 @@
  * Delete this file's use (NEXT_PUBLIC_USE_MOCK=false) once the real backend is up.
  */
 import { CATALOG, CUSTOMER, FAQS, INITIAL_CART, ORDERS } from "../mock-data";
-import type { Cart, ChatResponse, Faq, Product } from "../types";
+import type { ActionResult, Cart, ChatResponse, Faq, Product } from "../types";
 import { dayOnly, money, STATUS_LABEL, uid } from "../format";
 import type { SupportApi } from "./index";
 
@@ -166,6 +166,17 @@ export const mockApi: SupportApi = {
     return { attachment_id: "att_" + uid(), filename: file.name, size: file.size, conversation_id,
       content_type: file.type as "image/png" | "image/jpeg" | "application/pdf", created_at: new Date().toISOString() };
   },
+  async confirmAction(action_id) { await delay(300); return mockDecision(action_id, true); },
+  async declineAction(action_id) { await delay(300); return mockDecision(action_id, false); },
+  async pendingFaqs() { await delay(150); return []; },
+  async approveFaq(id) { await delay(150); return { ...FAQS[0], id, status: "approved" }; },
+  async rejectFaq(id) { await delay(150); return { ...FAQS[0], id }; },
 };
+
+function mockDecision(action_id: string, confirmed: boolean): ActionResult {
+  const now = new Date().toISOString();
+  return { action: { action_id, action: "cancel_order", order_id: "", status: confirmed ? "confirmed" : "declined", created_at: now, decided_at: now },
+    order: null, message: confirmed ? "Done." : "Okay, nothing changed." };
+}
 
 export { CATALOG };

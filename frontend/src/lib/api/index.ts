@@ -1,5 +1,5 @@
 import type {
-  Cart, ChatRequest, ChatResponse, ChatStreamEvent, EscalationRequest, EscalationTicket, Faq, KnowledgeStats, Order, Product, UploadedFile,
+  ActionResult, Cart, ChatRequest, ChatResponse, ChatStreamEvent, EscalationRequest, EscalationTicket, Faq, KnowledgeStats, Order, Product, UploadedFile,
 } from "../types";
 import { httpApi } from "./http";
 import { mockApi } from "./mock";
@@ -21,6 +21,13 @@ export interface SupportApi {
   searchProducts(opts?: { q?: string; category?: string; inStock?: boolean }): Promise<Product[]>;
   substitutes(product_id: string): Promise<Product[]>;
   uploadAttachment(file: File, conversation_id?: string): Promise<UploadedFile>;
+  /** Cancel/delete from chat only happens when the customer presses Confirm on the card. */
+  confirmAction(action_id: string): Promise<ActionResult>;
+  declineAction(action_id: string): Promise<ActionResult>;
+  /** Answers learned in chat wait for review before search uses them. */
+  pendingFaqs(): Promise<Faq[]>;
+  approveFaq(id: string): Promise<Faq>;
+  rejectFaq(id: string): Promise<Faq>;
 }
 
 export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";

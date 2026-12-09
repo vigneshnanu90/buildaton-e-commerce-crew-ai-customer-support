@@ -63,10 +63,18 @@ def record_answer(question: str, answer: str, based_on: AnswerBasis, category: F
             "support team can answer by email.")})
 
     def action():
-        result = faq_service.add_learned_faq(FaqCreate(question=question, answer=answer, category=category))
-        return {**result.model_dump(), "based_on": based_on, "saved": result.created,
-                "next_step": "Reply with your answer." if result.created
-                else "An equivalent FAQ already exists: reply with that FAQ's answer."}
+        try:
+            result = faq_service.add_learned_faq(FaqCreate(question=question, answer=answer, category=category),
+                                                 review=get_settings().learned_faq_review)
+        except faq_service.RefusedAnswerError as e:  # personal or order-specific details: never stored
+            return {"based_on": based_on, "saved": False, "note": str(e), "next_step": "Reply with your answer."}
+        if result.created:
+            step = "Reply with your answer."
+        elif result.faq.status == "pending":
+            step = "The same question is already waiting for review: reply with your answer."
+        else:
+            step = "An equivalent FAQ already exists: reply with that FAQ's answer."
+        return {**result.model_dump(), "based_on": based_on, "saved": result.created, "next_step": step}
     return _run(action)
 
 

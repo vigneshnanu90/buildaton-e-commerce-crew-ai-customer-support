@@ -27,11 +27,13 @@ from app.agents.fast_route import fast_route
 from app.agents.suggestions import order_suggestions
 from app.agents.tools import CONVERSATION, TOOL_SOURCE
 from app.config import get_settings
+from app.schemas.actions import PendingAction
 from app.schemas.cart import Cart, Product
 from app.schemas.chat import (
     CartAttachment,
     ChatRequest,
     ChatResponse,
+    ConfirmActionAttachment,
     EscalationFormAttachment,
     EscalationTicketAttachment,
     FaqAttachment,
@@ -135,7 +137,10 @@ def _attachment(tool: str, content: str):
                                        out_of_stock=Product.model_validate(data["product"]) if not data.get("in_stock") else None)]
         if tool == "list_products" and isinstance(data, list) and data:
             return [ProductsAttachment(products=[Product.model_validate(p) for p in data[:6]])]
-        if tool in ("get_order", "place_order", "update_shipping_address", "cancel_order"):
+        if tool in ("cancel_order", "delete_order") and data.get("needs_confirmation"):
+            return [ConfirmActionAttachment(action=PendingAction.model_validate(data["action"]),
+                                            order=Order.model_validate(data["order"]))]
+        if tool in ("get_order", "place_order", "update_shipping_address"):
             return [OrderAttachment(order=Order.model_validate(data))]
         if tool in ("list_my_orders", "find_orders"):
             return [OrderAttachment(order=Order.model_validate(o)) for o in data]  # narrowed in _to_response
@@ -202,7 +207,6 @@ def _to_response(log: RunLog, message: str = "") -> ChatResponse:
     reply, speaker = None, MANAGING
     answered_from_faq = True
     listed: list[str] = []      # order cards that came from a list/search, not a single-order lookup
-    deleted: set[str] = set()
     furthest: str | None = None  # the order list_my_orders marked furthest_along
 
     for step in log.steps:
@@ -214,10 +218,8 @@ def _to_response(log: RunLog, message: str = "") -> ChatResponse:
                 answered_from_faq = _json(step.content).get("based_on") == "faq"
             if step.name == "list_my_orders":
                 furthest = _furthest_along(step.content)
-            if step.name == "delete_order" and _json(step.content).get("deleted"):
-                deleted.add(f"order:{_json(step.content)['order_id']}")
             for a in _attachment(step.name, step.content):
-                key = f"order:{a.order.order_id}" if a.type == "order" else a.type
+                key = f"{a.type}:{a.order.order_id}" if a.type in ("order", "confirm_action") else a.type
                 if step.name in LIST_TOOLS:
                     if key not in attachments:
                         listed.append(key)
@@ -230,8 +232,8 @@ def _to_response(log: RunLog, message: str = "") -> ChatResponse:
         elif step.kind == "handoff":
             speaker = step.name
 
-    for key in deleted:  # no card for an order that no longer exists
-        attachments.pop(key, None)
+    for key in [k for k in attachments if k.startswith("confirm_action:")]:
+        attachments.pop("order" + key[len("confirm_action"):], None)  # the confirm card shows the order already
     if listed:  # from a list/search: show the orders the reply talks about, else the first three
         if furthest in listed and furthest in attachments and _ONE_ORDER.search(message) \
                 and not _ORDER_ID.search(message):

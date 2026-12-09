@@ -1,10 +1,11 @@
 """Order Agent tools: the customer's orders in the orders workbook."""
 
 from app.customer import CUSTOMER
+from app.schemas.actions import OrderAction
 from app.schemas.orders import STATUS_RANK, OrderCreate, OrderStatus, OrderUpdate, PaymentStatus
-from app.services import orders_service
+from app.services import actions_service, orders_service
 
-from .common import _dump, _product_id, _run
+from .common import CONVERSATION, _dump, _product_id, _run
 
 
 def get_order(order_id: str) -> str:
@@ -54,17 +55,29 @@ def update_shipping_address(order_id: str, address: str) -> str:
     return _run(lambda: orders_service.update_order(order_id, OrderUpdate(shipping_address=address)))
 
 
+def _ask_to_confirm(action: OrderAction, order_id: str) -> str:
+    def run():
+        pending, order = actions_service.request(action, order_id, CONVERSATION.get())
+        verb = actions_service.VERB[action]
+        return {
+            "needs_confirmation": True, "action": pending.model_dump(), "order": _dump(order),
+            "next_step": (f"Nothing has changed yet. Tell the customer to press Confirm on the card below to "
+                          f"{verb} order {pending.order_id} (or Keep my order). Don't say it was {verb}ed."
+                          + (" Deleting only removes the record: it doesn't stop or refund an open order."
+                             if action == "delete_order" else "")),
+        }
+    return _run(run)
+
+
 def cancel_order(order_id: str) -> str:
-    """Cancel an order. Only possible before it ships; after that the customer must start a return."""
-    return _run(lambda: orders_service.cancel_order(order_id))
+    """Cancel an order (stops it and refunds a paid order). Only possible before it ships; after that the
+    customer must refuse the delivery or start a return. Nothing changes until the customer presses
+    Confirm on the card this shows."""
+    return _ask_to_confirm("cancel_order", order_id)
 
 
 def delete_order(order_id: str) -> str:
-    """Delete an order record from the order history (removes its rows from the orders workbook).
-    Only when the customer explicitly asks to remove or delete the order; to stop an order, use cancel_order."""
-    def action():
-        order = orders_service.delete_order(order_id)
-        return {"deleted": True, "order_id": order.order_id, "product_name": order.product_name,
-                "status_before": order.status,
-                "note": "The record is gone from the order history. It does not cancel, refund or stop a delivery."}
-    return _run(action)
+    """Delete an order record from the order history. Only when the customer explicitly asks to remove or
+    delete the order; to stop an order, use cancel_order. Nothing changes until the customer presses
+    Confirm on the card this shows."""
+    return _ask_to_confirm("delete_order", order_id)

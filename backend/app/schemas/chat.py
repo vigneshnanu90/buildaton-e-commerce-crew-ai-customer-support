@@ -2,6 +2,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.actions import PendingAction
 from app.schemas.cart import Cart, Product
 from app.schemas.escalations import Attachment, EscalationTicket
 from app.schemas.faqs import Faq
@@ -37,6 +38,13 @@ class KnowledgeSavedAttachment(BaseModel):
     created: bool  # False = an equivalent question already existed, nothing added
 
 
+class ConfirmActionAttachment(BaseModel):
+    """Cancel/delete waiting for the customer: Confirm (POST /api/actions/{id}/confirm) or Keep (/decline)."""
+    type: Literal["confirm_action"] = "confirm_action"
+    action: PendingAction
+    order: Order
+
+
 class EscalationFormAttachment(BaseModel):
     type: Literal["escalation_form"] = "escalation_form"
     order_id: str | None = None
@@ -57,7 +65,7 @@ class ProductsAttachment(BaseModel):
 
 ChatAttachment = Annotated[
     OrderAttachment | CartAttachment | FaqAttachment | EscalationFormAttachment | EscalationTicketAttachment
-    | KnowledgeSavedAttachment | ProductsAttachment,
+    | KnowledgeSavedAttachment | ProductsAttachment | ConfirmActionAttachment,
     Field(discriminator="type"),
 ]
 

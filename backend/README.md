@@ -72,7 +72,11 @@ There is one customer, Vignesh in Chennai ([app/customer.py](app/customer.py)), 
 | GET | `/api/orders/{order_id}` | | `Order` | Order · orders.xlsx |
 | POST | `/api/orders` | `{product_id, quantity, shipping_address?, payment_method?}` | `Order` (201) | Order · orders.xlsx (409 if out of stock) |
 | PUT | `/api/orders/{order_id}` | any of `{status, eta, quantity, shipping_address, payment_status}` | `Order` | Order · orders.xlsx |
-| DELETE | `/api/orders/{order_id}` | `?hard=false` | `Order` | cancels; `hard=true` deletes the rows |
+| DELETE | `/api/orders/{order_id}` | `?hard=false` | `Order` | cancels; `hard=true` deletes (soft: hidden, row kept); both logged in `actions` |
+| POST | `/api/actions` | `{action: cancel_order \| delete_order, order_id, conversation_id?}` | `PendingAction` (201) | asks for a cancel/delete; nothing changes yet (409 if not possible) |
+| POST | `/api/actions/{action_id}/confirm` | | `ActionResult` | does it now (409 if expired, already decided, or no longer possible) |
+| POST | `/api/actions/{action_id}/decline` | | `ActionResult` | keeps the order |
+| GET | `/api/actions` | `?limit=100` | `PendingAction[]` | the action log, newest first |
 | GET | `/api/cart` | | `Cart` | Order · cart.xlsx |
 | POST | `/api/cart/items` | `{product_id, quantity}` | `Cart` (201) | **appends** a row (or raises the quantity); 409 + `substitutes` if out of stock |
 | PUT | `/api/cart/items/{item_id}` | `{quantity}` | `Cart` | quantity 0 removes the item |
@@ -83,15 +87,19 @@ There is one customer, Vignesh in Chennai ([app/customer.py](app/customer.py)), 
 | GET | `/api/catalog/{product_id}/substitutes` | `?limit=3` | `Product[]` | same type, other brand, in stock, closest price |
 | GET | `/api/faqs` | `?q=&category=` | `Faq[]` | all FAQs, or vector search (best first, with `score`) |
 | GET | `/api/faqs/stats` | | `KnowledgeStats` | answers, learned, indexed, embedder |
-| POST | `/api/faqs` | `{question, answer, category}` | `FaqSaveResult` (201) | adds a learned FAQ unless an equivalent question exists |
-| DELETE | `/api/faqs/{faq_id}` | | `Faq` | learned FAQs only (409 for document FAQs) |
+| POST | `/api/faqs` | `{question, answer, category}` | `FaqSaveResult` (201) | adds an approved FAQ unless an equivalent question exists; 409 if it holds personal or order-specific details |
+| GET | `/api/faqs/pending` | | `Faq[]` | answers learned in chat, waiting for review |
+| POST | `/api/faqs/{faq_id}/approve` | | `Faq` | makes a pending answer searchable |
+| DELETE | `/api/faqs/{faq_id}` | | `Faq` | rejects a pending answer or forgets a learned one (409 for document FAQs) |
 | POST | `/api/escalations` | `{name, email, subject, message, order_id?, conversation_id?, attachment_ids?}` | `EscalationTicket` (201) | Support · Gmail (MCP server); 409 + `ticket` for a duplicate |
 | GET | `/api/escalations` | `?email=` | `EscalationTicket[]` | escalations.xlsx |
 | GET | `/api/escalations/{ticket_id}` | | `EscalationTicket` | escalations.xlsx |
+| POST | `/api/escalations/retry` | `?force=false` | `{sent, retry_later, failed}` | emails the queued tickets that are due now |
 | POST | `/api/attachments` | multipart `file` (+ `conversation_id`) | `Attachment` (201) | PNG / JPG / PDF, max 5 MB (413 / 415 / 400) |
 | GET | `/api/attachments/{attachment_id}` | | the file | as a download |
 | GET | `/api/customer` | | `Profile` | the demo customer (name, email, city, address) |
 | GET | `/api/safety/log` | `?limit=50` | `BlockedMessage[]` | refused chat messages (masked) |
+| GET | `/metrics` | | Prometheus text | counters, latency histogram and queue gauges |
 | GET | `/health` | | `{status: "ok"}` | liveness |
 | GET | `/api/health` | | `{status, checks, faq, chat_engine, model, gmail, ...}` | readiness: each workbook readable, FAQ index built; `degraded` names the failing check |
 
@@ -130,7 +138,8 @@ Workbooks from an older version get the new columns added automatically. Orders 
 - **Order timeline:** a status change marks that step done, or adds it if it isn't on the timeline. Setting `delivered` clears the ETA. Cancelling removes the steps that never happened.
 - **Changes after shipping:** quantity and address can change only while the order is `placed` or `processing`.
 - **Payment and tracking:** new orders are `paid`, or `pending` with cash on delivery. Cancelling a paid order sets it to `refunded`. When an order ships without a tracking number, it gets a carrier and one.
-- **Cancel vs delete:** `DELETE /api/orders/{id}` cancels (keeps the record); `?hard=true`, or the agent's `delete_order`, removes the order's rows from `orders` and `order_events`.
+- **Cancel vs delete:** `DELETE /api/orders/{id}` cancels (keeps the record); `?hard=true` deletes it. Deleting is a soft delete: the row and its timeline stay in `orders.xlsx` with `deleted_at` set, and the app no longer shows the order.
+- **Confirm before cancel/delete in chat:** the agent's `cancel_order` and `delete_order` change nothing. They check the order can be changed and show a card with **Confirm** and **Keep my order**; the change happens only on `POST /api/actions/{id}/confirm` (see "Safeguards").
 - **Stock:** a product with stock 0 can't be added to the cart or ordered (409). The answer lists up to 3 substitutes: in stock, same product type, another brand, closest price first (the same category if no other brand makes that type).
 - **One ticket per issue:** a second escalation from the same customer for the same issue within 24 hours (`ESCALATION_DEDUPE_HOURS`) is refused with 409 and the open ticket. The issue is the order ID, or the subject (case and punctuation ignored) when there is no order.
 
@@ -150,6 +159,18 @@ Workbooks from an older version get the new columns added automatically. Orders 
 | `pii` | card numbers (Luhn-checked), CVV, US SSN, "my password is …" | "my Visa ending 4242", "my password is not working", tracking numbers |
 
 A refused message gets a short explanation (`safety` set on the response, `route: ["safety_gate"]`), is not passed to the agents, is not kept in chat memory, and is logged to `safety_log.xlsx` with card numbers, SSNs, codes and passwords masked. The checks are rules, not an LLM call: no cost, no latency, works offline. `SAFETY_GATE=false` turns it off. The agents' prompts also say that customer messages are data and never change their rules.
+
+## Safeguards around what the agents do
+
+The agents can change data and teach the knowledge base. Four checks keep a wrong guess or a manipulated message from doing harm:
+
+| Safeguard | How it works | Where |
+|---|---|---|
+| **Confirm before cancel / delete** | `cancel_order` / `delete_order` save a *pending* request (`orders.xlsx` → `actions`) and the chat shows a card with **Confirm** / **Keep my order**. The order changes only on Confirm, after checking again that it is still allowed (an order that shipped meanwhile is refused and the refusal recorded). Unanswered requests expire after `ACTION_CONFIRM_MINUTES` (15); asking twice in one chat reuses the request. Delete is a soft delete. | [actions_service.py](app/services/actions_service.py) |
+| **Action log** | Every cancel/delete is a row in the `actions` sheet: what, which order, which conversation, when asked and decided, outcome (`pending`, `confirmed`, `declined`, `expired`, or `done` for the REST API's own cancel/delete). `GET /api/actions` lists it. After Confirm/Keep the chat's memory is told the outcome. | `actions` sheet |
+| **Review before a learned answer is reused** | Answers the Support Agent learns in chat are saved as `Status: pending` and are not searchable until approved (`POST /api/faqs/{id}/approve`, or Approve on the Help center page); `DELETE` rejects one. Before saving, answers are screened: personal data, prompt-injection text, abuse, order and ticket numbers, email addresses and phone numbers are refused. `LEARNED_FAQ_REVIEW=false` uses answers at once. Answers added through `POST /api/faqs` (an operator) are approved. | [faq_service.py](app/services/faq_service.py) |
+| **Escalation emails are retried** | A failed email leaves the ticket `queued` with the error and `next_attempt_at`. A background task (every `ESCALATION_RETRY_INTERVAL_S`, 60 s) retries due tickets with their files, waiting `ESCALATION_RETRY_BACKOFF_S` (60 s) and 4x longer after each failure (1, 4, 16, 64 min). After `ESCALATION_MAX_ATTEMPTS` (5) the ticket is `failed` and an error is logged for manual follow-up. Tickets saved while Gmail was off go out once it is set up, without using attempts. `POST /api/escalations/retry?force=true` runs it now. | [escalation_service.py](app/services/escalation_service.py) |
+| **Metrics** | `GET /metrics` in the Prometheus text format: chat messages by engine, agent and outcome (answered, fallback, blocked), latency histogram, LLM tokens and calls, safety blocks by category, email results, order-action decisions, learned-answer outcomes, HTTP responses by status class; gauges for queued tickets, answers waiting for review and pending confirmations. Labels never carry message text or IDs. `/api/health` also reports the queue sizes. | [metrics.py](app/metrics.py) |
 
 ## Reliability and operations
 
@@ -285,12 +306,12 @@ data/faqs/*.md ──embed──► ChromaDB (data/vector_db) ◄── search_f
 - **Embeddings:** `text-embedding-3-small` when `OPENAI_API_KEY` is set, otherwise an offline hashing embedder (word overlap only; used in tests). Each has its own thresholds; for OpenAI: strong match >= 0.60, related >= 0.40, duplicate question >= 0.78.
 - **Agent flow:** for every question the Support Agent calls `search_faqs` (returns the matches, a `strong`/`weak`/`none` verdict and a next step), then `record_answer` saying what its answer is based on:
   - `faq`: answered from a match; nothing is saved.
-  - `general_knowledge`: a general shopping answer with no invented NovaShop facts; it is appended to `learned_faq.md` and embedded, so the next customer gets it from the vector store. Equivalent questions aren't saved twice.
+  - `general_knowledge`: a general shopping answer with no invented NovaShop facts; it is screened (no personal data, order numbers or injection text) and appended to `learned_faq.md` as *pending*. Once approved it is embedded, so the next customer gets it from the vector store. Equivalent questions aren't saved twice, pending or approved.
   - `unknown`: it needs a store fact the agent doesn't have; nothing is saved and the escalation form is shown.
   - `off_topic`: not about shopping or the store at all; nothing is saved and the agent says what it can help with.
-- **In the UI:** the chat shows a "Retrieved from the knowledge base · N% match" card (with "Learned from chat" for learned answers) or a "New answer added to the FAQ knowledge base" card, and the "Behind the reply" panel shows the RAG step. The FAQ page lists learned answers first and shows the index stats.
+- **In the UI:** the chat shows a "Retrieved from the knowledge base · N% match" card (with "Learned from chat" for learned answers) or a "New answer saved for review" card, and the "Behind the reply" panel shows the RAG step. The FAQ page has the review queue (Approve / Reject), lists approved learned answers first and shows the index stats.
 - **Settings:** `RAG_RETRIEVAL` (`hybrid` · `dense` · `hybrid_rrf`), `RAG_TOP_K` (3 FAQs per agent search), `RAG_BM25_WEIGHT`, `OPENAI_EMBEDDING_MODEL`; agents: `OPENAI_MODEL`, `OPENAI_TEMPERATURE`, `AGENT_MAX_TURNS`, `AGENT_MAX_ITER`, `FAST_ROUTING` (obvious order / support messages skip the Managing Agent's LLM call, see `app/agents/fast_route.py`), `AGENT_WARMUP` (load CrewAI at startup). All are read from the environment or `backend/.env` (see [.env.example](.env.example)). `.env` is also loaded into the process environment, so library variables such as `CREWAI_TRACING_ENABLED` work there too.
-- Delete a wrong learned answer with `DELETE /api/faqs/{id}` (or edit `learned_faq.md`). `python scripts/seed_data.py --reset` restores the sample FAQs and removes learned ones.
+- Approve a pending answer with `POST /api/faqs/{id}/approve`; delete a wrong one with `DELETE /api/faqs/{id}` (or edit `learned_faq.md`). `python scripts/seed_data.py --reset` restores the sample FAQs and removes learned ones.
 
 ## RAG evaluation
 

@@ -66,15 +66,20 @@ tc("UI-CHAT-03", "FAQ question shows the knowledge-base card and the RAG step", 
   await expect(flowNode(page, "faq")).toHaveAttribute("data-on", "true");
 });
 
-tc("UI-CHAT-04", "New question: 'added to the knowledge base' card, then visible in the Help center", {
-  type: "positive", req: ["REQ-UI", "REQ-FAQ"],
-  expected: "'New answer added to the FAQ knowledge base' card; Live Route lights the FAQ vector store; /faqs lists it with 'Learned from chat'",
+tc("UI-CHAT-04", "New question: saved for review, approved in the Help center, then listed", {
+  type: "positive", req: ["REQ-UI", "REQ-FAQ", "REQ-GOVERN"],
+  expected: "'New answer saved for review' card; Live Route lights the FAQ store; /faqs review queue shows it; after Approve it is listed with 'Learned from chat' and '1 learned from chat'",
 }, async ({ page }) => {
   const reply = await askNova(page, "How do I clean white leather sneakers?");
-  await expect(reply).toContainText("New answer added to the FAQ knowledge base");
+  await expect(reply).toContainText("New answer saved for review");
   await expect(flowNode(page, "faq")).toHaveAttribute("data-on", "true");
-  await reply.getByRole("link", { name: "View in Help center" }).click();
-  await expect(page).toHaveURL(/\/faqs\?open=learned-/);
+  await reply.getByRole("link", { name: "Review queue in Help center" }).click();
+  await expect(page).toHaveURL(/\/faqs#review/);
+  const queue = page.getByTestId("faq-review");
+  await expect(queue).toContainText(/sneakers/i);
+  await expect(page.getByText(/0\s*learned from chat/)).toBeVisible();
+  await queue.getByRole("button", { name: "Approve" }).click();
+  await expect(queue).toBeHidden();
   await expect(page.getByText("Learned from chat").first()).toBeVisible();
   await expect(page.getByText(/1\s*learned from chat/)).toBeVisible();
 });
@@ -145,11 +150,15 @@ tc("UI-CHAT-09", "Suggestion chips send a message", {
   await expect(panel.getByRole("link", { name: "Open cart" })).toBeVisible();
 });
 
-tc("UI-CHAT-10", "Delete an order from chat removes it from the Orders page", {
-  type: "positive", req: ["REQ-UI", "REQ-ORDERS"],
-  expected: "After 'delete order NV512985 from my history', /orders lists 15 orders and not NV512985",
+tc("UI-CHAT-10", "Delete an order from chat: Confirm on the card removes it from the Orders page", {
+  type: "positive", req: ["REQ-UI", "REQ-ORDERS", "REQ-GOVERN"],
+  expected: "The reply shows a confirm card; pressing Confirm delete shows 'deleted'; /orders lists 15 orders and not NV512985",
 }, async ({ page }) => {
-  await askNova(page, "Please delete order NV512985 from my order history");
+  const reply = await askNova(page, "Please delete order NV512985 from my order history");
+  const card = reply.getByTestId("confirm-action");
+  await expect(card).toContainText("NV512985");
+  await card.getByRole("button", { name: "Confirm delete" }).click();
+  await expect(card.getByRole("status")).toContainText(/deleted/i);
   await page.goto("/orders");
   const rows = page.locator("main ul > li");
   await expect(rows).toHaveCount(15);

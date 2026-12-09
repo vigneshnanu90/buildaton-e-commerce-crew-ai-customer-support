@@ -16,6 +16,7 @@ from threading import Lock
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from app import metrics
 from app.config import get_settings
 
 REQUEST_ID: ContextVar[str] = ContextVar("request_id", default="-")
@@ -39,6 +40,8 @@ class RequestIdMiddleware:
 
         async def send_with_id(message):
             if message["type"] == "http.response.start":
+                metrics.inc("novashop_http_responses_total", method=scope["method"],
+                            status_class=f"{message['status'] // 100}xx")
                 message.setdefault("headers", [])
                 message["headers"] = [*message["headers"], (b"x-request-id", rid.encode("latin-1"))]
             await send(message)

@@ -23,6 +23,7 @@ from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from app import metrics
 from app.agents import rules_router
 from app.config import get_settings
 from app.middleware import REQUEST_ID
@@ -54,8 +55,22 @@ def _refusal(req: ChatRequest, verdict: safety_service.SafetyVerdict) -> ChatRes
     )
 
 
+def _record(response: ChatResponse, seconds: float, fallback: bool) -> None:
+    """Counters for GET /metrics."""
+    outcome = "blocked" if response.safety else "fallback" if fallback else "answered"
+    metrics.inc("novashop_chat_messages_total", engine=response.engine, agent=response.agent, outcome=outcome)
+    metrics.observe_latency(seconds, engine=response.engine)
+    if response.safety:
+        metrics.inc("novashop_safety_blocks_total", category=response.safety)
+    if response.usage:
+        metrics.inc("novashop_llm_tokens_total", response.usage.prompt_tokens, kind="prompt")
+        metrics.inc("novashop_llm_tokens_total", response.usage.completion_tokens, kind="completion")
+        metrics.inc("novashop_llm_calls_total", response.usage.llm_calls)
+
+
 def _log_summary(req: ChatRequest, response: ChatResponse, started: float, fallback: bool) -> None:
     """One line per chat message, easy to grep or ship to a log tool (no message text: it may hold PII)."""
+    _record(response, time.perf_counter() - started, fallback)
     usage = response.usage
     log.info(
         "chat request_id=%s conversation=%s engine=%s route=%s tool=%s intent=%s safety=%s "

@@ -173,7 +173,7 @@ def test_find_orders_searches_the_workbook(client):
     assert order.order_id == "NV561230" and order.tracking_number == "4930229107" and order.payment_status == "paid"
 
 
-def test_delete_order_removes_the_rows(client):
+def test_delete_order_waits_for_confirm_then_hides_the_order(client):
     from openpyxl import load_workbook
 
     from app.config import get_settings
@@ -181,13 +181,22 @@ def test_delete_order_removes_the_rows(client):
     res = run("Please delete order NV512985 from my order history", [
         call("transfer_to_order_agent"),
         call("delete_order", order_id="NV512985"),
-        text("Done, order NV512985 has been removed from your order history."),
+        text("Press Confirm on the card to delete order NV512985 from your order history."),
     ])
-    assert res.intent == "delete_order" and res.attachments == []  # no card for a deleted order
+    assert res.intent == "delete_order"
+    [card] = res.attachments
+    assert card.type == "confirm_action" and card.action.status == "pending" and card.order.order_id == "NV512985"
+    assert client.get("/api/orders/NV512985").status_code == 200  # nothing changed yet
+
+    done = client.post(f"/api/actions/{card.action.action_id}/confirm").json()
+    assert done["action"]["status"] == "confirmed" and done["order"] is None
     assert client.get("/api/orders/NV512985").status_code == 404
+    # soft delete: the rows stay in the workbook for the record, marked deleted
     wb = load_workbook(get_settings().orders_path)
-    assert all(r[0] != "NV512985" for r in wb["orders"].iter_rows(min_row=2, values_only=True))
-    assert all(r[0] != "NV512985" for r in wb["order_events"].iter_rows(min_row=2, values_only=True))
+    header = [c.value for c in wb["orders"][1]]
+    row = next(r for r in wb["orders"].iter_rows(min_row=2, values_only=True) if r[0] == "NV512985")
+    assert row[header.index("deleted_at")]
+    assert any(r[0] == "NV512985" for r in wb["order_events"].iter_rows(min_row=2, values_only=True))
 
 
 def test_cart_add_appends_row_and_remove_deletes_it(client):
@@ -237,11 +246,11 @@ def test_my_orders_plural_still_shows_the_orders_the_reply_names(client):
     assert [a.order.order_id for a in res.attachments] == ["NV558721", "NV547812"]
 
 
-def test_no_card_for_deleted_order(client):
+def test_confirm_card_replaces_the_order_card(client):
     res = run("delete order NV512985", [
         call("transfer_to_order_agent"),
         call("get_order", order_id="NV512985"),
         call("delete_order", order_id="NV512985"),
-        text("Order NV512985 has been removed from your order history."),
+        text("Press Confirm on the card to delete order NV512985."),
     ])
-    assert res.attachments == []
+    assert [a.type for a in res.attachments] == ["confirm_action"]

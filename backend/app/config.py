@@ -29,6 +29,18 @@ class Settings(BaseSettings):
     # A second escalation for the same issue (same order, or same subject without an order) is refused
     # within this many hours of the first one.
     escalation_dedupe_hours: int = 24
+    # Escalation emails that failed are retried in the background: every ESCALATION_RETRY_INTERVAL_S
+    # (0 = off), after a delay that grows 4x per attempt from ESCALATION_RETRY_BACKOFF_S, up to
+    # ESCALATION_MAX_ATTEMPTS tries in all; then the ticket is marked "failed".
+    escalation_retry_interval_s: float = 60
+    escalation_retry_backoff_s: float = 60
+    escalation_max_attempts: int = 5
+    # Cancelling or deleting an order from chat waits for the customer to press Confirm on a card;
+    # an unconfirmed request expires after this many minutes.
+    action_confirm_minutes: int = 15
+    # Answers the Support Agent learns from chat wait for review (POST /api/faqs/{id}/approve) before
+    # search uses them. False = they are used at once.
+    learned_faq_review: bool = True
     # Safety gate before the agents: prompt injection, abuse and personal data (card numbers, SSNs,
     # passwords) are refused and written to safety_log.xlsx.
     safety_gate: bool = True

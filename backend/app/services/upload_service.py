@@ -127,6 +127,14 @@ def for_escalation(attachment_ids: list[str], conversation_id: str | None) -> li
     return files[: get_settings().upload_max_files]
 
 
+def for_ticket(ticket_id: str) -> list[StoredFile]:
+    """The files saved with a ticket (for an email retry)."""
+    with escalations_store().transaction() as tx:
+        rows = [r for r in tx.table("attachments").all() if r.get("ticket_id") == ticket_id]
+    files = [_to_file(r) for r in rows]
+    return sorted((f for f in files if f.path.exists()), key=lambda f: f.created_at)
+
+
 def mark_sent(files: list[StoredFile], ticket_id: str) -> None:
     if not files:
         return

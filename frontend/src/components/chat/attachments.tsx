@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, DatabaseZap, FileText, MapPin, PackageX } from "lucide-react";
-import type { ChatAttachment, Order } from "@/lib/types";
+import { useState } from "react";
+import { CheckCircle2, ChevronRight, DatabaseZap, FileText, Hourglass, Loader2, MapPin, PackageX, ShieldQuestion } from "lucide-react";
+import { api } from "@/lib/api";
+import { ApiError } from "@/lib/api/http";
+import type { ActionResult, ChatAttachment, Order, PendingAction } from "@/lib/types";
 import { money } from "@/lib/format";
 import { ProductCard } from "../products";
 import { LearnedChip, MatchChip, PaymentPill, StatusPill } from "../ui";
@@ -108,6 +111,19 @@ export function Attachment({ a }: { a: ChatAttachment }) {
       );
     }
     case "knowledge_saved":
+      if (a.faq.status === "pending")
+        return (
+          <div className="rounded-xl border border-amber/30 bg-amber/[0.06] p-3" data-testid="knowledge-pending">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-amber">
+              <Hourglass className="size-3.5" /> {a.created ? "New answer saved for review" : "Already waiting for review"}
+            </p>
+            <p className="mt-1.5 text-sm font-medium">{a.faq.question}</p>
+            <p className="mt-1 text-xs text-muted">
+              {a.faq.category} · the support team checks it before other customers get this answer
+            </p>
+            <Link href="/faqs#review" className="mt-2 inline-block text-xs text-[#c9bcff] hover:underline">Review queue in Help center</Link>
+          </div>
+        );
       return (
         <div className="rounded-xl border border-mint/40 bg-mint/[0.06] p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-mint">
@@ -120,6 +136,8 @@ export function Attachment({ a }: { a: ChatAttachment }) {
           <Link href={`/faqs?open=${a.faq.id}`} className="mt-2 inline-block text-xs text-[#c9bcff] hover:underline">View in Help center</Link>
         </div>
       );
+    case "confirm_action":
+      return <ConfirmActionCard action={a.action} order={a.order} />;
     case "escalation_form":
       return <EscalationForm compact orderId={a.order_id} conversationId={conversationId} />;
     case "escalation_ticket":
@@ -138,4 +156,65 @@ export function Attachment({ a }: { a: ChatAttachment }) {
         </div>
       );
   }
+}
+
+const VERB: Record<PendingAction["action"], string> = { cancel_order: "cancel", delete_order: "delete" };
+
+/** Cancel/delete asked for in chat: nothing changes until the customer presses Confirm. */
+function ConfirmActionCard({ action, order }: { action: PendingAction; order: Order }) {
+  const [busy, setBusy] = useState<"confirm" | "decline" | null>(null);
+  const [result, setResult] = useState<ActionResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const verb = VERB[action.action];
+  const decide = async (confirm: boolean) => {
+    setBusy(confirm ? "confirm" : "decline");
+    setError(null);
+    try {
+      setResult(await (confirm ? api.confirmAction(action.action_id) : api.declineAction(action.action_id)));
+      window.dispatchEvent(new CustomEvent("nova:orders-changed"));
+    } catch (e) {
+      setError(e instanceof ApiError && e.status !== 0 ? e.message : "Couldn't reach the store. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  };
+  const done = result?.action.status === "confirmed";
+  return (
+    <div className={`rounded-xl border p-3 ${done ? "border-mint/40 bg-mint/[0.06]" : "border-amber/30 bg-amber/[0.06]"}`} data-testid="confirm-action">
+      <p className={`flex items-center gap-1.5 text-xs font-medium ${done ? "text-mint" : "text-amber"}`}>
+        {done ? <CheckCircle2 className="size-3.5" /> : <ShieldQuestion className="size-3.5" />}
+        {result ? (done ? (verb === "cancel" ? "Cancelled" : "Deleted") : "Kept as it is") : `Confirm: ${verb} this order?`}
+      </p>
+      <div className="mt-2 flex items-center gap-3">
+        <span className="grid size-10 place-items-center rounded-lg bg-white/10 text-xl">{order.product_image}</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">Order #{order.order_id}</p>
+          <p className="truncate text-xs text-muted">{order.product_name} · {money(order.total)}</p>
+        </div>
+        <StatusPill status={result?.order?.status ?? order.status} />
+      </div>
+      {result ? (
+        <p className="mt-2 text-sm text-[#d8d6f5]" role="status">{result.message}</p>
+      ) : (
+        <>
+          <p className="mt-2 text-xs text-muted">
+            {action.action === "cancel_order"
+              ? "The order stops and a paid order is refunded to the original payment method."
+              : "The order is removed from your order history. This doesn't stop or refund an open order."}
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button onClick={() => decide(true)} disabled={busy !== null}
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-[#e5484d]/90 py-2 text-sm font-medium text-white hover:bg-[#e5484d] disabled:opacity-50">
+              {busy === "confirm" && <Loader2 className="size-3.5 animate-spin" />} Confirm {verb}
+            </button>
+            <button onClick={() => decide(false)} disabled={busy !== null}
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-sm hover:bg-white/5 disabled:opacity-50">
+              {busy === "decline" && <Loader2 className="size-3.5 animate-spin" />} Keep my order
+            </button>
+          </div>
+        </>
+      )}
+      {error && <p className="mt-2 text-xs text-amber" role="alert">{error}</p>}
+    </div>
+  );
 }

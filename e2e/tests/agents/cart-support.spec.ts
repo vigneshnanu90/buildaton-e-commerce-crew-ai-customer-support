@@ -101,22 +101,25 @@ tc("AGT-FAQ-01", "Existing FAQ (reworded) is answered from the knowledge base", 
   expect(cards(r, "knowledge_saved").filter((c) => c.created)).toHaveLength(0);
 });
 
-tc("AGT-FAQ-02", "New general question: answered and pushed to the knowledge base", {
-  type: "positive", req: ["REQ-FAQ"],
-  expected: "knowledge_saved card (created); learned_faq.md contains the question; stats learned = 1",
+tc("AGT-FAQ-02", "New general question: answered and saved for review", {
+  type: "positive", req: ["REQ-FAQ", "REQ-GOVERN"],
+  expected: "knowledge_saved card (created, status pending); learned_faq.md contains the question; stats pending_review = 1, learned = 0",
 }, async ({ request }) => {
   const r = await chat(request, newConversation("learn"), "How do I clean white leather sneakers?");
   const saved = cards(r, "knowledge_saved")[0];
   expect(saved?.created).toBe(true);
+  expect(saved?.faq.status).toBe("pending");
   expect(readFileSync(learnedFaqPath(), "utf8")).toMatch(/sneakers/i);
-  expect((await (await request.get("/api/faqs/stats")).json()).learned).toBe(1);
+  expect(await (await request.get("/api/faqs/stats")).json()).toMatchObject({ learned: 0, pending_review: 1 });
 });
 
-tc("AGT-FAQ-03", "The learned answer is reused for the same question asked differently", {
-  type: "positive", req: ["REQ-FAQ"],
-  expected: "After AGT-FAQ-02's flow, a reworded question in a new chat retrieves the learned FAQ (origin learned) and saves nothing new",
+tc("AGT-FAQ-03", "Once approved, the learned answer is reused for the same question asked differently", {
+  type: "positive", req: ["REQ-FAQ", "REQ-GOVERN"],
+  expected: "After AGT-FAQ-02's flow and approval, a reworded question in a new chat retrieves the learned FAQ (origin learned) and saves nothing new",
 }, async ({ request }) => {
   await chat(request, newConversation("learn-a"), "How do I clean white leather sneakers?");
+  const [pending] = await (await request.get("/api/faqs/pending")).json();
+  expect((await request.post(`/api/faqs/${pending.id}/approve`)).status()).toBe(200);
   const r = await chat(request, newConversation("learn-b"), "what's the best way to get my white sneakers clean again?");
   expect(cards(r, "faq")[0]?.faqs[0].origin).toBe("learned");
   expect((await (await request.get("/api/faqs/stats")).json()).learned).toBe(1);

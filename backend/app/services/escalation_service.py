@@ -3,6 +3,10 @@
 - The email goes through a Gmail MCP server by default (GMAIL_TRANSPORT=mcp, app/services/gmail_mcp.py),
   or straight to smtp.gmail.com with an app password (GMAIL_TRANSPORT=smtp).
 - Without an inbox (SUPPORT_INBOX / GMAIL_USER), or when sending fails, the ticket is saved as "queued".
+- Queued tickets are retried in the background (retry_queued, started by main.py): after a failed try
+  the next one waits ESCALATION_RETRY_BACKOFF_S, then 4x longer each time; after ESCALATION_MAX_ATTEMPTS
+  tries the ticket is "failed" and logged as an error. Tickets queued while Gmail was off go out as
+  soon as it is set up. The files go with the retry too.
 - Files the customer attached in the conversation (upload_service) go with the email as attachments.
 - Duplicates are refused: a second ticket for the same issue within
   ESCALATION_DEDUPE_HOURS (24 h) raises DuplicateEscalationError with the open ticket. The issue is the
@@ -12,10 +16,12 @@
 import logging
 import re
 import smtplib
+import threading
 from datetime import timedelta
 from email.message import EmailMessage
 
-from app.config import get_settings
+from app import metrics
+from app.config import Settings, get_settings
 from app.errors import DuplicateEscalationError, NotFoundError
 from app.schemas.escalations import EscalationRequest, EscalationTicket
 from app.services import gmail_mcp, upload_service
@@ -25,6 +31,7 @@ from app.utils import digits, now_iso, parse_iso
 
 log = logging.getLogger(__name__)
 EXPECTED_RESPONSE = "within 24 hours"
+_retry_lock = threading.Lock()  # one retry run at a time (background loop and POST /api/escalations/retry)
 
 
 def email_subject(ticket_id: str, req: EscalationRequest) -> str:
@@ -118,27 +125,117 @@ def create_escalation(req: EscalationRequest) -> EscalationTicket:
 
     files = upload_service.for_escalation(req.attachment_ids, req.conversation_id)
     ticket_id = "ESC-" + digits(6)
-    status, error = "queued", None
+    status, error, attempts, next_at = "queued", None, 0, None
     if settings.gmail_enabled:
-        try:
-            _send(ticket_id, req, files)
+        attempts = 1
+        error = _try_send(ticket_id, req, files)
+        if error:
+            next_at = _next_attempt(attempts)
+        else:
             status = "sent"
-        except Exception as e:  # keep the ticket even if email fails
-            log.warning("Gmail escalation %s failed (%s): %s", ticket_id, settings.gmail_transport, e)
-            error = str(e)[:500]
 
     ticket = EscalationTicket(ticket_id=ticket_id, status=status, created_at=now_iso(),
-                              expected_response=EXPECTED_RESPONSE, attachments=[f.filename for f in files])
+                              expected_response=EXPECTED_RESPONSE, attachments=[f.filename for f in files],
+                              attempts=attempts)
     row = {**req.model_dump(exclude={"attachment_ids"}), **ticket.model_dump(), "error": error,
-           "attachments": ", ".join(ticket.attachments) or None}
+           "attachments": ", ".join(ticket.attachments) or None,
+           "last_attempt_at": ticket.created_at if attempts else None, "next_attempt_at": next_at}
     with escalations_store().transaction() as tx:
         tx.table("tickets").append(row)
     upload_service.mark_sent(files, ticket_id)
     return ticket
 
 
+def _try_send(ticket_id: str, req: EscalationRequest, files: list[StoredFile]) -> str | None:
+    """Send the email; None when it went out, else the error (the ticket is kept either way)."""
+    transport = get_settings().gmail_transport
+    try:
+        _send(ticket_id, req, files)
+    except Exception as e:
+        log.warning("Gmail escalation %s failed (%s): %s", ticket_id, transport, e)
+        metrics.inc("novashop_escalation_emails_total", result="failed", transport=transport)
+        return str(e)[:500]
+    metrics.inc("novashop_escalation_emails_total", result="sent", transport=transport)
+    return None
+
+
+def _next_attempt(attempts: int) -> str:
+    """When to try again after `attempts` failed tries: BACKOFF, 4x BACKOFF, 16x ..."""
+    delay = get_settings().escalation_retry_backoff_s * 4 ** max(attempts - 1, 0)
+    return now_iso(timedelta(seconds=delay))
+
+
+def _due(row: dict, force: bool) -> bool:
+    if row.get("status") != "queued":
+        return False
+    if force:
+        return True
+    due = parse_iso(row.get("next_attempt_at"))
+    now = parse_iso(now_iso())
+    return due is None or (now is not None and now >= due)
+
+
+def retry_queued(force: bool = False) -> dict[str, int]:
+    """Send the queued tickets that are due (force=True: all of them). Returns counts by outcome.
+    Does nothing while Gmail is off: those tickets wait, without using up attempts."""
+    settings = get_settings()
+    counts = {"sent": 0, "retry_later": 0, "failed": 0}
+    if not settings.gmail_enabled or not escalations_store().exists():
+        return counts
+    if not _retry_lock.acquire(blocking=False):
+        return counts  # another run is sending them right now
+    try:
+        _retry(force, counts)
+    finally:
+        _retry_lock.release()
+    return counts
+
+
+def _retry(force: bool, counts: dict[str, int]) -> None:
+    settings = get_settings()
+    with escalations_store().transaction() as tx:
+        due = [r for r in tx.table("tickets").all() if _due(r, force)]
+    for row in due:
+        try:
+            _retry_one(row, settings, counts)
+        except Exception:  # one unreadable ticket must not stop the others
+            log.exception("Retrying escalation %s failed", row.get("ticket_id"))
+
+
+def _retry_one(row: dict, settings: Settings, counts: dict[str, int]) -> None:
+    req = EscalationRequest(**{k: row.get(k) for k in ("name", "email", "subject", "message", "order_id",
+                                                         "conversation_id")})
+    files = upload_service.for_ticket(row["ticket_id"])
+    attempts = int(row.get("attempts") or 0) + 1
+    error = _try_send(row["ticket_id"], req, files)
+    changes: dict = {"attempts": attempts, "last_attempt_at": now_iso(), "error": error}
+    if not error:
+        changes.update(status="sent", next_attempt_at=None)
+        counts["sent"] += 1
+        metrics.inc("novashop_escalation_emails_total", result="retry_sent", transport=settings.gmail_transport)
+        log.info("Escalation %s sent on attempt %d", row["ticket_id"], attempts)
+    elif attempts >= settings.escalation_max_attempts:
+        changes.update(status="failed", next_attempt_at=None)
+        counts["failed"] += 1
+        metrics.inc("novashop_escalation_emails_total", result="gave_up", transport=settings.gmail_transport)
+        log.error("Escalation %s could not be emailed after %d attempts; it needs manual follow-up: %s",
+                  row["ticket_id"], attempts, error)
+    else:
+        changes["next_attempt_at"] = _next_attempt(attempts)
+        counts["retry_later"] += 1
+    with escalations_store().transaction() as tx:
+        tx.table("tickets").update({"ticket_id": row["ticket_id"]}, changes)
+
+
+def queued_count() -> int:
+    if not escalations_store().exists():
+        return 0
+    with escalations_store().transaction() as tx:
+        return sum(1 for r in tx.table("tickets").all() if r.get("status") == "queued")
+
+
 def _to_ticket(row: dict) -> EscalationTicket:
-    data = {k: row[k] for k in EscalationTicket.model_fields if k in row}
+    data = {k: row[k] for k in EscalationTicket.model_fields if k in row and row[k] is not None}
     data["attachments"] = [a.strip() for a in str(row.get("attachments") or "").split(",") if a.strip()]
     return EscalationTicket(**data)
 
