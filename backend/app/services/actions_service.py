@@ -120,7 +120,9 @@ def list_actions(limit: int = 100) -> list[PendingAction]:
     """The action log, newest first."""
     with orders_store().transaction() as tx:
         rows = tx.table("actions").all()
-    return [_to_action(r) for r in sorted(rows, key=lambda r: r["created_at"], reverse=True)[:limit]]
+    # newest first; rows written later win ties (created_at has one-second precision)
+    ordered = sorted(enumerate(rows), key=lambda ir: (ir[1]["created_at"], ir[0]), reverse=True)
+    return [_to_action(r) for _, r in ordered[:limit]]
 
 
 def pending_count() -> int:
