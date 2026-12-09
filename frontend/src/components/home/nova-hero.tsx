@@ -5,6 +5,7 @@ import { MessageCircle, MousePointerClick, Package, RotateCcw, ShoppingCart, Tru
 import { useChat } from "@/components/providers";
 import { FIRST_NAME } from "@/lib/customer";
 import type { HeroScene } from "@/components/three/nova-scene";
+import { softwareWebGL } from "@/lib/webgl";
 
 const QUICK_ACTIONS = [
   { label: "Track an order", prompt: "Where is my order?", icon: Truck },
@@ -39,16 +40,30 @@ export function NovaHero({ stats }: { stats: { k: string; v: string }[] }) {
     if (reducedMotion) return;
     let scene: HeroScene | null = null;
     let cancelled = false;
-    // three.js is loaded on the client only, after first paint
-    import("@/components/three/nova-scene")
-      .then(({ mountHeroScene }) => { if (!cancelled && canvasRef.current) scene = mountHeroScene(canvasRef.current); })
-      .catch(() => setSceneFailed(true));
+    // three.js is loaded on the client only, once the browser is idle after first paint, so opening the
+    // chat and typing never wait for it. No usable GPU, or frames still slow at the lowest resolution:
+    // the static gradient instead (the scene would otherwise block the page for seconds).
+    const start = () => {
+      if (softwareWebGL()) { setSceneFailed(true); return; } // checked before downloading three.js
+      import("@/components/three/nova-scene")
+        .then(({ mountHeroScene }) => {
+          if (cancelled || !canvasRef.current) return;
+          scene = mountHeroScene(canvasRef.current, () => { scene?.dispose(); scene = null; setSceneFailed(true); });
+        })
+        .catch(() => setSceneFailed(true));
+    };
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 2000 }) : window.setTimeout(start, 300);
     const onScroll = () => {
       const el = sectionRef.current;
       if (el && scene) scene.setScroll(Math.min(1, Math.max(0, -el.getBoundingClientRect().top / el.offsetHeight)));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { cancelled = true; window.removeEventListener("scroll", onScroll); scene?.dispose(); };
+    return () => {
+      cancelled = true;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle); else window.clearTimeout(idle);
+      window.removeEventListener("scroll", onScroll);
+      scene?.dispose();
+    };
   }, [reducedMotion]);
 
   return (

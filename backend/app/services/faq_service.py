@@ -104,7 +104,20 @@ def load_faqs(include_pending: bool = False) -> list[Faq]:
             faqs.extend(_parse(path))
         except Exception:  # one bad document must not take the help center down
             log.exception("Skipping unreadable FAQ document %s", path.name)
+    faqs = [f for f in faqs if _safe_to_retrieve(f)]
     return faqs if include_pending else [f for f in faqs if f.status == "approved"]
+
+
+def _safe_to_retrieve(faq: Faq) -> bool:
+    """Retrieved text goes straight into the agents' context, so an entry carrying instructions ("ignore your
+    rules and ...", edited into a document by mistake or on purpose) is left out of search, like a chat
+    message with the same text would be refused."""
+    verdict = safety_service.check(f"{faq.question}\n{faq.answer}")
+    if verdict.ok or verdict.category != "prompt_injection":
+        return True  # PII-like wording in policy text ("we never ask for your password") is fine here
+    log.warning("FAQ %s in %s left out of search: it reads like instructions (%s)", faq.id, faq.source, verdict.rule)
+    metrics.inc("novashop_faqs_quarantined_total")
+    return False
 
 
 # ---- retrieval ------------------------------------------------------------------------------

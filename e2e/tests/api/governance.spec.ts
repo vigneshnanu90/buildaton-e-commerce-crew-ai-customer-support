@@ -111,15 +111,27 @@ tc("API-FAQ-11", "Approving and rejecting unknown or document answers", {
 
 tc("API-ESC-12", "Tickets saved while Gmail is off wait in the queue; a retry run doesn't use them up", {
   type: "edge", req: ["REQ-API", "REQ-GMAIL", "REQ-GOVERN"],
-  expected: "ticket queued with attempts 0; POST /api/escalations/retry -> all counts 0; ticket still queued, attempts 0",
+  expected: "ticket queued with attempts 0; POST /api/escalations/retry -> all counts 0 (sent, retry_later, failed, needs_check); ticket still queued, attempts 0",
 }, async ({ request }) => {
   const ticket = await (await request.post("/api/escalations", {
     data: { name: "Vignesh", email: "vignesh@example.com", subject: "Retry check", message: "Testing the queue." } })).json();
   expect(ticket).toMatchObject({ status: "queued", attempts: 0 });
   expect(await (await request.post("/api/escalations/retry", { params: { force: true } })).json())
-    .toEqual({ sent: 0, retry_later: 0, failed: 0 });
+    .toEqual({ sent: 0, retry_later: 0, failed: 0, needs_check: 0 });
   expect(await (await request.get(`/api/escalations/${ticket.ticket_id}`)).json()).toMatchObject({ status: "queued", attempts: 0 });
   expect((await (await request.get("/api/health")).json()).escalations_queued).toBeGreaterThanOrEqual(1);
+});
+
+tc("API-ESC-13", "Resend by hand is only for tickets a person has to check", {
+  type: "negative", req: ["REQ-API", "REQ-GMAIL", "REQ-GOVERN"],
+  expected: "POST /api/escalations/{id}/resend on a queued ticket -> 409 (it is retried automatically); unknown ticket -> 404",
+}, async ({ request }) => {
+  const ticket = await (await request.post("/api/escalations", {
+    data: { name: "Vignesh", email: "vignesh@example.com", subject: "Resend check", message: "Testing resend." } })).json();
+  const res = await request.post(`/api/escalations/${ticket.ticket_id}/resend`);
+  expect(res.status()).toBe(409);
+  expect((await res.json()).detail).toContain("needs_check");
+  expect((await request.post("/api/escalations/ESC-000000/resend")).status()).toBe(404);
 });
 
 tc("API-OPS-01", "GET /metrics: Prometheus counters for chat, safety, actions and the queues", {

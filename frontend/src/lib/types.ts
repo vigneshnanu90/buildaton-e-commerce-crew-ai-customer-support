@@ -120,7 +120,9 @@ export interface EscalationRequest {
 
 export interface EscalationTicket {
   ticket_id: string;
-  status: "sent" | "queued" | "failed"; // queued = waiting for an email (re)try; failed = gave up after retries
+  // queued = waiting for an email (re)try; sending = going out now; failed = gave up after retries;
+  // needs_check = a send was cut off, the team checks its inbox before sending again
+  status: "sent" | "queued" | "sending" | "failed" | "needs_check";
   channel: "gmail";
   created_at: string;
   expected_response: string;

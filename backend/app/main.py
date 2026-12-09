@@ -75,6 +75,9 @@ async def _backup_daily():
 
 metrics.gauge("novashop_backup_age_hours", "Hours since the newest backup of the data files (-1 = none)",
               lambda: backup_service.latest_age_hours() or -1)
+metrics.gauge("novashop_escalations_needs_check",
+              "Tickets whose send was interrupted: a person checks the inbox, then resends or closes them",
+              escalation_service.needs_check_count)
 metrics.gauge("novashop_escalations_queued", "Escalation tickets waiting for an email (re)try",
               escalation_service.queued_count)
 metrics.gauge("novashop_learned_faqs_pending_review", "Answers learned in chat that wait for approval",
@@ -229,6 +232,7 @@ def health_details():
         "model": settings.openai_model if settings.use_agents else None,
         "gmail": f"on ({settings.gmail_transport})" if settings.gmail_enabled else "off (tickets are saved as queued)",
         "escalations_queued": _safe(escalation_service.queued_count),
+        "escalations_needs_check": _safe(escalation_service.needs_check_count),
         "last_backup_hours_ago": _safe(lambda: round(backup_service.latest_age_hours() or 0, 1)
                                        if backup_service.list_backups() else None),
         "learned_answers_pending_review": _safe(lambda: len(faq_service.list_pending())),

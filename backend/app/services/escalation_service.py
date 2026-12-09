@@ -22,7 +22,7 @@ from email.message import EmailMessage
 
 from app import metrics
 from app.config import Settings, get_settings
-from app.errors import DuplicateEscalationError, NotFoundError
+from app.errors import ConflictError, DuplicateEscalationError, NotFoundError
 from app.schemas.escalations import EscalationRequest, EscalationTicket
 from app.services import gmail_mcp, upload_service
 from app.services.upload_service import StoredFile
@@ -58,6 +58,8 @@ def build_email(ticket_id: str, req: EscalationRequest, files: list[StoredFile])
     msg["From"] = s.gmail_user
     msg["To"] = s.escalation_inbox
     msg["Reply-To"] = req.email
+    msg["Message-ID"] = f"<{ticket_id.lower()}@novashop.support>"  # the same for every attempt of a ticket
+    msg["X-NovaShop-Ticket"] = ticket_id
     msg.set_content(email_body(ticket_id, req, files))
     for f in files:
         maintype, subtype = f.content_type.split("/", 1)
@@ -125,25 +127,25 @@ def create_escalation(req: EscalationRequest) -> EscalationTicket:
 
     files = upload_service.for_escalation(req.attachment_ids, req.conversation_id)
     ticket_id = "ESC-" + digits(6)
-    status, error, attempts, next_at = "queued", None, 0, None
-    if settings.gmail_enabled:
-        attempts = 1
-        error = _try_send(ticket_id, req, files)
-        if error:
-            next_at = _next_attempt(attempts)
-        else:
-            status = "sent"
-
-    ticket = EscalationTicket(ticket_id=ticket_id, status=status, created_at=now_iso(),
+    sending = settings.gmail_enabled
+    ticket = EscalationTicket(ticket_id=ticket_id, status="sending" if sending else "queued", created_at=now_iso(),
                               expected_response=EXPECTED_RESPONSE, attachments=[f.filename for f in files],
-                              attempts=attempts)
-    row = {**req.model_dump(exclude={"attachment_ids"}), **ticket.model_dump(), "error": error,
+                              attempts=1 if sending else 0)
+    # saved before the email goes out: a crash during the send leaves a "sending" ticket (checked by a
+    # person later), never a sent email without a ticket or a ticket that is emailed twice
+    row = {**req.model_dump(exclude={"attachment_ids"}), **ticket.model_dump(), "error": None,
            "attachments": ", ".join(ticket.attachments) or None,
-           "last_attempt_at": ticket.created_at if attempts else None, "next_attempt_at": next_at}
+           "last_attempt_at": ticket.created_at if sending else None, "next_attempt_at": None}
     with escalations_store().transaction() as tx:
         tx.table("tickets").append(row)
     upload_service.mark_sent(files, ticket_id)
-    return ticket
+    if not sending:
+        return ticket
+    error = _try_send(ticket_id, req, files)
+    changes = {"status": "queued", "error": error, "next_attempt_at": _next_attempt(1)} if error else {"status": "sent"}
+    with escalations_store().transaction() as tx:
+        tx.table("tickets").update({"ticket_id": ticket_id}, changes)
+    return ticket.model_copy(update={"status": changes["status"]})
 
 
 def _try_send(ticket_id: str, req: EscalationRequest, files: list[StoredFile]) -> str | None:
@@ -179,7 +181,7 @@ def retry_queued(force: bool = False) -> dict[str, int]:
     """Send the queued tickets that are due (force=True: all of them). Returns counts by outcome.
     Does nothing while Gmail is off: those tickets wait, without using up attempts."""
     settings = get_settings()
-    counts = {"sent": 0, "retry_later": 0, "failed": 0}
+    counts = {"sent": 0, "retry_later": 0, "failed": 0, "needs_check": 0}
     if not settings.gmail_enabled or not escalations_store().exists():
         return counts
     if not _retry_lock.acquire(blocking=False):
@@ -193,6 +195,7 @@ def retry_queued(force: bool = False) -> dict[str, int]:
 
 def _retry(force: bool, counts: dict[str, int]) -> None:
     settings = get_settings()
+    counts["needs_check"] = _flag_interrupted(settings)
     with escalations_store().transaction() as tx:
         due = [r for r in tx.table("tickets").all() if _due(r, force)]
     for row in due:
@@ -207,6 +210,9 @@ def _retry_one(row: dict, settings: Settings, counts: dict[str, int]) -> None:
                                                          "conversation_id")})
     files = upload_service.for_ticket(row["ticket_id"])
     attempts = int(row.get("attempts") or 0) + 1
+    with escalations_store().transaction() as tx:  # claimed first: see create_escalation
+        tx.table("tickets").update({"ticket_id": row["ticket_id"]},
+                                   {"status": "sending", "attempts": attempts, "last_attempt_at": now_iso()})
     error = _try_send(row["ticket_id"], req, files)
     changes: dict = {"attempts": attempts, "last_attempt_at": now_iso(), "error": error}
     if not error:
@@ -221,10 +227,50 @@ def _retry_one(row: dict, settings: Settings, counts: dict[str, int]) -> None:
         log.error("Escalation %s could not be emailed after %d attempts; it needs manual follow-up: %s",
                   row["ticket_id"], attempts, error)
     else:
-        changes["next_attempt_at"] = _next_attempt(attempts)
+        changes.update(status="queued", next_attempt_at=_next_attempt(attempts))
         counts["retry_later"] += 1
     with escalations_store().transaction() as tx:
         tx.table("tickets").update({"ticket_id": row["ticket_id"]}, changes)
+
+
+def _flag_interrupted(settings: Settings) -> int:
+    """Tickets left "sending" by a stopped process: the email may or may not have gone out, so they are
+    never sent again automatically; a person checks the support inbox (runbook: emails-unconfirmed)."""
+    cutoff = parse_iso(now_iso(-timedelta(seconds=settings.escalation_sending_stale_s)))
+    assert cutoff is not None
+    with escalations_store().transaction() as tx:
+        stale = [r for r in tx.table("tickets").all() if r.get("status") == "sending"
+                 and (parse_iso(r.get("last_attempt_at")) or cutoff) <= cutoff]
+        for r in stale:
+            tx.table("tickets").update({"ticket_id": r["ticket_id"]}, {
+                "status": "needs_check", "next_attempt_at": None,
+                "error": "The send was interrupted (the API stopped); check the support inbox before resending."})
+    for r in stale:
+        log.error("Escalation %s was interrupted while sending; marked needs_check (not resent)", r["ticket_id"])
+        metrics.inc("novashop_escalation_emails_total", result="interrupted", transport=settings.gmail_transport)
+    return len(stale)
+
+
+def resend(ticket_id: str) -> EscalationTicket:
+    """After a person checked the inbox (needs_check) or fixed Gmail (failed): send the ticket again."""
+    ticket_id = ticket_id.strip().upper()
+    with escalations_store().transaction() as tx:
+        rows = tx.table("tickets").find(ticket_id=ticket_id)
+        if not rows:
+            raise NotFoundError(f"Ticket {ticket_id} not found")
+        if rows[0].get("status") not in ("needs_check", "failed"):
+            raise ConflictError(f"Ticket {ticket_id} is {rows[0].get('status')}; only needs_check or failed "
+                                "tickets are resent by hand.")
+        tx.table("tickets").update({"ticket_id": ticket_id}, {"status": "queued", "next_attempt_at": None, "attempts": 0})
+    retry_queued(force=True)
+    return get_escalation(ticket_id)
+
+
+def needs_check_count() -> int:
+    if not escalations_store().exists():
+        return 0
+    with escalations_store().transaction() as tx:
+        return sum(1 for r in tx.table("tickets").all() if r.get("status") == "needs_check")
 
 
 def queued_count() -> int:

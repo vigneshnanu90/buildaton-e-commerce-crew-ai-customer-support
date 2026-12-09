@@ -40,7 +40,9 @@ function glowTexture() {
   return t;
 }
 
-export function mountHeroScene(canvas: HTMLCanvasElement): HeroScene {
+/** `onTooSlow` is called (once) when frames stay slow even at the lowest resolution: the caller should
+ * dispose the scene and show the static background, so the chat stays responsive. */
+export function mountHeroScene(canvas: HTMLCanvasElement, onTooSlow?: () => void): HeroScene {
   // Performance (this full-screen scene is the heaviest thing on the page):
   // - antialias off: the EffectComposer renders into its own buffer, so canvas MSAA only cost GPU time
   // - pixel ratio 1 for a soft, bloomed background; lowered further below if frames run slow
@@ -232,8 +234,10 @@ export function mountHeroScene(canvas: HTMLCanvasElement): HeroScene {
     const gap = lastFrame ? now - lastFrame : 16.7;
     lastFrame = now;
     // adaptive quality: lower the resolution when frames keep running long, raise it again when there's room
-    if (gap > 28) { slowFrames++; fastFrames = 0; } else if (gap < 18) { fastFrames++; slowFrames = 0; }
+    // a gap over 250 ms is a throttled or covered window (the browser paused us), not a slow frame
+    if (gap > 250) { /* ignore */ } else if (gap > 28) { slowFrames++; fastFrames = 0; } else if (gap < 18) { fastFrames++; slowFrames = 0; }
     if (slowFrames > 20 && ratio > 0.6) { ratio = Math.max(0.6, ratio - 0.15); slowFrames = 0; resize(); }
+    else if (slowFrames > 40 && onTooSlow) { const give = onTooSlow; onTooSlow = undefined; give(); return; } // still slow at the lowest resolution
     else if (fastFrames > 240 && ratio < MAX_RATIO) { ratio = Math.min(MAX_RATIO, ratio + 0.1); fastFrames = 0; resize(); }
     if (pointerDirty) hitTest();
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;

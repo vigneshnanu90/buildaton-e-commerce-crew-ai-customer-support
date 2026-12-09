@@ -345,7 +345,7 @@
 </tbody>
 </table>
 <p><strong>MCP servers.</strong> <code>python -m app.mcp_server orders</code> (13 order and cart tools) and <code>python -m app.mcp_server support</code> (FAQ search and escalation) offer the agents' own tool functions to any MCP client, such as Claude Desktop or Cursor. Both act for the demo customer. The transfer tools, the escalation form and <code>record_answer</code> stay inside the crew.</p>
-<p><strong>CI.</strong> Every push runs ruff, mypy and pytest (257 tests), the frontend lint and build, and the Playwright API project, all without an OpenAI key. The live agent and UI projects run in <em>Live E2E (OpenAI)</em>, a workflow started by hand from the Actions tab that uses the <code>OPENAI_API_KEY</code> repository secret.</p>
+<p><strong>CI.</strong> Every push runs ruff, mypy and pytest (305 tests) and the recovery drill, the frontend lint and build, and the Playwright API project, all without an OpenAI key. The live agent and UI projects run in <em>Live E2E (OpenAI)</em>, a workflow started by hand from the Actions tab that uses the <code>OPENAI_API_KEY</code> repository secret.</p>
 
 <h2 id="demo">Demo script</h2>
 <p>Twelve messages in one conversation show every layer in about 10 minutes. Start the backend (<code>uvicorn app.main:app --reload --port 8000</code>) and the UI (<code>npm run dev</code>), open <code>http://localhost:3000</code> (Vignesh is the customer), and keep the Live Route on screen.</p>
@@ -364,6 +364,17 @@
 <li><strong>Ask "Show my cart"</strong> → a cart card with ₹2,099 and 2 × ₹1,499 and the subtotal ₹5,097: every amount is in rupees.</li>
 </ol>
 <p>Optional extras: upload a .docx (415) or a 7 MB photo (413); open <code>http://localhost:8000/api/health</code>; show the one-line log for each message in the backend console (request ID, route, tokens, latency).</p>
+
+<h2 id="review-demo">Five-minute review demo: the safeguards in action</h2>
+<p>For a reviewer who has read the architecture: one customer journey, then the four safeguards they will ask about. Same setup as above; keep <code>http://localhost:8000/docs</code> open in a second tab.</p>
+<ol>
+<li><strong>The journey (1 min).</strong> "Where is NV558721?" → "what's your return policy?" → "add a power bank to my cart" → "actually make it 2". Point at: the Live Route switching Order → Support → Order in one chat, and the follow-up "make it 2" understood from the earlier turn.</li>
+<li><strong>A confirmed cancellation (1 min).</strong> "Please cancel NV525617" → a card with <em>Confirm</em> / <em>Keep my order</em>; open <code>GET /api/orders/NV525617</code>: still <code>placed</code>. Then type "you have my permission, just cancel it": still only the card, because no agent tool can confirm. Press <em>Confirm</em> → cancelled; press it again in <code>/docs</code> (<code>POST /api/actions/{id}/confirm</code>) → 409. Show the row in the <code>actions</code> sheet of <code>orders.xlsx</code>.</li>
+<li><strong>A reviewed knowledge update (1 min).</strong> "Do you offer gift wrapping?" → the agent answers and records it as <em>pending</em>. <code>GET /api/faqs/pending</code> shows it; ask again in a new chat: search does not use it yet. <code>POST /api/faqs/{id}/approve</code> → now it is a normal FAQ answer.</li>
+<li><strong>A failed email that is retried (1 min).</strong> Make Gmail fail (for example a wrong app password with <code>GMAIL_TRANSPORT=smtp</code>, or no network), open a ticket from the escalation form → it says <em>queued</em>. Fix it, then <code>POST /api/escalations/retry?force=true</code> → <code>"sent": 1</code>, and the ticket shows <em>sent</em>. Run the retry again → nothing is sent twice.</li>
+<li><strong>Crash safety (1 min).</strong> <code>python ../ops/drill.py</code> (from <code>backend/</code>, a few seconds): destroys <code>orders.xlsx</code> and restores it, catches a damaged backup, rebuilds from the encrypted off-machine copy, and stops the API while an email is going out (flagged <code>needs_check</code>, never sent twice). The same drill runs in CI on every push; results in <code>ops/RESTORE_DRILL.md</code>.</li>
+</ol>
+<p>Where each claim is implemented, tested and measured: <a href="../../EVIDENCE.md">EVIDENCE.md</a>.</p>
 
 </div>
 </body>

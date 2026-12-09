@@ -1,7 +1,7 @@
 """The agent evaluation's labelled set and scoring (eval/run_agent_eval.py), without calling OpenAI."""
 
 from app.agents.tools import TOOL_SOURCE
-from eval.run_agent_eval import TOOLS_THAT_COUNT, load_messages, summarize
+from eval.run_agent_eval import TOOLS_THAT_COUNT, accepted_agents, load_cases, load_messages, summarize, tool_right
 
 
 def _row(q, run, expected, agent, tools, ok_tool=True):
@@ -31,3 +31,25 @@ def test_scores():
     assert s["by_agent"]["order"]["both_right"] == 100.0 and s["by_agent"]["support"]["both_right"] == 50.0
     assert s["confusion"] == {"order->order": 2, "support->support": 1, "support->order": 1}
     assert s["latency_p50_s"] == 2.5 and s["tokens_mean"] == 1000
+
+
+def test_harder_sets_are_labelled_with_real_agents_and_tools():
+    cases = load_cases()
+    by_set = {name: [c for c in cases if c["set"] == name] for name in ("single", "ambiguous", "conversation")}
+    assert len(by_set["single"]) == len(load_messages())
+    assert len(by_set["ambiguous"]) >= 10 and len(by_set["conversation"]) >= 8
+    assert sum(len(c["turns"]) > 1 for c in by_set["conversation"]) >= 8  # most are real multi-turn chats
+    assert len({c["id"] for c in cases}) == len(cases)
+    for c in by_set["ambiguous"] + by_set["conversation"]:
+        for turn in c["turns"]:
+            assert set(accepted_agents(turn)) <= {"order", "support", "managing"}, turn
+            assert set(turn["tools"]) <= TOOLS_THAT_COUNT | {"(ask)"}, turn
+
+
+def test_tool_scoring_with_a_clarifying_question():
+    assert tool_right(["get_order"], ["get_order"]) and not tool_right(["get_order"], ["search_faqs"])
+    assert tool_right(["list_products", "(ask)"], [])  # asking which one is fine
+    assert not tool_right(["list_products", "(ask)"], ["view_cart"])
+    assert tool_right([], []) and not tool_right([], ["search_faqs"])
+    assert accepted_agents({"agent": ["order", "support"]}) == ["order", "support"]
+    assert accepted_agents({"agent": "order"}) == ["order"]

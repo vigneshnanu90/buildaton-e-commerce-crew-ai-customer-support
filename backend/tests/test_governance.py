@@ -211,7 +211,7 @@ def test_failed_email_is_queued_and_retried(client, gmail_on):
     row = ticket_row(ticket["ticket_id"])
     assert row["next_attempt_at"] and "Gmail is down" in row["error"]
 
-    assert escalation_service.retry_queued() == {"sent": 0, "retry_later": 0, "failed": 0}  # not due yet
+    assert escalation_service.retry_queued() == {"sent": 0, "retry_later": 0, "failed": 0, "needs_check": 0}  # not due yet
     assert escalation_service.retry_queued(force=True)["sent"] == 1
     assert sent[-1][0] == ticket["ticket_id"]
     row = ticket_row(ticket["ticket_id"])
@@ -230,7 +230,7 @@ def test_retry_backs_off_then_gives_up(client, gmail_on, monkeypatch):
     assert escalation_service.retry_queued(force=True)["failed"] == 1
     ticket = client.get(f"/api/escalations/{ticket_id}").json()
     assert (ticket["status"], ticket["attempts"]) == ("failed", 3)
-    assert escalation_service.retry_queued(force=True) == {"sent": 0, "retry_later": 0, "failed": 0}
+    assert escalation_service.retry_queued(force=True) == {"sent": 0, "retry_later": 0, "failed": 0, "needs_check": 0}
 
 
 def test_backoff_grows_four_times_per_attempt(client, monkeypatch):
@@ -291,3 +291,83 @@ def test_metrics_endpoint(client, gmail_on):
 def test_health_reports_queued_tickets_and_pending_reviews(client):
     body = client.get("/api/health").json()
     assert body["escalations_queued"] == 0 and body["learned_answers_pending_review"] == 0
+
+
+# ---- emails go out at most once (a crash mid-send never causes a second email) ---------------------
+
+def _set_ticket(ticket_id: str, **changes) -> None:
+    from app.storage.stores import escalations_store
+    with escalations_store().transaction() as tx:
+        tx.table("tickets").update({"ticket_id": ticket_id}, changes)
+
+
+def test_ticket_is_saved_as_sending_before_the_email_goes_out(client, gmail_on, monkeypatch):
+    seen = []
+    real = escalation_service._send
+
+    def checking_send(ticket_id, req, files):
+        seen.append(ticket_row(ticket_id)["status"])  # the ticket already exists while the email is sent
+        real(ticket_id, req, files)
+    monkeypatch.setattr(escalation_service, "_send", checking_send)
+    ticket = client.post("/api/escalations", json=TICKET).json()
+    assert seen == ["sending"]
+    assert ticket["status"] == "sent" and ticket_row(ticket["ticket_id"])["status"] == "sent"
+
+
+def test_send_cut_off_by_a_crash_is_flagged_not_resent(client, gmail_on, monkeypatch):
+    """The API stops while the email is going out: after the restart the ticket is needs_check, the
+    email is not sent a second time, and an alert tells a person to check the inbox."""
+    _, sent = gmail_on
+    ticket_id = client.post("/api/escalations", json=TICKET).json()["ticket_id"]
+    sent.clear()
+    _set_ticket(ticket_id, status="sending", last_attempt_at=now_iso(-timedelta(minutes=10)))  # the crash
+    counts = escalation_service.retry_queued(force=True)  # what the retry loop does after a restart
+    assert counts["needs_check"] == 1 and counts["sent"] == 0
+    assert sent == []
+    row = ticket_row(ticket_id)
+    assert row["status"] == "needs_check" and "interrupted" in row["error"]
+    assert escalation_service.needs_check_count() == 1
+    assert "novashop_escalations_needs_check 1" in client.get("/metrics").text
+    assert escalation_service.retry_queued(force=True)["needs_check"] == 0  # flagged once, still not resent
+    assert sent == []
+
+
+def test_a_send_in_progress_is_left_alone(client, gmail_on):
+    _, sent = gmail_on
+    ticket_id = client.post("/api/escalations", json=TICKET).json()["ticket_id"]
+    sent.clear()
+    _set_ticket(ticket_id, status="sending", last_attempt_at=now_iso())  # another worker is sending it now
+    assert escalation_service.retry_queued(force=True) == {"sent": 0, "retry_later": 0, "failed": 0, "needs_check": 0}
+    assert ticket_row(ticket_id)["status"] == "sending" and sent == []
+
+
+def test_resend_after_a_person_checked_the_inbox(client, gmail_on):
+    _, sent = gmail_on
+    ticket_id = client.post("/api/escalations", json=TICKET).json()["ticket_id"]
+    assert client.post(f"/api/escalations/{ticket_id}/resend").status_code == 409  # already sent: refused
+    _set_ticket(ticket_id, status="needs_check")
+    sent.clear()
+    r = client.post(f"/api/escalations/{ticket_id}/resend")
+    assert r.status_code == 200 and r.json()["status"] == "sent"
+    assert [t for t, _ in sent] == [ticket_id]
+    assert client.post("/api/escalations/ESC-000000/resend").status_code == 404
+
+
+def test_queued_tickets_survive_a_restart(client, gmail_on):
+    outcomes, sent = gmail_on
+    outcomes.append(OSError("Gmail is down"))
+    ticket_id = client.post("/api/escalations", json=TICKET).json()["ticket_id"]
+    assert ticket_row(ticket_id)["status"] == "queued"
+    from app.storage.stores import escalations_store
+    escalations_store.cache_clear() if hasattr(escalations_store, "cache_clear") else None  # a fresh process
+    assert escalation_service.retry_queued(force=True)["sent"] == 1
+    assert [t for t, _ in sent] == [ticket_id] and ticket_row(ticket_id)["status"] == "sent"
+
+
+def test_every_attempt_of_a_ticket_has_the_same_message_id():
+    from app.schemas.escalations import EscalationRequest
+    req = EscalationRequest(**TICKET)
+    first = escalation_service.build_email("ESC-123456", req, [])
+    again = escalation_service.build_email("ESC-123456", req, [])
+    assert first["Message-ID"] == again["Message-ID"] == "<esc-123456@novashop.support>"
+    assert first["X-NovaShop-Ticket"] == "ESC-123456"

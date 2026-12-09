@@ -121,7 +121,7 @@
           <ul style="margin-top:4px"><li>Model reads a <b>trimmed order</b> (no image, email, full timeline); the UI cards get the full record</li><li>Never says “delivered” unless it is; past-due orders are “running late”</li><li>Cancel/delete → <b>Confirm</b> first · out of stock → substitutes</li></ul></div>
         <div class="box orange" id="b7b"><h3><span class="num">8B</span>Support Agent</h3>
           <p><code>search_faqs</code> (hybrid RAG) → <code>record_answer</code> (faq · general_knowledge · unknown · off_topic) → reply, or <code>show_escalation_form</code> / <code>escalate_to_human</code>. Learned answers wait for <b>review</b>.</p>
-          <ul style="margin-top:4px"><li>Open ticket for the same issue &lt; 24 h → shows it, no second ticket</li><li>Files attached in the chat go with the escalation email</li></ul></div>
+          <ul style="margin-top:4px"><li>Open ticket for the same issue &lt; 24 h → shows it, no second ticket</li><li>Files attached in the chat go with the escalation email</li><li>Email sent <b>at most once</b>, even if the API stops mid-send</li></ul></div>
       </div>
     </div>
   </section>
@@ -149,8 +149,8 @@
   <section class="cards">
     <div class="card teal"><h4>🛡️ Key Guardrails</h4><ul>
       <li>Safety gate before any agent: injection, abuse, personal data refused &amp; logged</li>
-      <li>Replies masked · photos re-saved without GPS · rate limits</li>
-      <li><b>Confirm</b> before cancel/delete · answers <b>reviewed</b></li></ul></div>
+      <li>Replies masked · file names &amp; FAQs screened</li>
+      <li><b>Confirm</b> enforced by the API · answers <b>reviewed</b></li></ul></div>
     <div class="card purple"><h4>🔀 Agent Orchestration</h4><ul>
       <li><code>await flow.kickoff_async()</code> per message</li>
       <li>Handoffs = transfer tools + Flow router · tools served over <b>MCP</b> · Gmail via an MCP client</li>
@@ -163,9 +163,9 @@
       <li>hit@3 100% · MRR 0.965 · RAGAS faithfulness 0.866</li>
       <li>Exact keyword matches kept as related FAQs</li></ul></div>
     <div class="card green"><h4>✅ Quality &amp; Config</h4><ul>
-      <li>257 pytest + coverage · 151 e2e · agents <b>100%</b> right</li>
-      <li><code>/metrics</code> + 12 alerts · runbook · load-tested</li>
-      <li>Daily <b>backups</b> with checksums · one-command restore</li></ul></div>
+      <li>305 pytest · 152 e2e · agent eval <b>100%</b></li>
+      <li><code>/metrics</code> + 13 alerts · runbook · load-tested</li>
+      <li><b>Backups</b> · restore <b>drill in CI</b> · EVIDENCE.md</li></ul></div>
   </section>
 
   <svg id="wires"><defs>

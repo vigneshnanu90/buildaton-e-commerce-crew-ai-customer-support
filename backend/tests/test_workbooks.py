@@ -99,3 +99,42 @@ def test_cancelling_keeps_the_order_row_marked_cancelled(client):
     client.delete(f"/api/orders/{order_id}")  # default: cancel, not delete
     row = next(r for r in sheet_rows(get_settings().orders_path, "orders") if r["order_id"] == order_id)
     assert row["status"] == "cancelled"
+
+
+def test_concurrent_writers_lose_no_rows_and_never_leave_a_half_saved_file(tmp_path):
+    """8 threads append to and update the same workbook at once (as parallel API requests do): every
+    row arrives, the counter is exact, and the file is always a readable workbook (atomic saves)."""
+    import threading
+
+    from openpyxl import load_workbook
+
+    from app.storage.xlsx_store import XlsxStore
+
+    path = tmp_path / "busy.xlsx"
+    store = XlsxStore(path, {"rows": ["writer", "n"], "counter": ["name", "value"]})
+    store.create({"counter": [{"name": "total", "value": 0}]})
+    errors: list[BaseException] = []
+
+    def writer(w: int) -> None:
+        try:
+            for n in range(10):
+                with store.transaction() as tx:
+                    tx.table("rows").append({"writer": w, "n": n})
+                    total = tx.table("counter").find(name="total")[0]["value"]
+                    tx.table("counter").update({"name": "total"}, {"value": int(total) + 1})
+                load_workbook(path, read_only=True).close()  # readable at any moment
+        except BaseException as e:  # noqa: BLE001 - reported below
+            errors.append(e)
+
+    threads = [threading.Thread(target=writer, args=(w,)) for w in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    with store.transaction() as tx:
+        rows = tx.table("rows").all()
+        total = tx.table("counter").find(name="total")[0]["value"]
+    assert len(rows) == 80 and int(total) == 80
+    assert {(int(r["writer"]), int(r["n"])) for r in rows} == {(w, n) for w in range(8) for n in range(10)}
+    assert not list(tmp_path.glob("*.tmp"))  # no temp files left behind

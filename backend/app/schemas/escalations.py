@@ -16,7 +16,9 @@ class EscalationRequest(BaseModel):
 
 class EscalationTicket(BaseModel):
     ticket_id: str
-    status: Literal["sent", "queued", "failed"]  # queued = waiting for a (re)try; failed = gave up
+    # queued = waiting for a (re)try; sending = an email is going out right now; failed = gave up;
+    # needs_check = a send was cut off (crash) and may or may not have arrived: a person checks the inbox
+    status: Literal["sent", "queued", "sending", "failed", "needs_check"]
     channel: Literal["gmail"] = "gmail"
     created_at: str
     expected_response: str

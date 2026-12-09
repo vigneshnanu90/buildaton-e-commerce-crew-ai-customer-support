@@ -1,0 +1,61 @@
+{
+  "about": "Harder cases for the agent evaluation (eval/run_agent_eval.py), scored separately from the 48 single messages. ambiguous: one message that fits more than one agent or tool; every reasonable reading is listed, and \"(ask)\" in tools means a clarifying reply with no data tool is also right. conversations: 2-3 turns in the same chat, scored turn by turn, covering a switch of topic in both directions, follow-ups that only make sense with the earlier turns ('it', 'that order', 'make it 2'), and a mixed request. agent may be one agent or a list of acceptable agents. Written for this project by the developer (not held out from development); labels are what a support lead would expect, decided before the runs.",
+  "ambiguous": [
+    {"q": "the headphones", "agent": ["order", "managing"], "tools": ["list_products", "find_orders", "list_my_orders", "(ask)"]},
+    {"q": "where's my stuff", "agent": "order", "tools": ["list_my_orders", "find_orders"]},
+    {"q": "I want my money back for NV538764", "agent": ["support", "order"], "tools": ["search_faqs", "get_order", "show_escalation_form"]},
+    {"q": "can I still change NV549870", "agent": "order", "tools": ["get_order", "(ask)"]},
+    {"q": "stop my order NV522340", "agent": "order", "tools": ["cancel_order"]},
+    {"q": "my headphones broke after a week", "agent": "support", "tools": ["search_faqs", "show_escalation_form"]},
+    {"q": "is the power bank available", "agent": "order", "tools": ["list_products"]},
+    {"q": "how much was shipping on NV553104", "agent": ["order", "support"], "tools": ["get_order", "search_faqs"]},
+    {"q": "I need to return the shoes", "agent": ["support", "order"], "tools": ["search_faqs", "find_orders", "list_my_orders"]},
+    {"q": "bottle", "agent": ["order", "managing"], "tools": ["list_products", "view_cart", "(ask)"]},
+    {"q": "did my refund go through for NV542095", "agent": ["order", "support"], "tools": ["get_order", "search_faqs"]},
+    {"q": "get rid of NV512985", "agent": "order", "tools": ["delete_order", "get_order", "(ask)"]}
+  ],
+  "conversations": [
+    {"id": "switch-order-to-faq", "turns": [
+      {"q": "Where is NV558721?", "agent": "order", "tools": ["get_order"]},
+      {"q": "ok, and what's your return policy?", "agent": "support", "tools": ["search_faqs"]},
+      {"q": "can I return that order once it arrives?", "agent": ["support", "order"], "tools": ["search_faqs", "get_order"]}
+    ]},
+    {"id": "switch-faq-to-order", "turns": [
+      {"q": "how long do refunds take", "agent": "support", "tools": ["search_faqs"]},
+      {"q": "fine, cancel NV525617 then", "agent": "order", "tools": ["cancel_order"]}
+    ]},
+    {"id": "pronoun-address", "turns": [
+      {"q": "What's the status of NV549870?", "agent": "order", "tools": ["get_order"]},
+      {"q": "please send it to 5 Park Street, Kolkata 700016 instead", "agent": "order", "tools": ["update_shipping_address"]}
+    ]},
+    {"id": "cart-follow-ups", "turns": [
+      {"q": "add a power bank to my cart", "agent": "order", "tools": ["add_to_cart", "list_products"]},
+      {"q": "actually make it 2", "agent": "order", "tools": ["set_cart_quantity", "add_to_cart"]},
+      {"q": "what's in my cart now", "agent": "order", "tools": ["view_cart"]}
+    ]},
+    {"id": "greeting-then-order", "turns": [
+      {"q": "hi", "agent": "managing", "tools": []},
+      {"q": "where is my order NV561230", "agent": "order", "tools": ["get_order"]}
+    ]},
+    {"id": "mixed-request", "turns": [
+      {"q": "Cancel NV522340 and tell me how long the refund takes", "agent": ["order", "support"], "tools": ["cancel_order"]}
+    ]},
+    {"id": "faq-then-human", "turns": [
+      {"q": "my parcel came broken, what do I do", "agent": "support", "tools": ["search_faqs", "show_escalation_form"]},
+      {"q": "I want a person to look at it", "agent": "support", "tools": ["show_escalation_form", "escalate_to_human"]}
+    ]},
+    {"id": "back-and-forth", "turns": [
+      {"q": "show my orders", "agent": "order", "tools": ["list_my_orders", "find_orders"]},
+      {"q": "is there a warranty on electronics?", "agent": "support", "tools": ["search_faqs"]},
+      {"q": "and when does NV509731 arrive?", "agent": "order", "tools": ["get_order"]}
+    ]},
+    {"id": "faq-then-goodbye", "turns": [
+      {"q": "Do you ship internationally?", "agent": "support", "tools": ["search_faqs"]},
+      {"q": "thanks, that's all", "agent": "managing", "tools": []}
+    ]},
+    {"id": "delete-then-track", "turns": [
+      {"q": "Delete NV512985 from my history", "agent": "order", "tools": ["delete_order"]},
+      {"q": "never mind that, where is NV547812?", "agent": "order", "tools": ["get_order"]}
+    ]}
+  ]
+}

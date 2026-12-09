@@ -9,7 +9,8 @@ message text or IDs, so the series stay few and hold no personal data.
     novashop_llm_tokens_total{kind} / novashop_llm_calls_total
     novashop_safety_blocks_total{category}
     novashop_replies_masked_total                          sensitive data masked in replies
-    novashop_escalation_emails_total{result,transport}     result: sent | failed | retry_sent | gave_up
+    novashop_upload_names_replaced_total                   attachment names that read like instructions
+    novashop_escalation_emails_total{result,transport}     result: sent | failed | retry_sent | gave_up | interrupted
     novashop_order_actions_total{action,decision}          decision: requested | confirmed | declined | expired | api
     novashop_learned_faqs_total{status}                    status: pending | approved | rejected | refused
     novashop_http_responses_total{method,status_class}
@@ -36,6 +37,8 @@ _HELP = {
     "novashop_learned_faqs_total": "Answers the Support Agent tried to save",
     "novashop_http_responses_total": "HTTP responses by method and status class",
     "novashop_replies_masked_total": "Card numbers, passwords or keys masked in replies before sending",
+    "novashop_upload_names_replaced_total": "Attachment names replaced because they read like instructions or private data",
+    "novashop_faqs_quarantined_total": "FAQ entries left out of search because they read like instructions",
     "novashop_backup_copies_total": "Encrypted off-machine backup copies by result",
 }
 

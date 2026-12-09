@@ -57,6 +57,13 @@ groups:
           summary: Customer tickets have been waiting over 2 h for their email to the team
           runbook: "RUNBOOK.md#emails-failing"
 
+      - alert: NovaShopEscalationUnconfirmed
+        expr: novashop_escalations_needs_check > 0
+        labels: {severity: page}
+        annotations:
+          summary: A ticket's email was cut off mid-send; check the support inbox, then resend or close it
+          runbook: "RUNBOOK.md#emails-unconfirmed"
+
       - alert: NovaShopBackupStale
         expr: novashop_backup_age_hours > 26 or novashop_backup_age_hours < 0
         for: 30m

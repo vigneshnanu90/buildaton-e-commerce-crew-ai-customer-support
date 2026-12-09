@@ -22,6 +22,12 @@ def retry_queued(force: bool = Query(False, description="Ignore the backoff dela
     return escalation_service.retry_queued(force)
 
 
+@router.post("/{ticket_id}/resend", response_model=EscalationTicket,
+             summary="Send a needs_check or failed ticket again, after a person checked the support inbox")
+def resend(ticket_id: str):
+    return escalation_service.resend(ticket_id)
+
+
 @router.get("/{ticket_id}", response_model=EscalationTicket, summary="Get one ticket")
 def get_escalation(ticket_id: str):
     return escalation_service.get_escalation(ticket_id)

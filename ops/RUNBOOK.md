@@ -88,6 +88,14 @@ Escalation emails fail or tickets wait. Tickets are never lost: they stay `queue
 with growing delays; after `ESCALATION_MAX_ATTEMPTS` they become `failed`. Fix the Gmail settings or
 the MCP connection, then `POST /api/escalations/retry?force=true` to send them all now.
 
+### emails-unconfirmed
+A ticket is `needs_check`: the API stopped while its email was going out, so it may or may not have
+arrived. It is never resent automatically (that could email the team twice).
+1. Search the support inbox for the ticket ID (`ESC-…`, in the subject and the `X-NovaShop-Ticket` header).
+2. Found: the email arrived; nothing to do (mark it handled in your helpdesk).
+3. Not found: `POST /api/escalations/<ticket_id>/resend`. SMTP sends reuse the ticket's `Message-ID`, so
+   even a duplicate threads with the first email.
+
 ### backup-stale
 No backup for 26 h. Check the log for `Backup failed` (disk full, permissions), then
 `python scripts/backup.py create`.

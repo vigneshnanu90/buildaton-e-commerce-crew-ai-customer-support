@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -35,6 +36,9 @@ class Settings(BaseSettings):
     escalation_retry_interval_s: float = 60
     escalation_retry_backoff_s: float = 60
     escalation_max_attempts: int = 5
+    # A ticket still "sending" after this many seconds was cut off mid-send (the process stopped): it is
+    # marked needs_check instead of being sent again, so the team never gets the same email twice.
+    escalation_sending_stale_s: int = 300
     # Backups of the workbooks, FAQ documents and ticket files to data/backups/: at startup when the newest
     # is older than BACKUP_INTERVAL_H, then every BACKUP_INTERVAL_H hours (0 = off); the newest BACKUP_KEEP
     # are kept. Restore with scripts/backup.py restore <name>.
@@ -45,6 +49,12 @@ class Settings(BaseSettings):
     # `python scripts/backup.py keygen` and keep it somewhere else too: without it the copies can't be read.
     backup_copy_dir: Path | None = None
     backup_encryption_key: str = ""
+
+    @field_validator("backup_copy_dir", mode="before")
+    @classmethod
+    def _blank_means_off(cls, v: object) -> object:
+        """BACKUP_COPY_DIR= (left empty in .env) means no copies, not "the current folder"."""
+        return None if isinstance(v, str) and not v.strip() else v
     # Cancelling or deleting an order from chat waits for the customer to press Confirm on a card;
     # an unconfirmed request expires after this many minutes.
     action_confirm_minutes: int = 15

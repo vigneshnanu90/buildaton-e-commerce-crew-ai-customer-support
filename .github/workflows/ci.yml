@@ -41,6 +41,8 @@ jobs:
         run: mypy
       - name: Tests with coverage
         run: python -m pytest -q --cov=app --cov-report=term-missing:skip-covered --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
+      - name: Recovery drill (data loss, damaged backup, lost machine, crash mid-email)
+        run: python ../ops/drill.py && cat ../ops/RESTORE_DRILL.md >> $GITHUB_STEP_SUMMARY
 
   frontend:
     name: Frontend (lint + build)
