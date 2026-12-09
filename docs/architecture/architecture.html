@@ -82,7 +82,7 @@
 <div id="canvas">
   <header>
     <h1>NovaShop E-Commerce Support Agent: Multi-Agent Architecture</h1>
-    <p>3D Next.js UI with a Live Route • FastAPI • Safety gate • Instant order status • CrewAI Flow with 3 agents • Hybrid RAG • SSE streaming • Gmail escalation • per-request token metering</p>
+    <p>3D Next.js UI with a Live Route • FastAPI • Safety gate • Instant order status • CrewAI Flow with 3 agents • Hybrid RAG • SSE streaming • Gmail escalation (MCP) • per-request token metering</p>
   </header>
 
   <!-- 1. Users & frontend -->
@@ -139,7 +139,7 @@
       <div class="box rose" id="d4"><h3><span class="num">E</span>Escalation to a human (external flow)</h3>
         <div class="chain">
           <div><b>🎫 Ticket</b>escalations.xlsx · 1 per issue per 24 h</div><i>→</i>
-          <div><b>✉️ Gmail SMTP</b>to the support team, with the photos / PDFs (<code>uploads/</code>)</div><i>→</i>
+          <div><b>✉️ Gmail MCP server</b><code>send_email</code> to the support team, with the photos / PDFs (<code>uploads/</code>)</div><i>→</i>
           <div><b>✅ Ticket ID</b>shown in chat · reply by email ≤ 24 h · no creds → “queued”</div>
         </div></div>
     </div>

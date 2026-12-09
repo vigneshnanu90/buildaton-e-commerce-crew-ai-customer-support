@@ -14,7 +14,7 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env               # optional: Gmail credentials, CORS origins
+copy .env.example .env               # optional: escalation inbox (Gmail MCP), CORS origins
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -85,7 +85,7 @@ There is one customer, Vignesh in Chennai ([app/customer.py](app/customer.py)), 
 | GET | `/api/faqs/stats` | | `KnowledgeStats` | answers, learned, indexed, embedder |
 | POST | `/api/faqs` | `{question, answer, category}` | `FaqSaveResult` (201) | adds a learned FAQ unless an equivalent question exists |
 | DELETE | `/api/faqs/{faq_id}` | | `Faq` | learned FAQs only (409 for document FAQs) |
-| POST | `/api/escalations` | `{name, email, subject, message, order_id?, conversation_id?, attachment_ids?}` | `EscalationTicket` (201) | Support · Gmail; 409 + `ticket` for a duplicate |
+| POST | `/api/escalations` | `{name, email, subject, message, order_id?, conversation_id?, attachment_ids?}` | `EscalationTicket` (201) | Support · Gmail (MCP server); 409 + `ticket` for a duplicate |
 | GET | `/api/escalations` | `?email=` | `EscalationTicket[]` | escalations.xlsx |
 | GET | `/api/escalations/{ticket_id}` | | `EscalationTicket` | escalations.xlsx |
 | POST | `/api/attachments` | multipart `file` (+ `conversation_id`) | `Attachment` (201) | PNG / JPG / PDF, max 5 MB (413 / 415 / 400) |
@@ -192,7 +192,7 @@ safety gate ──► Managing Agent ──┬─► Order Agent   tools: get_or
 
 - **Crew:** CrewAI 1.15.50 with three `Agent`s (role, goal, backstory = the prompt) on OpenAI, defined in [app/agents/crew/](app/agents/crew/) (`prompts.py`, `agents.py`, `flow.py`, `runlog.py`). Each agent turn is a `Crew` with one `Task` (the conversation and the new message). A CrewAI `Flow` (`SupportFlow`) runs the turns: `receive_message` → `route` (router) → `managing_turn` / `order_turn` / `support_turn` → `route` → … → `finish`.
 - **Routing:** every message starts at the Managing Agent. It either answers small talk itself, or hands off by calling `transfer_to_order_agent` or `transfer_to_support_agent`. Transfer tools are CrewAI tools with `result_as_answer=True`, so the call ends that agent's turn and the flow's router starts the agent it named. The specialist calls its tools and writes the reply. If a request belongs to the other specialist, the specialist hands it over. The run stops at the first text reply (at most 6 agent turns per message). Agents have `allow_delegation=False` (routing is only through the transfer tools) and `cache=False` (a repeated "add it again" really adds again).
-- **Earlier version:** the agents were first built with AutoGen 0.7.5 (a `Swarm` with handoffs). That code is kept on the git branch [`backup/autogen-implementation`](https://github.com/vigneshnanu90/buildaton-e-commerce-autogen-customer-support/tree/backup/autogen-implementation); the behaviour, prompts, tools and API response are the same.
+- **Earlier version:** the agents were first built with AutoGen 0.7.5 (a `Swarm` with handoffs). That code is kept on the git branch [`backup/autogen-implementation`](https://github.com/vigneshnanu90/buildaton-e-commerce-crew-ai-customer-support/tree/backup/autogen-implementation); the behaviour, prompts, tools and API response are the same.
 - **Off-topic and follow-ups:** questions unrelated to shopping ("what's the capital of France?") are declined by the Managing Agent and never reach the FAQ knowledge base. Short follow-ups that ask for an action ("remove it", "cancel it") go back to the specialist of the previous turn.
 - **Changes only through tools:** the Order Agent must call the tool for every cart or order change in that turn, resolves "it" from the conversation, and never says something was added, removed, cancelled or deleted unless a tool call succeeded. The Managing Agent never claims an action itself.
 - **Tools:** the tools in [app/agents/tools/](app/agents/tools/) (`orders.py`, `cart.py`, `support.py`) call the same services as the REST routes. For example, `add_to_cart` appends to `cart.xlsx` exactly like `POST /api/cart/items`.
@@ -231,7 +231,7 @@ CrewAI's anonymous telemetry and trace upload are switched off in `app/agents/cr
 | Server | Tools |
 |---|---|
 | `orders` | `get_order`, `list_my_orders`, `find_orders`, `place_order`, `update_shipping_address`, `cancel_order`, `delete_order`, `view_cart`, `list_products`, `find_substitutes`, `add_to_cart`, `set_cart_quantity`, `remove_from_cart` |
-| `support` | `search_faqs` (hybrid RAG), `escalate_to_human` (ticket + Gmail) |
+| `support` | `search_faqs` (hybrid RAG), `escalate_to_human` (ticket + Gmail through the Gmail MCP server) |
 
 These tools are left out on purpose:
 - **The transfer tools:** handoffs only make sense inside the crew.
@@ -311,7 +311,7 @@ The Playwright suite in [../e2e](../e2e/) tests this API end to end: 63 API case
 How it runs this backend (see `e2e/playwright.config.ts`):
 
 - `python scripts/seed_data.py --reset`, then `uvicorn app.main:app --port 8100`, with `DATA_DIR=e2e/.data`, so `data/` and a server on port 8000 are not touched.
-- `CHAT_ENGINE=agents` (the keyword fallback never answers silently), `CORS_ORIGINS=http://localhost:3100` (the test UI), and empty `GMAIL_USER` / `GMAIL_APP_PASSWORD`, so tickets are stored as `queued` and no email is sent.
+- `CHAT_ENGINE=agents` (the keyword fallback never answers silently), `CORS_ORIGINS=http://localhost:3100` (the test UI), and empty `GMAIL_USER` / `GMAIL_APP_PASSWORD` / `SUPPORT_INBOX`, so tickets are stored as `queued` and no email is sent.
 - Before every test the suite runs `seed_data.py --reset` with the same `DATA_DIR`; the running server picks up the files on the next request. The `OPENAI_API_KEY` comes from `backend/.env` locally, and from the repository secret in the manual GitHub workflow [Live E2E (OpenAI)](../.github/workflows/live-e2e.yml).
 
 Defects the suite found in the agents, now fixed (details in the report):
@@ -323,13 +323,47 @@ Defects the suite found in the agents, now fixed (details in the report):
 
 Run it from the repo root: `cd e2e && npm install && npx playwright install chromium && npx playwright test` (`--project=api` for the API cases only: no chat-model calls, only embeddings for the FAQ searches; the UI build still starts, because Playwright starts every configured server). A full run makes about 45 chat calls and takes about 8 minutes.
 
-## Gmail escalation
+## Gmail escalation (Gmail MCP server)
 
-Set `GMAIL_USER`, `GMAIL_APP_PASSWORD` and optionally `SUPPORT_INBOX` in `.env`. `GMAIL_APP_PASSWORD` must be a Google App password (16 letters, created at https://myaccount.google.com/apppasswords), which needs 2-Step Verification on the account. Your normal password won't work: Gmail closes the connection at login ("Connection unexpectedly closed"). Google shows the app password in groups of four; spaces are removed before login, so either form works.
+Escalation emails are sent through a **Gmail MCP server**. The backend is the MCP client: for each ticket
+[app/services/gmail_mcp.py](app/services/gmail_mcp.py) starts the server over stdio (`GMAIL_MCP_COMMAND`), checks
+that it offers the `send_email` tool (`GMAIL_MCP_TOOL`) and calls it with
+`{to: [inbox], subject: "[ESC-…] …", body, attachments: [absolute file paths]}`. The server holds the Google sign-in
+(OAuth), so no Google password or token is stored in this app. The email goes to `SUPPORT_INBOX` (or `GMAIL_USER`
+when that is empty), from the Google account you authorised.
 
-- With working credentials, tickets are emailed over SMTP and get status `sent`.
-- Without credentials, or if sending fails, the ticket is still saved with status `queued`, and the SMTP error is kept in the `error` column of `escalations.xlsx`. The UI's confirmation card says the email couldn't be sent instead of claiming it was.
-- On startup the API logs a warning if `GMAIL_APP_PASSWORD` doesn't look like an app password, so a wrong value shows up before the first ticket.
+**Set it up once** (needs Node.js 22+):
+
+1. In Google Cloud Console create a project, enable the **Gmail API**, and create an **OAuth client ID** of type
+   *Desktop app*. Download its JSON as `gcp-oauth.keys.json` and put it in `~/.gmail-mcp/`.
+2. Sign in once with only the send permission:
+   ```powershell
+   npx -y @olaservo/server-gmail-autoauth-mcp auth --scopes=gmail.send
+   ```
+   A browser window opens; the token is saved to `~/.gmail-mcp/credentials.json`.
+3. In `backend/.env` set the inbox that receives escalations: `SUPPORT_INBOX=support@yourdomain.com` (or keep
+   `GMAIL_USER`). `GMAIL_TRANSPORT=mcp` is the default.
+4. Restart the API. `GET /api/health` shows `"gmail": "on (mcp)"`.
+
+The default server is the community package
+[@olaservo/server-gmail-autoauth-mcp](https://github.com/olaservo/server-gmail-mcp) (MIT). Read its code before you
+give it access to your mailbox. Any Gmail MCP server with a `send_email(to, subject, body, attachments)` tool works:
+set `GMAIL_MCP_COMMAND` to its start command (use forward slashes in paths) and `GMAIL_MCP_TOOL` if the name differs.
+The app sets `GMAIL_ENABLE_WRITE_TOOLS=true` for the server, because the default one hides `send_email` without it.
+
+- A new server process runs for each email and exits after it (`GMAIL_MCP_TIMEOUT_S`, 60 s), so nothing stays running.
+- If the server can't start, has no `send_email` tool, reports an error (for example a missing `gmail.send` scope) or
+  times out, the ticket is still saved with status `queued` and the reason in the `error` column of
+  `escalations.xlsx`. The UI's confirmation card says the email couldn't be sent instead of claiming it was.
+- Without an inbox (`SUPPORT_INBOX` and `GMAIL_USER` empty) no email is attempted and tickets are `queued`.
+- Tests: [tests/test_gmail_mcp.py](tests/test_gmail_mcp.py) runs a stand-in Gmail MCP server
+  ([tests/fake_gmail_mcp.py](tests/fake_gmail_mcp.py)) over real stdio and checks the email, the attached file
+  paths, the agent's `escalate_to_human`, and the queued fallbacks.
+
+**SMTP instead of MCP.** `GMAIL_TRANSPORT=smtp` sends straight to smtp.gmail.com with `GMAIL_USER` and
+`GMAIL_APP_PASSWORD`, a Google App password (16 letters, created at https://myaccount.google.com/apppasswords, needs
+2-Step Verification; spaces are removed before login). Your normal password won't work: Gmail closes the connection
+at login. On startup the API warns if the app password looks wrong.
 
 ## Using it from the UI
 

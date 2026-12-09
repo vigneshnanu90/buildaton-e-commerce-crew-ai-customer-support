@@ -67,15 +67,15 @@ def _add(order_id, product_id, qty, ordered_at, status, *, eta=None, delivered_a
 
 # The three orders the UI's mock mode also has (fixed timelines).
 _add("NV558721", "P-1001", 1, "2026-12-02T17:02:00Z", "out_for_delivery", eta="2026-12-07T20:00:00Z",
-     tracking=("UPS", "1Z999AA10123456784"), events=[
+     tracking=("Delhivery", "14902103456784"), events=[
          ("placed", "2026-12-02T17:02:00Z"), ("processing", "2026-12-02T17:10:00Z"),
          ("out_for_delivery", "2026-12-06T08:17:00Z"), ("delivered", "2026-12-07T20:00:00Z", True)])
 _add("NV553104", "P-1002", 1, "2026-11-25T10:14:00Z", "delivered", delivered_at="2026-11-28T15:40:00Z",
-     tracking=("FedEx", "771234567890"), events=[
+     tracking=("Blue Dart", "77123456789"), events=[
          ("placed", "2026-11-25T10:14:00Z"), ("processing", "2026-11-25T10:32:00Z"),
          ("shipped", "2026-11-26T09:00:00Z"), ("delivered", "2026-11-28T15:40:00Z")])
 _add("NV549870", "P-1003", 1, "2026-12-05T13:20:00Z", "processing", eta="2026-12-10T20:00:00Z",
-     payment=("PayPal", "paid"), events=[
+     payment=("UPI", "paid"), events=[
          ("placed", "2026-12-05T13:20:00Z"), ("processing", "2026-12-05T14:02:00Z"),
          ("shipped", None), ("delivered", "2026-12-10T20:00:00Z", True)])
 
@@ -87,25 +87,25 @@ _add("NV522340", "P-3001", 1, "2026-12-04T22:40:00Z", "placed", eta="2026-12-10T
 _add("NV561230", "P-1004", 1, "2026-12-04T09:30:00Z", "shipped", eta="2026-12-08T20:00:00Z",
      payment=("Mastercard •••• 5521", "paid"), tracking=("DHL", "4930229107"))
 _add("NV547812", "P-1005", 2, "2026-12-03T19:45:00Z", "shipped", eta="2026-12-09T20:00:00Z",
-     payment=("Apple Pay", "paid"), tracking=("USPS", "9400111899223344556677"))
+     payment=("UPI (Google Pay)", "paid"), tracking=("India Post", "EE445566778IN"))
 _add("NV509731", "P-1002", 1, "2026-12-03T12:00:00Z", "processing", eta="2026-12-09T20:00:00Z",
      payment=("Mastercard •••• 5521", "paid"), address="Flat 4B, 22 MG Road, Bengaluru 560001")
 _add("NV542095", "P-1006", 1, "2026-12-01T11:05:00Z", "cancelled", cancelled_at="2026-12-01T15:30:00Z",
      payment=("Visa •••• 4242", "refunded"))
 _add("NV512985", "P-3003", 1, "2026-11-30T10:00:00Z", "cancelled", cancelled_at="2026-11-30T10:45:00Z",
-     payment=("PayPal", "refunded"))
+     payment=("UPI", "refunded"))
 _add("NV538764", "P-1007", 1, "2026-11-29T16:20:00Z", "delivered", delivered_at="2026-12-02T13:05:00Z",
-     payment=("PayPal", "paid"), tracking=("UPS", "1Z999AA10198765432"))
+     payment=("UPI", "paid"), tracking=("Delhivery", "14902109876543"))
 _add("NV536201", "P-3002", 1, "2026-11-28T09:15:00Z", "delivered", delivered_at="2026-12-01T11:20:00Z",
-     tracking=("UPS", "1Z999AA10155501234"))
+     tracking=("Ekart", "FMPP0815550123"))
 _add("NV531458", "P-1008", 1, "2026-11-22T18:40:00Z", "delivered", delivered_at="2026-11-26T16:10:00Z",
      payment=("Mastercard •••• 5521", "refunded"), tracking=("DHL", "4930117722"))  # returned
 _add("NV528903", "P-1009", 2, "2026-11-20T12:25:00Z", "delivered", delivered_at="2026-11-24T10:45:00Z",
-     payment=("Cash on delivery", "paid"), tracking=("Royal Mail", "RM482913377GB"))
+     payment=("Cash on delivery", "paid"), tracking=("India Post", "EK482913377IN"))
 _add("NV519876", "P-1021", 2, "2026-11-18T08:50:00Z", "delivered", delivered_at="2026-11-21T14:30:00Z",
-     payment=("Apple Pay", "paid"), tracking=("FedEx", "771298765432"))
+     payment=("RuPay •••• 6012", "paid"), tracking=("Blue Dart", "77129876543"))
 _add("NV516402", "P-2210", 3, "2026-11-15T20:05:00Z", "delivered", delivered_at="2026-11-19T12:00:00Z",
-     payment=("PayPal", "paid"), tracking=("USPS", "9400111899223300112233"))
+     payment=("UPI", "paid"), tracking=("DTDC", "D30112233"))
 
 CART = [
     {"item_id": "ci_1", "product_id": "P-1021", "name": "Insulated Water Bottle", "image": "🧴",

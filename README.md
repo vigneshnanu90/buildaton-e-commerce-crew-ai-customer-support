@@ -2,12 +2,10 @@
 
 A multi-agent customer support assistant for an online store, built with **CrewAI** agents on FastAPI and a Next.js UI.
 
-> The repository name says "autogen" because the agents were first built with Microsoft AutoGen; they were moved to CrewAI. The AutoGen version is kept on the [`backup/autogen-implementation`](https://github.com/vigneshnanu90/buildaton-e-commerce-autogen-customer-support/tree/backup/autogen-implementation) branch.
-
 ```
 UI (Next.js) ──► FastAPI ──► safety gate ──┬─► instant order status (orders.xlsx, no LLM)
                                            └─► Managing Agent ──┬─► Order Agent   → cart queries (append) · order queries (.xlsx)
-                                                                └─► Support Agent → FAQ knowledge base (RAG, ChromaDB) · Gmail escalation
+                                                                └─► Support Agent → FAQ knowledge base (RAG, ChromaDB) · Gmail escalation (MCP)
 ```
 
 ![Architecture overview: five layers and the escalation flow](docs/architecture/overview.png)
@@ -112,7 +110,7 @@ uvicorn app.main:app --reload --port 8000
 |---|---|---|
 | 1 | UI (Next.js) | done (mock or live API via `NEXT_PUBLIC_USE_MOCK`) |
 | 2 | FastAPI (POST / PUT / GET / DELETE) | done |
-| 3 | CrewAI agents (Managing, Order, Support) | done (set `OPENAI_API_KEY` in `backend/.env`). First built with AutoGen; moved to CrewAI, the AutoGen version is on the [`backup/autogen-implementation`](https://github.com/vigneshnanu90/buildaton-e-commerce-autogen-customer-support/tree/backup/autogen-implementation) branch |
+| 3 | CrewAI agents (Managing, Order, Support) | done (set `OPENAI_API_KEY` in `backend/.env`). First built with AutoGen; moved to CrewAI, the AutoGen version is on the [`backup/autogen-implementation`](https://github.com/vigneshnanu90/buildaton-e-commerce-crew-ai-customer-support/tree/backup/autogen-implementation) branch |
 | 4 | End-to-end tests (Playwright UI + API automation) | done, see [TEST_REPORT.md](TEST_REPORT.md) |
 
 To point the UI at the API, create `frontend/.env.local` with `NEXT_PUBLIC_USE_MOCK=false` and `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`.
@@ -129,7 +127,7 @@ To point the UI at the API, create `frontend/.env.local` with `NEXT_PUBLIC_USE_M
   npm run report           # regenerates TEST_REPORT.md
   ```
 
-- **Latest run (Dec 8, 2026):** 200/200 pytest (including fast routing, the startup warm-up, streaming, concurrent token counting, the MCP servers and the Excel writes); ruff and mypy clean. **Live E2E on GitHub Actions:** [run #3](https://github.com/vigneshnanu90/buildaton-e-commerce-autogen-customer-support/actions/runs/48115573557) passed on `main` at `0cde192` (the `agents` project: the real CrewAI agents on gpt-4.1-mini, with fast routing on), in 170 s versus 207 s for [run #2](https://github.com/vigneshnanu90/buildaton-e-commerce-autogen-customer-support/actions/runs/48087768487) before the speed-up. Last full Playwright run: 139/139 (api, live agents, ui) at commit `12a40cf`; since then the `api` project passes in CI on every push. The suite runs with `QUICK_ORDER_STATUS=false` so its "Where is order NV…?" cases test the agents; the instant answer is covered by `backend/tests/test_tokens.py`.
+- **Latest run (Dec 9, 2026, commit `c853b87`, one customer and prices in ₹):** 199/199 pytest, ruff and mypy clean; [CI #1](https://github.com/vigneshnanu90/buildaton-e-commerce-crew-ai-customer-support/actions/runs/48213856668) green (backend, frontend, `api` project). **Live E2E on GitHub Actions:** [run #1](https://github.com/vigneshnanu90/buildaton-e-commerce-crew-ai-customer-support/actions/runs/48215343430) passed 38/38 with no retries (the `agents` project: the real CrewAI agents on gpt-4.1-mini, with fast routing on) in 2.3 min. A full local Playwright run passed 139 of 140 ([TEST_REPORT.md](TEST_REPORT.md)); the failure (DEF-03, a "send it to your support team" request routed to the Order Agent) is fixed and the escalation cases pass live. The suite runs with `QUICK_ORDER_STATUS=false` so its "Where is order NV…?" cases test the agents; the instant answer is covered by `backend/tests/test_tokens.py`.
 - **Backend unit/integration tests:** `cd backend && pytest` (no API key needed; the agent tests replay scripted model replies).
 - **Backend lint and types:** `cd backend && pip install -r requirements-dev.txt && ruff check . && mypy`.
 - **CI:** [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request: ruff, mypy and pytest for the backend, frontend lint and build, and the Playwright `api` project. None of them needs an OpenAI key.
@@ -143,7 +141,7 @@ To point the UI at the API, create `frontend/.env.local` with `NEXT_PUBLIC_USE_M
 |---|---|
 | uvicorn: `[WinError 10013] An attempt was made to access a socket…` | Port 8000 is already in use, usually by another uvicorn. Find it with `Get-NetTCPConnection -LocalPort 8000` and stop that process, or use `--port 8001` (and update `NEXT_PUBLIC_API_BASE_URL`). |
 | UI: yellow "Can't reach the support API" banner | The backend isn't running or `NEXT_PUBLIC_API_BASE_URL` is wrong. Start uvicorn, then press Retry. |
-| Escalation tickets stay `queued`, no email arrives | `GMAIL_APP_PASSWORD` isn't a Google App password. See "Gmail escalation" in [backend/README.md](backend/README.md). |
+| Escalation tickets stay `queued`, no email arrives | The Gmail MCP server isn't signed in (run its `auth` step with the `gmail.send` scope) or no inbox is set. The reason is in the `error` column of `escalations.xlsx`. See "Gmail escalation" in [backend/README.md](backend/README.md). |
 | VS Code: `Import "crewai…" could not be resolved` | VS Code is using another Python. [.vscode/settings.json](.vscode/settings.json) points it at `backend/.venv`; if you picked an interpreter before, run **Python: Select Interpreter** and choose `backend\.venv\Scripts\python.exe`. |
 
 ## License

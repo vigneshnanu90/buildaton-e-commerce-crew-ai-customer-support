@@ -71,7 +71,8 @@ async def lifespan(_: FastAPI):
         # loading CrewAI (see app/agents/warmup.py)
         from app.agents.warmup import warm_up_logged
         asyncio.get_running_loop().run_in_executor(None, warm_up_logged)
-    if settings.gmail_enabled and not re.fullmatch(r"[a-zA-Z]{16}", settings.gmail_app_password.replace(" ", "")):
+    smtp = settings.gmail_enabled and settings.gmail_transport == "smtp"
+    if smtp and not re.fullmatch(r"[a-zA-Z]{16}", settings.gmail_app_password.replace(" ", "")):
         log.warning("GMAIL_APP_PASSWORD doesn't look like a Gmail app password (16 letters). Gmail refuses the "
                     "normal account password: create one at https://myaccount.google.com/apppasswords "
                     "(needs 2-Step Verification). Until then escalation tickets are saved but not emailed.")
@@ -168,7 +169,7 @@ def health_details():
         "faq": faq,
         "chat_engine": "agents" if settings.use_agents else "rules",
         "model": settings.openai_model if settings.use_agents else None,
-        "gmail": "on" if settings.gmail_enabled else "off (tickets are saved as queued)",
+        "gmail": f"on ({settings.gmail_transport})" if settings.gmail_enabled else "off (tickets are saved as queued)",
         "safety_gate": settings.safety_gate,
         "safety_moderation": settings.safety_moderation and bool(settings.openai_api_key),
     }

@@ -56,6 +56,7 @@ export default defineConfig({
         CORS_ORIGINS: `${UI_URL},http://127.0.0.1:${UI_PORT}`,
         GMAIL_USER: "",
         GMAIL_APP_PASSWORD: "",
+        SUPPORT_INBOX: "", // with no inbox no email is sent (MCP or SMTP): tickets are "queued"
         CHAT_ENGINE: "agents",
         // the suite sends chats and uploads much faster than a person; the limits have their own pytest tests
         RATE_LIMIT_CHAT_PER_MIN: "0",

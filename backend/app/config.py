@@ -71,6 +71,12 @@ class Settings(BaseSettings):
     rag_bm25_weight: float = 0.07   # middle of the 0.04-0.10 range that scored best in eval/run_eval.py
     rag_rrf_k: int = 60             # RRF constant (hybrid_rrf only)
 
+    # Escalation email. "mcp": sent by a Gmail MCP server that holds the Google sign-in (OAuth);
+    # "smtp": sent by smtp.gmail.com with GMAIL_USER + GMAIL_APP_PASSWORD.
+    gmail_transport: Literal["mcp", "smtp"] = "mcp"
+    gmail_mcp_command: str = "npx -y @olaservo/server-gmail-autoauth-mcp"
+    gmail_mcp_tool: str = "send_email"
+    gmail_mcp_timeout_s: float = 60
     gmail_user: str = ""
     gmail_app_password: str = ""
     support_inbox: str = ""
@@ -122,7 +128,13 @@ class Settings(BaseSettings):
         return self.faqs_dir / "learned_faq.md"
 
     @property
+    def escalation_inbox(self) -> str:
+        return self.support_inbox or self.gmail_user
+
+    @property
     def gmail_enabled(self) -> bool:
+        if self.gmail_transport == "mcp":
+            return bool(self.gmail_mcp_command.strip() and self.escalation_inbox)
         return bool(self.gmail_user and self.gmail_app_password)
 
 

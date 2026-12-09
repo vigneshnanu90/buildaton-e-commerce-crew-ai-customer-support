@@ -1,6 +1,8 @@
 """Human escalation: save a ticket to escalations.xlsx and email the support inbox through Gmail.
 
-- Without Gmail credentials (GMAIL_USER / GMAIL_APP_PASSWORD) the ticket is saved with status "queued".
+- The email goes through a Gmail MCP server by default (GMAIL_TRANSPORT=mcp, app/services/gmail_mcp.py),
+  or straight to smtp.gmail.com with an app password (GMAIL_TRANSPORT=smtp).
+- Without an inbox (SUPPORT_INBOX / GMAIL_USER), or when sending fails, the ticket is saved as "queued".
 - Files the customer attached in the conversation (upload_service) go with the email as attachments.
 - Duplicates are refused: a second ticket for the same issue within
   ESCALATION_DEDUPE_HOURS (24 h) raises DuplicateEscalationError with the open ticket. The issue is the
@@ -16,7 +18,7 @@ from email.message import EmailMessage
 from app.config import get_settings
 from app.errors import DuplicateEscalationError, NotFoundError
 from app.schemas.escalations import EscalationRequest, EscalationTicket
-from app.services import upload_service
+from app.services import gmail_mcp, upload_service
 from app.services.upload_service import StoredFile
 from app.storage.stores import escalations_store
 from app.utils import digits, now_iso, parse_iso
@@ -25,26 +27,48 @@ log = logging.getLogger(__name__)
 EXPECTED_RESPONSE = "within 24 hours"
 
 
-def build_email(ticket_id: str, req: EscalationRequest, files: list[StoredFile]) -> EmailMessage:
-    s = get_settings()
-    msg = EmailMessage()
-    msg["Subject"] = f"[{ticket_id}] {req.subject}"
-    msg["From"] = s.gmail_user
-    msg["To"] = s.support_inbox or s.gmail_user
-    msg["Reply-To"] = req.email
+def email_subject(ticket_id: str, req: EscalationRequest) -> str:
+    return f"[{ticket_id}] {req.subject}"
+
+
+def email_body(ticket_id: str, req: EscalationRequest, files: list[StoredFile]) -> str:
     listed = "".join(f"\n  - {f.filename} ({f.size / 1024:.0f} KB)" for f in files) or " none"
-    msg.set_content(
+    return (
         f"New escalation {ticket_id}\n\n"
-        f"Customer: {req.name} <{req.email}>\n"
+        f"Customer: {req.name} <{req.email}> (reply to this address)\n"
         f"Order: {req.order_id or '-'}\n"
         f"Conversation: {req.conversation_id or '-'}\n"
         f"Attachments:{listed}\n\n"
         f"{req.message}\n"
     )
+
+
+def build_email(ticket_id: str, req: EscalationRequest, files: list[StoredFile]) -> EmailMessage:
+    """The SMTP message (GMAIL_TRANSPORT=smtp)."""
+    s = get_settings()
+    msg = EmailMessage()
+    msg["Subject"] = email_subject(ticket_id, req)
+    msg["From"] = s.gmail_user
+    msg["To"] = s.escalation_inbox
+    msg["Reply-To"] = req.email
+    msg.set_content(email_body(ticket_id, req, files))
     for f in files:
         maintype, subtype = f.content_type.split("/", 1)
         msg.add_attachment(f.path.read_bytes(), maintype=maintype, subtype=subtype, filename=f.filename)
     return msg
+
+
+def _send_mcp(ticket_id: str, req: EscalationRequest, files: list[StoredFile]) -> None:
+    reply = gmail_mcp.send_email(get_settings().escalation_inbox, email_subject(ticket_id, req),
+                                 email_body(ticket_id, req, files), [f.path for f in files])
+    log.info("Gmail MCP sent escalation %s: %s", ticket_id, reply[:200])
+
+
+def _send(ticket_id: str, req: EscalationRequest, files: list[StoredFile]) -> None:
+    if get_settings().gmail_transport == "mcp":
+        _send_mcp(ticket_id, req, files)
+    else:
+        _send_gmail(build_email(ticket_id, req, files))
 
 
 def _send_gmail(msg: EmailMessage) -> None:
@@ -97,10 +121,10 @@ def create_escalation(req: EscalationRequest) -> EscalationTicket:
     status, error = "queued", None
     if settings.gmail_enabled:
         try:
-            _send_gmail(build_email(ticket_id, req, files))
+            _send(ticket_id, req, files)
             status = "sent"
         except Exception as e:  # keep the ticket even if email fails
-            log.warning("Gmail escalation %s failed: %s", ticket_id, e)
+            log.warning("Gmail escalation %s failed (%s): %s", ticket_id, settings.gmail_transport, e)
             error = str(e)[:500]
 
     ticket = EscalationTicket(ticket_id=ticket_id, status=status, created_at=now_iso(),

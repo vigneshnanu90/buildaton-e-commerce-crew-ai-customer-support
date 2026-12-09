@@ -5,7 +5,7 @@ Category: Payments
 Refunds are issued to the original payment method within 5–7 business days after we receive your return.
 
 ## What payment methods do you accept?
-UPI, RuPay, Visa, Mastercard, American Express, PayPal, Apple Pay, Google Pay, net banking and NovaShop gift cards.
+UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking and NovaShop gift cards.
 
 ## Can I pay in installments?
 Yes, with no-cost EMI on credit cards for orders over ₹3,000: 3 or 6 monthly payments with no interest.

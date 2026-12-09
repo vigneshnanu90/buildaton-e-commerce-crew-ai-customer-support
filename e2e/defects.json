@@ -16,5 +16,14 @@
     "detail": "In 'Add a yoga mat' -> 'Actually, remove it again', the first attempt failed in two full runs: the reply said the yoga mat was removed, but no tool was called (or the Managing Agent answered the follow-up as small talk), so the row stayed in cart.xlsx. Reproduced in 1 of 3 and 1 of 8 manual trials.",
     "fix": "Order Agent: every change must go through its tool in that turn, follow-ups like 'it' are resolved from the conversation, and it may never claim a change a tool didn't make. Managing Agent: short follow-ups ('remove it', 'cancel it') go to the specialist of the previous turn, and it never claims an action itself. Re-measured: 12/12 correct (3 products x 3 phrasings).",
     "status": "Fixed and re-tested"
+  },
+  {
+    "id": "DEF-03",
+    "found_by": "AGT-ESC-02",
+    "severity": "High",
+    "summary": "'Email your support team about order NV…' was answered by the Order Agent; no ticket was created",
+    "detail": "Run 9 (one customer, prices in rupees), both attempts: fast routing sent the message to the Order Agent because it has an order ID, and 'email your support team' was not on the list of requests for a person. Earlier runs passed only because the Order Agent happened to hand the case on.",
+    "fix": "Fast routing treats 'email / contact / write to / reach (your|the) support team / customer service' as a request for the Support Agent, ahead of the order ID (backend/app/agents/fast_route.py, cases in tests/test_fast_route.py). Re-tested live: the four AGT-ESC cases passed, AGT-ESC-02 through escalate_to_human.",
+    "status": "Fixed and re-tested"
   }
 ]

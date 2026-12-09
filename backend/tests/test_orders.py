@@ -97,7 +97,7 @@ def test_search_orders_by_product_status_and_payment(client):
 
 def test_cancel_refunds_and_shipping_adds_tracking(client):
     o = client.put("/api/orders/NV509731", json={"status": "shipped"}).json()
-    assert o["carrier"] == "UPS" and o["tracking_number"].startswith("1Z")
+    assert o["carrier"] == "Delhivery" and o["tracking_number"].startswith("149")
     o = client.delete("/api/orders/NV549870").json()  # cancel (soft delete)
     assert o["status"] == "cancelled" and o["payment_status"] == "refunded"
     o = client.post("/api/orders", json={"product_id": "P-1005", "payment_method": "Cash on delivery"}).json()

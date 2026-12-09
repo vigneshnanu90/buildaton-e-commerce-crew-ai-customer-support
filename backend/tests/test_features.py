@@ -228,6 +228,7 @@ def test_chat_attachment_goes_with_the_escalation_email(client, monkeypatch):
     from app.services import escalation_service
 
     sent = []
+    monkeypatch.setattr(get_settings(), "gmail_transport", "smtp")
     monkeypatch.setattr(get_settings(), "gmail_user", "support@example.com")
     monkeypatch.setattr(get_settings(), "gmail_app_password", "abcdabcdabcdabcd")
     monkeypatch.setattr(escalation_service, "_send_gmail", lambda msg: sent.append(msg))

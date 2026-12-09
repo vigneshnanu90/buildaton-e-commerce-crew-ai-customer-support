@@ -38,10 +38,10 @@ tc("API-ORD-02", "Order records hold product details, description, status, track
 
 tc("API-ORD-03", "Get one order by ID with its timeline", {
   type: "positive", req: ["REQ-API", "REQ-ORDERS"],
-  expected: "200; NV558721 is out for delivery with UPS tracking and a 4-step timeline ending in an estimated delivery",
+  expected: "200; NV558721 is out for delivery with Delhivery tracking and a 4-step timeline ending in an estimated delivery",
 }, async ({ request }) => {
   const o = await (await request.get("/api/orders/NV558721")).json();
-  expect(o).toMatchObject({ order_id: "NV558721", status: "out_for_delivery", carrier: "UPS", tracking_number: "1Z999AA10123456784" });
+  expect(o).toMatchObject({ order_id: "NV558721", status: "out_for_delivery", carrier: "Delhivery", tracking_number: "14902103456784" });
   expect(o.timeline.map((e: { status: string }) => e.status)).toEqual(["placed", "processing", "out_for_delivery", "delivered"]);
   expect(o.timeline.at(-1).estimated).toBe(true);
 });
@@ -141,11 +141,11 @@ tc("API-ORD-12", "Address change after shipping is refused", {
 
 tc("API-ORD-13", "Shipping an order assigns a carrier and tracking number", {
   type: "positive", req: ["REQ-API", "REQ-ORDERS"],
-  expected: "PUT status=shipped on NV509731 adds carrier UPS and a 1Z... tracking number, and a 'shipped' timeline step",
+  expected: "PUT status=shipped on NV509731 adds carrier Delhivery and a 149... AWB number, and a 'shipped' timeline step",
 }, async ({ request }) => {
   const o = await (await request.put("/api/orders/NV509731", { data: { status: "shipped" } })).json();
-  expect(o.carrier).toBe("UPS");
-  expect(o.tracking_number).toMatch(/^1Z\d{16}$/);
+  expect(o.carrier).toBe("Delhivery");
+  expect(o.tracking_number).toMatch(/^149\d{11}$/);
   expect(o.timeline.find((e: { status: string }) => e.status === "shipped").at).toBeTruthy();
 });
 

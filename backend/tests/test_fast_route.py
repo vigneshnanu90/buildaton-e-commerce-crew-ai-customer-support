@@ -23,6 +23,11 @@ from tests.test_agents import ScriptedLLM, call, text
     ("I want to talk to a human", SUPPORT),
     ("I want to talk to a real person about order NV549870", SUPPORT),  # a person wins over the order ID
     ("What is your return policy?", SUPPORT),
+    # asking for the support team wins over the order ID (AGT-ESC-02 went to the Order Agent before)
+    ("My parcel for order NV558721 arrived damaged. Please email your support team about it right away, "
+     "don't show me a form.", SUPPORT),
+    ("Contact customer service about order NV553104", SUPPORT),
+    ("Does the support team reply on weekends?", None),  # a question about support, not a request
     # left to the Managing Agent's LLM
     ("Hi there!", None),
     ("thanks!", None),

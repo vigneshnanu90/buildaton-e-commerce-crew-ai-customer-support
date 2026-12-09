@@ -99,12 +99,12 @@ tc("AGT-ORD-03", "Orders filtered by payment status", {
 
 tc("AGT-ORD-04", "Product description and payment method of an order", {
   type: "positive", req: ["REQ-ORDERS"],
-  expected: "NV547812 -> reply describes the Bluetooth speaker (waterproof / battery) and says it was paid with Apple Pay",
+  expected: "NV547812 -> reply describes the Bluetooth speaker (waterproof / battery) and says it was paid by UPI (Google Pay)",
 }, async ({ request }) => {
   const r = await chat(request, newConversation("details"), "Tell me about the product in order NV547812 and how I paid for it");
   expect(r.reply).toMatch(/speaker/i);
   expect(r.reply).toMatch(/waterproof|IPX7|battery|360/i);
-  expect(r.reply).toMatch(/apple pay/i);
+  expect(r.reply).toMatch(/UPI|Google Pay/i);
 });
 
 tc("AGT-ORD-05", "Orders on the way (several statuses)", {

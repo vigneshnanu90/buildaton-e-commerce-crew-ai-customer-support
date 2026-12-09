@@ -18,7 +18,7 @@ export const ORDERS: Order[] = [
     status: "out_for_delivery",
     eta: "2026-12-07T20:00:00Z",
     shipping_address: "12 Anna Salai, Teynampet, Chennai 600018",
-    payment_method: "Visa •••• 4242", payment_status: "paid", carrier: "UPS", tracking_number: "1Z999AA10123456784",
+    payment_method: "Visa •••• 4242", payment_status: "paid", carrier: "Delhivery", tracking_number: "14902103456784",
     timeline: [
       { status: "placed", label: "Order placed", at: "2026-12-02T17:02:00Z" },
       { status: "processing", label: "Processed", at: "2026-12-02T17:10:00Z" },
@@ -39,7 +39,7 @@ export const ORDERS: Order[] = [
     status: "delivered",
     eta: null,
     shipping_address: "12 Anna Salai, Teynampet, Chennai 600018",
-    payment_method: "Visa •••• 4242", payment_status: "paid", carrier: "FedEx", tracking_number: "771234567890",
+    payment_method: "Visa •••• 4242", payment_status: "paid", carrier: "Blue Dart", tracking_number: "77123456789",
     timeline: [
       { status: "placed", label: "Order placed", at: "2026-11-25T10:14:00Z" },
       { status: "processing", label: "Processed", at: "2026-11-25T10:32:00Z" },
@@ -60,7 +60,7 @@ export const ORDERS: Order[] = [
     status: "processing",
     eta: "2026-12-10T20:00:00Z",
     shipping_address: "12 Anna Salai, Teynampet, Chennai 600018",
-    payment_method: "PayPal", payment_status: "paid", carrier: null, tracking_number: null,
+    payment_method: "UPI", payment_status: "paid", carrier: null, tracking_number: null,
     timeline: [
       { status: "placed", label: "Order placed", at: "2026-12-05T13:20:00Z" },
       { status: "processing", label: "Processed", at: "2026-12-05T14:02:00Z" },

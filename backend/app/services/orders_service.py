@@ -52,7 +52,7 @@ def _load(tx: Transaction, order_id: str) -> Order:
 
 
 def _tracking_number() -> str:
-    return "1Z" + digits(16)  # UPS-style number for orders that ship through the API
+    return "149" + digits(11)  # Delhivery-style AWB number for orders that ship through the API
 
 
 def _apply_status(tx: Transaction, order: Order, status: str) -> None:
@@ -64,7 +64,7 @@ def _apply_status(tx: Transaction, order: Order, status: str) -> None:
     now = now_iso()
     changes: Row = {"status": status, "updated_at": now}
     if status in SHIPPED_STATUSES and not order.tracking_number:
-        changes.update(carrier="UPS", tracking_number=_tracking_number())
+        changes.update(carrier="Delhivery", tracking_number=_tracking_number())
 
     if status == "cancelled":
         if order.payment_status == "paid":

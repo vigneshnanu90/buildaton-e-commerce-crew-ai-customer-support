@@ -26,14 +26,14 @@ tc("UI-HOME-01", "Home page loads the hero, the closed chat launcher, the live r
 
 tc("UI-CHAT-01", "Order question shows the agent's answer, an order card and the Order Agent route", {
   type: "positive", req: ["REQ-UI", "REQ-MANAGE", "REQ-ORDERS"],
-  expected: "Order card #NV558721 with 'Out for delivery', 'Payment paid' and UPS tracking; Live Route lights Order specialist + orders.xlsx; the tracker switches to NV558721",
+  expected: "Order card #NV558721 with 'Out for delivery', 'Payment paid' and Delhivery tracking; Live Route lights Order specialist + orders.xlsx; the tracker switches to NV558721",
 }, async ({ page }) => {
   const reply = await askNova(page, "Where is order NV558721?");
   await expect(reply).toContainText("Order Agent");
   await expect(reply.getByText("Order #NV558721")).toBeVisible();
   await expect(reply).toContainText("Out for delivery");
   await expect(reply).toContainText("Payment paid");
-  await expect(reply).toContainText("UPS · 1Z999AA10123456784");
+  await expect(reply).toContainText("Delhivery · 14902103456784");
   await expect(flowNode(page, "order")).toHaveAttribute("data-on", "true");
   await expect(flowNode(page, "orders")).toHaveAttribute("data-on", "true");
   // the chat's mini Live Route shows the same path next to the conversation

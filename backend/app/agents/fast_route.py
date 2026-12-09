@@ -4,7 +4,8 @@ The Managing Agent spends one LLM call (about a second) on every message only to
 tool. For an unmistakable message that call always picks the same specialist, so it is skipped:
 
     order ID, "my order(s)", "my cart", add to / remove from the cart     -> Order Agent
-    a person / human / real agent, or "... policy" (no order ID)          -> Support Agent
+    a person / human / real agent, "email your support team", or
+    "... policy" (no order ID)                                             -> Support Agent
 
 Anything else goes to the Managing Agent's LLM as before: greetings and small talk, off-topic
 questions, follow-ups ("remove it"), general how-to questions, complaints, and mixed messages that
@@ -17,7 +18,9 @@ import re
 from .crew.prompts import ORDER, SUPPORT
 
 _HUMAN = re.compile(r"\b(human|real person|a person|someone real|real agent|live agent|"
-                    r"(talk|speak|chat) (to|with) (a|an|someone|somebody|your|the) (person|human|agent|staff|team|manager))\b")
+                    r"(talk|speak|chat) (to|with) (a|an|someone|somebody|your|the) (person|human|agent|staff|team|manager)|"
+                    r"(email|e-mail|contact|message|write to|reach|escalate (it |this )?to) (your |the )?"
+                    r"(support|customer service|customer care|help ?desk)( team| staff| desk)?)\b")
 _POLICY = re.compile(r"\bpolic(y|ies)\b")
 _ORDER_ID = re.compile(r"\bNV\d{6}\b", re.IGNORECASE)
 _MINE = re.compile(r"\bmy (order|orders|package|parcel|cart|basket|shopping cart)\b")

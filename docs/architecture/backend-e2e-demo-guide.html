@@ -66,7 +66,7 @@
 <tr><td>Services</td><td><code>app/services/*.py</code></td><td>Orders, cart, catalog, FAQs (RAG), escalations, uploads; they raise domain errors that become 404 / 409 / 503</td></tr>
 <tr><td>Data stores</td><td><code>backend/data/</code></td><td><code>orders.xlsx</code> (orders, timelines, 200-product catalog), <code>cart.xlsx</code>, <code>escalations.xlsx</code>, <code>safety_log.xlsx</code>, FAQ Markdown files + ChromaDB index, <code>uploads/</code></td></tr>
 <tr><td>Keyword router</td><td><code>app/agents/rules_router.py</code> (<code>route</code>)</td><td>Answers with keyword rules when there is no OpenAI key or the agents fail</td></tr>
-<tr><td>Gmail</td><td><code>app/services/escalation_service.py</code></td><td>Emails each escalation ticket to the support team, with the customer's files attached</td></tr>
+<tr><td>Gmail</td><td><code>app/services/escalation_service.py</code>, <code>app/services/gmail_mcp.py</code></td><td>Emails each escalation ticket to the support team through a Gmail MCP server (<code>send_email</code> tool), with the customer's files attached</td></tr>
 </tbody>
 </table>
 <p>The model is OpenAI <code>gpt-4.1-mini</code>; FAQ search uses <code>text-embedding-3-small</code> vectors plus BM25 keyword scores (hybrid RAG). All settings come from <code>backend/.env</code>.</p>
@@ -221,7 +221,7 @@
 <li>Managing hands off to <strong>Support</strong>, which calls <code>show_escalation_form</code> at once, without asking for details first.</li>
 <li>The tool checks for an open ticket on the same order in the last 24 hours. None: the result says "Form shown… Nothing has been sent yet".</li>
 <li>The UI shows a form pre-filled with the customer's name, email, order and the chat. On Send, <code>POST /api/escalations</code> creates ticket <code>ESC-123456</code> in <code>escalations.xlsx</code>.</li>
-<li>With Gmail configured, the email goes to the support team with the customer's uploaded files attached; status <code>sent</code>. The customer is told the team replies by email within 24 hours.</li>
+<li>With the Gmail MCP server signed in, its <code>send_email</code> tool emails the support team with the customer's uploaded files attached; status <code>sent</code>. The customer is told the team replies by email within 24 hours.</li>
 </ol>
 
 <h2 id="unhappy">Unhappy paths</h2>
