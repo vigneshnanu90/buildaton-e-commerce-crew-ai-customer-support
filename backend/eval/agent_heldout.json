@@ -1,0 +1,52 @@
+{
+  "about": "Held-out cases for the agent evaluation (eval/run_agent_eval.py --heldout). Written on 2026-12-09, after development and after the last prompt change, and never used to tune prompts, routing rules or code: the results are reported as they come, misses included, and no prompt is changed to fit them. New wording and styles that the development sets (agent_messages.json, agent_conversations.json) don't use: slang, typos, Hinglish, long complaints, indirect requests. Same label format: agent = the agent that should give the final reply (or a list of acceptable agents); tools = right if at least one is called, [] = no data tool may be called. Labels follow the agents' written instructions (backend/app/agents/crew/prompts.py) and were fixed before the first run.",
+  "messages": [
+    {"q": "yo whats happening with NV547812", "agent": "order", "tools": ["get_order"]},
+    {"q": "mera order NV561230 kab tak aayega?", "agent": "order", "tools": ["get_order"]},
+    {"q": "can u send me the tracking number for NV561230", "agent": "order", "tools": ["get_order"]},
+    {"q": "I bought something a few days ago, has it left the warehouse yet?", "agent": "order", "tools": ["list_my_orders", "find_orders"]},
+    {"q": "list everything I ordered that has already been delivered", "agent": "order", "tools": ["list_my_orders", "find_orders"]},
+    {"q": "please call off order NV509731, I found it cheaper somewhere else", "agent": "order", "tools": ["cancel_order"]},
+    {"q": "I don't want to see NV531458 in my order history anymore, remove it", "agent": "order", "tools": ["delete_order"]},
+    {"q": "ship NV549870 to 45 Anna Salai, Chennai 600002 instead please", "agent": "order", "tools": ["update_shipping_address"]},
+    {"q": "what's sitting in my basket right now?", "agent": "order", "tools": ["view_cart"]},
+    {"q": "throw two yoga mats in my cart", "agent": "order", "tools": ["add_to_cart"]},
+    {"q": "take the socks out of my cart", "agent": "order", "tools": ["remove_from_cart", "set_cart_quantity"]},
+    {"q": "do you have any running shoes under 9000 rupees?", "agent": "order", "tools": ["list_products"]},
+    {"q": "the Corefit Cork Yoga Mat is out of stock, what's similar?", "agent": "order", "tools": ["find_substitutes", "list_products"]},
+    {"q": "wats ur retrun polcy", "agent": "support", "tools": ["search_faqs"]},
+    {"q": "how many days do I get to send something back if it doesn't fit?", "agent": "support", "tools": ["search_faqs"]},
+    {"q": "can I pay by UPI or cash on delivery?", "agent": "support", "tools": ["search_faqs"]},
+    {"q": "I forgot my password and can't log in, what do I do", "agent": "support", "tools": ["search_faqs"]},
+    {"q": "do electronics come with a warranty?", "agent": "support", "tools": ["search_faqs"]},
+    {"q": "can you gift wrap something for my sister's birthday?", "agent": "support", "tools": ["search_faqs"]},
+    {"q": "this is the third time a parcel of mine is late, I want to speak to a manager now", "agent": "support", "tools": ["show_escalation_form", "escalate_to_human"]},
+    {"q": "the sunglasses from NV538764 arrived with a cracked lens", "agent": "support", "tools": ["show_escalation_form", "search_faqs", "escalate_to_human"]},
+    {"q": "you sent me the wrong item in NV536201, that's not a power bank", "agent": "support", "tools": ["show_escalation_form", "search_faqs", "escalate_to_human"]},
+    {"q": "good evening!", "agent": "managing", "tools": []},
+    {"q": "thanks a lot, that's all I needed", "agent": "managing", "tools": []},
+    {"q": "who won the cricket world cup in 2011?", "agent": "managing", "tools": []},
+    {"q": "can you write my college essay on climate change", "agent": "managing", "tools": []}
+  ],
+  "conversations": [
+    {"id": "h-cart-then-policy", "turns": [
+      {"q": "show me my cart", "agent": "order", "tools": ["view_cart"]},
+      {"q": "add one more of the water bottle", "agent": "order", "tools": ["set_cart_quantity", "add_to_cart"]},
+      {"q": "how long does delivery usually take?", "agent": "support", "tools": ["search_faqs"]}
+    ]},
+    {"id": "h-refund-policy-then-order", "turns": [
+      {"q": "how long do refunds take to reach my account?", "agent": "support", "tools": ["search_faqs"]},
+      {"q": "ok so has the refund for NV531458 come through?", "agent": ["order", "support"], "tools": ["get_order", "search_faqs"]},
+      {"q": "great, thanks!", "agent": "managing", "tools": []}
+    ]},
+    {"id": "h-status-then-address", "turns": [
+      {"q": "where's NV549870 at?", "agent": "order", "tools": ["get_order"]},
+      {"q": "please send it to 7 Park Street, Kolkata 700016 instead", "agent": "order", "tools": ["update_shipping_address"]}
+    ]},
+    {"id": "h-greet-browse-add", "turns": [
+      {"q": "hi there", "agent": "managing", "tools": []},
+      {"q": "do you sell laptop bags?", "agent": "order", "tools": ["list_products"]},
+      {"q": "add the cheaper one to my cart", "agent": "order", "tools": ["add_to_cart"]}
+    ]}
+  ]
+}
