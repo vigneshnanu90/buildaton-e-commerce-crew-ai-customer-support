@@ -2,6 +2,24 @@
 
 A multi-agent customer support assistant for an online store, built with **CrewAI** agents on FastAPI and a Next.js UI.
 
+## Demo
+
+![NovaShop demo: a customer's visit, every reply from the live agents](docs/demo/novashop-demo.gif)
+
+▶️ **Full-quality video:** [docs/demo/novashop-demo.mp4](docs/demo/novashop-demo.mp4) (86 s, played at 1.5×). Every reply is a real, unedited answer from the CrewAI agents on OpenAI `gpt-4.1-mini`.
+
+What you'll see, in order:
+
+1. **The 3D home page and the Live Route**, the map that lights each agent and data store as a question moves through.
+2. **"Where is order NV558721?"** → the Order Agent answers with an order card and moves the parcel tracker to that order.
+3. **"Add a bluetooth speaker to my cart"** → a row is appended to `cart.xlsx`; the cart card and the header badge update.
+4. **"Can I bring your power bank on my flight?"** → the Support Agent answers from the FAQ knowledge base (hybrid RAG), with the reply's token count on the Live Route.
+5. **"Please cancel order NV509731"** → nothing changes until the customer presses **Confirm** on the card.
+6. **"The sunglasses from NV538764 arrived with a cracked lens"** → the Support Agent opens a pre-filled escalation form (sent by email through the Gmail MCP server).
+7. **A prompt-injection attempt** → stopped at the safety gate before any agent sees it.
+
+Re-record it: `cd e2e && npx playwright test -c playwright.demo.config.ts && bash scripts/make-demo-gif.sh` ([demo script](e2e/demo/record-demo.spec.ts)).
+
 ```
 UI (Next.js) ──► FastAPI ──► safety gate ──┬─► instant order status (orders.xlsx, no LLM)
                                            └─► Managing Agent ──┬─► Order Agent   → cart queries (append) · order queries (.xlsx)

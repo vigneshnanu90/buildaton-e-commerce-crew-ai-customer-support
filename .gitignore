@@ -34,3 +34,6 @@ backend/data/sample_day.txt
 
 # Workbook backups (app/services/backup_service.py)
 backend/data/backups/
+
+# Demo recording (npx playwright test -c playwright.demo.config.ts)
+e2e/demo-output/
