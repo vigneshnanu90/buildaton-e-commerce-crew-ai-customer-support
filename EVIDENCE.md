@@ -14,9 +14,10 @@ cost money and are run by hand.
 | Topic switches and follow-ups in one chat ("make it 2", "cancel it") | chat memory in `backend/app/agents/runner.py`, handoffs in `crew/flow.py` | `e2e/tests/agents/*.spec.ts` (AGT-ORD-12, AGT-CART-07); live: conversation set | 10 chats, 22 turns × 3: **98.5%** (65/66), 95.5% the same every run; the miss was a right answer reused from the turn before |
 | Bounded agent turns | `agent_max_turns` / `agent_max_iter` (`backend/app/config.py`), turn cap in `crew/flow.py` | `test_agents.py`: agents handing off forever stop at the cap with a safe reply; the cap follows the setting | — |
 | Order status at 0 tokens | `backend/app/agents/fast_route.py` + `runner.py` direct lookup | `backend/tests/test_tokens.py`, `test_fast_route.py` | 45.8% of single messages routed without the Managing Agent's LLM call |
+| Held out: new wording the agents were never tuned on | same | live: `backend/eval/agent_heldout.json` (labels committed in `f42e812` before the first run) | 26 messages × 3: **100%** (78/78), 92.3% the same every run; 4 chats, 11 turns × 3: **100%** (33/33) ([eval/HELDOUT.md](backend/eval/HELDOUT.md)) |
 
-The eval sets were written for this project by the developer and are not held out from development;
-each label was fixed before the runs. See the note at the top of [eval/AGENTS.md](backend/eval/AGENTS.md).
+The development eval sets were written for this project by the developer and are not held out from development;
+each label was fixed before the runs. The held-out set was written afterwards and used only to measure. See the note at the top of [eval/AGENTS.md](backend/eval/AGENTS.md).
 
 ## Actions only the customer may decide
 
@@ -71,5 +72,5 @@ each label was fixed before the runs. See the note at the top of [eval/AGENTS.md
 | Recovery drill | 5 scenarios | every push (CI) |
 | Playwright `api` | 74 | every push (CI) |
 | Playwright `agents` (live OpenAI) + `ui` | 38 + 40 | by hand (Live E2E workflow); Dec 9, all three projects in one run: **152/152**, no retries ([TEST_REPORT.md](TEST_REPORT.md)) |
-| Live agent eval | 82 messages × 3 runs | by hand, results in [backend/eval/AGENTS.md](backend/eval/AGENTS.md) |
+| Live agent eval | 82 messages × 3 runs, plus a held-out set of 37 × 3 | by hand, results in [backend/eval/AGENTS.md](backend/eval/AGENTS.md) and [backend/eval/HELDOUT.md](backend/eval/HELDOUT.md) |
 | RAG eval | 55 questions | by hand, results in [backend/eval/RESULTS.md](backend/eval/RESULTS.md) |
