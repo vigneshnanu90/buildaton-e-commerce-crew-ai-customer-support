@@ -131,16 +131,16 @@
     <div class="label"><div class="ico">🗄️</div><div class="t">Data Stores &amp; Escalation</div><div class="s">Integration layer<br>(per-file locks, atomic saves)</div></div>
     <div class="lane lane3">
       <div class="box blue" id="d1"><h3><span class="num">9</span>orders.xlsx</h3>
-        <ul><li>orders of 10 customers · timelines</li><li>catalog: <b>200 products</b>, brand, stock</li><li>sample dates <b>follow today</b> (moved daily)</li></ul></div>
+        <ul><li>16 orders in <b>₹</b> · timelines · Indian carriers</li><li>catalog: <b>200 products</b>, brand, stock</li><li>sample dates <b>follow today</b> (moved daily)</li></ul></div>
       <div class="box green" id="d2"><h3>cart.xlsx</h3>
-        <ul><li>one cart per customer (<code>user_id</code>)</li><li>add = row <b>appended</b>, remove = deleted</li><li>cart_log: full history</li></ul></div>
+        <ul><li>the customer’s cart, priced in ₹</li><li>add = row <b>appended</b>, remove = deleted</li><li>cart_log: full history</li></ul></div>
       <div class="box teal" id="d3"><h3>FAQ docs → ChromaDB + BM25</h3>
         <ul><li>50 FAQs (7 .md files) + learned_faq.md</li><li>text-embedding-3-small vectors</li><li>shared index, re-synced on change</li></ul></div>
       <div class="box rose" id="d4"><h3><span class="num">E</span>Escalation to a human (external flow)</h3>
         <div class="chain">
           <div><b>🎫 Ticket</b>escalations.xlsx · 1 per issue per 24 h</div><i>→</i>
           <div><b>✉️ Gmail MCP server</b><code>send_email</code> to the support team, with the photos / PDFs (<code>uploads/</code>)</div><i>→</i>
-          <div><b>✅ Ticket ID</b>shown in chat · reply by email ≤ 24 h · no creds → “queued”</div>
+          <div><b>✅ Ticket ID</b>shown in chat · reply by email ≤ 24 h · not sent → “queued” + reason</div>
         </div></div>
     </div>
   </section>
@@ -149,11 +149,11 @@
   <section class="cards">
     <div class="card teal"><h4>🛡️ Key Guardrails</h4><ul>
       <li>Safety gate before any agent: injection, abuse, personal data refused &amp; logged</li>
-      <li>Per-user isolation: another customer’s data is a 404</li>
+      <li>Rate limits per client IP · request ID on every reply</li>
       <li>Changes only through tools · unknown facts → escalation</li></ul></div>
     <div class="card purple"><h4>🔀 Agent Orchestration</h4><ul>
       <li><code>await flow.kickoff_async()</code> per message</li>
-      <li>Handoffs = transfer tools + Flow router · tools also served over <b>MCP</b></li>
+      <li>Handoffs = transfer tools + Flow router · tools served over <b>MCP</b> · Gmail via an MCP client</li>
       <li>Steps &amp; reply text streamed live (SSE) · turn &amp; iteration caps</li></ul></div>
     <div class="card rose"><h4>💸 Token use (per reply)</h4><ul>
       <li>Counted per request (ContextVar): overlapping replies stay separate</li>
@@ -163,9 +163,9 @@
       <li>hit@3 100% · MRR 0.965 · RAGAS faithfulness 0.866</li>
       <li>Exact keyword matches kept as related FAQs</li></ul></div>
     <div class="card green"><h4>✅ Quality &amp; Config</h4><ul>
-      <li>200 pytest · 139 Playwright · ruff + mypy · live E2E</li>
+      <li>208 pytest · 140 Playwright, <b>140/140</b> live on CI · ruff + mypy</li>
       <li>Models, limits &amp; RAG settings from <code>.env</code></li>
-      <li>CrewAI telemetry off · Gmail off in tests</li></ul></div>
+      <li>CrewAI telemetry off · stand-in Gmail MCP server in tests</li></ul></div>
   </section>
 
   <svg id="wires"><defs>

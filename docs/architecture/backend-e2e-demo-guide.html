@@ -345,7 +345,7 @@
 </tbody>
 </table>
 <p><strong>MCP servers.</strong> <code>python -m app.mcp_server orders</code> (13 order and cart tools) and <code>python -m app.mcp_server support</code> (FAQ search and escalation) offer the agents' own tool functions to any MCP client, such as Claude Desktop or Cursor. Both act for the demo customer. The transfer tools, the escalation form and <code>record_answer</code> stay inside the crew.</p>
-<p><strong>CI.</strong> Every push runs ruff, mypy and pytest (200 tests), the frontend lint and build, and the Playwright API project, all without an OpenAI key. The live agent and UI projects run in <em>Live E2E (OpenAI)</em>, a workflow started by hand from the Actions tab that uses the <code>OPENAI_API_KEY</code> repository secret.</p>
+<p><strong>CI.</strong> Every push runs ruff, mypy and pytest (208 tests), the frontend lint and build, and the Playwright API project, all without an OpenAI key. The live agent and UI projects run in <em>Live E2E (OpenAI)</em>, a workflow started by hand from the Actions tab that uses the <code>OPENAI_API_KEY</code> repository secret.</p>
 
 <h2 id="demo">Demo script</h2>
 <p>Twelve messages in one conversation show every layer in about 10 minutes. Start the backend (<code>uvicorn app.main:app --reload --port 8000</code>) and the UI (<code>npm run dev</code>), open <code>http://localhost:3000</code> (Vignesh is the customer), and keep the Live Route on screen.</p>
