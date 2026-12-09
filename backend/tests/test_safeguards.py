@@ -44,7 +44,7 @@ def test_restore_brings_back_the_data_and_keeps_a_pre_restore_copy(client):
     assert _cart_ids(client) == before
     assert not (get_settings().faqs_dir / "learned_faq.md").exists()  # learned after the backup
     pre = result["pre_restore_backup"]
-    assert pre.endswith("pre-restore") and backup_service.verify(pre) == []
+    assert "-pre-restore" in pre and backup_service.verify(pre) == []  # "...-pre-restore-2" within the same second
     backup_service.restore(pre)  # a restore can be undone
     assert _cart_ids(client) == before[1:]
 
