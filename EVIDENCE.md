@@ -70,6 +70,6 @@ each label was fixed before the runs. See the note at the top of [eval/AGENTS.md
 | Backend pytest (no OpenAI key needed) | 308 | every push (CI); fails under 90% coverage (94% on Dec 9) |
 | Recovery drill | 5 scenarios | every push (CI) |
 | Playwright `api` | 74 | every push (CI) |
-| Playwright `agents` (live OpenAI) + `ui` | 38 + 40 | by hand (Live E2E workflow); Dec 9: 38/38 (AGT-CART-05 needed a retry: right reply, too-narrow wording check, fixed) and 40/40 |
+| Playwright `agents` (live OpenAI) + `ui` | 38 + 40 | by hand (Live E2E workflow); Dec 9, all three projects in one run: **152/152**, no retries ([TEST_REPORT.md](TEST_REPORT.md)) |
 | Live agent eval | 82 messages × 3 runs | by hand, results in [backend/eval/AGENTS.md](backend/eval/AGENTS.md) |
 | RAG eval | 55 questions | by hand, results in [backend/eval/RESULTS.md](backend/eval/RESULTS.md) |

@@ -25,7 +25,7 @@ For a step-by-step walk through every happy and unhappy path the backend handles
 | Right agent **and** right tool, live on gpt-4.1-mini | **100%** of 48 single messages (144/144 over 3 runs); **98.5%** of 22 turns in 10 multi-turn chats; **94.4%** of 12 ambiguous messages | [backend/eval/AGENTS.md](backend/eval/AGENTS.md) |
 | FAQ retrieval (hybrid RAG: vectors + BM25) | hit@1 **93.6%**, hit@3 **100%**, MRR **0.965**; answers faithful to the FAQs: RAGAS **0.866** | [backend/eval/RESULTS.md](backend/eval/RESULTS.md) |
 | Backend tests | **308** pytest, **94%** coverage (CI fails under 90%), ruff + mypy clean | [CI](.github/workflows/ci.yml) |
-| End-to-end tests (Playwright) | **152**: API 74 (every push), live agents 38/38 and UI 40/40 (Dec 9) | [TEST_REPORT.md](TEST_REPORT.md), [e2e/](e2e) |
+| End-to-end tests (Playwright) | **152/152** in one run, no retries (Dec 9): API 74, live agents 38 on gpt-4.1-mini, UI 40; the API suite also runs on every push | [TEST_REPORT.md](TEST_REPORT.md), [e2e/](e2e) |
 | Recovery drill | 5/5 scenarios on every push: data wiped, damaged backup, lost machine, API stopped mid-email | [ops/RESTORE_DRILL.md](ops/RESTORE_DRILL.md) |
 | Cost and speed | order status by ID: **0 tokens**; a typical agent reply ~5–6.6k tokens, p95 under 8 s; 45.8% of messages skip the Managing Agent's LLM call | [Token use](#token-use) |
 | Load | p95 under 1 s up to 10 customers at once, 0 errors | [ops/LOAD_TEST.md](ops/LOAD_TEST.md) |
@@ -186,7 +186,7 @@ To point the UI at the API, create `frontend/.env.local` with `NEXT_PUBLIC_USE_M
 
 ## Testing
 
-- **End to end:** [TEST_REPORT.md](TEST_REPORT.md) has the test cases, the requirement coverage and the latest results. The Playwright suite in `e2e/` starts its own API and UI on an isolated copy of the data:
+- **End to end:** [TEST_REPORT.md](TEST_REPORT.md) has the test cases, the requirement coverage and the latest results (152/152 on Dec 9). The Playwright suite in `e2e/` starts its own API and UI on an isolated copy of the data:
 
   ```bash
   cd e2e
@@ -196,10 +196,11 @@ To point the UI at the API, create `frontend/.env.local` with `NEXT_PUBLIC_USE_M
   npm run report           # regenerates TEST_REPORT.md
   ```
 
-- **Latest run (Dec 9, 2026, turn-cap tests, coverage minimum, full re-runs, backup-copy order fix):** 308/308 pytest with **94%** coverage (CI now fails under 90%), ruff and mypy clean; fixed a bug the tests caught: backups made within one second could reuse a pruned name, so pruning the off-machine copies could keep older ones; Playwright `ui` **40/40** and `agents` **38/38** live on gpt-4.1-mini (AGT-CART-05 passed on retry: the reply was right, its wording check too narrow, now widened); full live agent eval above.
+- **Latest full end-to-end run (Dec 9, 2026, commit `c3e3fa9`):** all three Playwright projects together, **152/152** passed with no retries and none skipped (API 74, live agents 38, UI 40) in 12.7 min. Details: [TEST_REPORT.md](TEST_REPORT.md).
+- **Run before (Dec 9, 2026, turn-cap tests, coverage minimum, full re-runs, backup-copy order fix):** 308/308 pytest with **94%** coverage (CI now fails under 90%), ruff and mypy clean; fixed a bug the tests caught: backups made within one second could reuse a pruned name, so pruning the off-machine copies could keep older ones; Playwright `ui` **40/40** and `agents` **38/38** live on gpt-4.1-mini (AGT-CART-05 passed on retry: the reply was right, its wording check too narrow, now widened); full live agent eval above.
 - **Run before (Dec 9, 2026, at-most-once emails, screened file names and FAQs, recovery drill, wider agent eval):** 305/305 pytest, ruff and mypy clean, recovery drill 5/5; Playwright `api`: 72 passed, API-ESC-12 updated for the new `needs_check` count and re-run with the new API-ESC-13 (both pass); live agent eval above.
 - **Run before (Dec 9, 2026, backups, masking, clean uploads, alerts):** 257/257 pytest; live agent eval 97.9%.
-- **Run before (Dec 9, 2026, safeguards: confirm before cancel/delete, review of learned answers, email retries, `/metrics`):** 233/233 pytest, ruff and mypy clean. Playwright, run locally: `api` 71 passed and 2 skipped (they need OpenAI embeddings; the run had no key, as in CI), `agents` **38/38** live on gpt-4.1-mini, `ui` **39/39** in Chromium (UI-CHAT-04 was rewritten for the review step and re-run on its own). Previous CI Live E2E: [run #2](https://github.com/vigneshnanu90/buildaton-e-commerce-crew-ai-customer-support/actions/runs/48230862745), 140/140 before these changes. [TEST_REPORT.md](TEST_REPORT.md) is an older detailed run (139/140). The suite runs with `QUICK_ORDER_STATUS=false` so its "Where is order NV…?" cases test the agents; the instant answer is covered by `backend/tests/test_tokens.py`.
+- **Run before (Dec 9, 2026, safeguards: confirm before cancel/delete, review of learned answers, email retries, `/metrics`):** 233/233 pytest, ruff and mypy clean. Playwright, run locally: `api` 71 passed and 2 skipped (they need OpenAI embeddings; the run had no key, as in CI), `agents` **38/38** live on gpt-4.1-mini, `ui` **39/39** in Chromium (UI-CHAT-04 was rewritten for the review step and re-run on its own). Previous CI Live E2E: [run #2](https://github.com/vigneshnanu90/buildaton-e-commerce-crew-ai-customer-support/actions/runs/48230862745), 140/140 before these changes. That older detailed run was 139/140. The suite runs with `QUICK_ORDER_STATUS=false` so its "Where is order NV…?" cases test the agents; the instant answer is covered by `backend/tests/test_tokens.py`.
 - **Backend unit/integration tests:** `cd backend && pytest` (no API key needed; the agent tests replay scripted model replies).
 - **Backend lint and types:** `cd backend && pip install -r requirements-dev.txt && ruff check . && mypy`.
 - **CI:** [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request: ruff, mypy, pytest (failing under 90% coverage) and the recovery drill for the backend, frontend lint and build, and the Playwright `api` project. None of them needs an OpenAI key.

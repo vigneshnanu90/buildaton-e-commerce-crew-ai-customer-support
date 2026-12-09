@@ -1,12 +1,68 @@
 [
-  {"run": 1, "scope": "api", "result": "49 passed, 1 failed", "notes": "API-FAQ-02 assumed the category filter was case-insensitive; categories are an exact enum (422). Test corrected, and the 422 case added as API-FAQ-11."},
-  {"run": 2, "scope": "agents", "result": "30 passed, 1 failed, 1 passed on retry", "notes": "AGT-MGR-06 found DEF-01 (off-topic answer saved to the FAQ). AGT-CART-03 needed a retry (later traced to DEF-02)."},
-  {"run": 3, "scope": "all", "result": "113 passed, 2 failed", "notes": "UI-CHAT-10 and UI-ORD-04 used selectors that matched two elements (Playwright strict mode). Selectors narrowed; no app change."},
-  {"run": 4, "scope": "all", "result": "114 passed, 1 passed on retry", "notes": "AGT-CART-03 again failed on the first attempt: reproduced and diagnosed as DEF-02, fixed, regression case AGT-CART-07 added."},
-  {"run": 5, "scope": "all", "result": "116 passed (no retries)", "notes": "Final run of the AutoGen version after the DEF-01 and DEF-02 fixes."},
-  {"run": 6, "scope": "all", "result": "116 passed (no retries)", "notes": "Agents moved from AutoGen 0.7.5 to CrewAI 1.15.50 (same prompts, tools and API; AutoGen version backed up in backup/autogen). While porting, a live check found the Managing Agent handing 'hi!' to the Support Agent because of CrewAI's goal line; the goal was reworded before this run."},
-  {"run": 7, "scope": "all", "result": "115 passed, 1 passed on retry", "notes": "After the evaluation-report fixes (hybrid BM25 + vector retrieval, one shared vector store, settings from env/.env). AGT-MGR-01 failed once: 'Hi there!' was handed to the Support Agent (0 of 24 in a live re-check). The Managing Agent prompt now says greetings are never handed off."},
-  {"run": 8, "scope": "all", "result": "116 passed (no retries)", "notes": "Final run, including the fixes from the RAGAS faithfulness eval (exact keyword matches kept as related FAQs; unanswerable questions escalated instead of saved). This report; RAG metrics in backend/eval/RESULTS.md."},
-  {"run": 9, "scope": "all", "result": "139 passed, 1 failed", "notes": "One demo customer (Vignesh, Chennai), prices in rupees, Indian carriers and payment methods. AGT-ESC-02 found DEF-03 (a 'send it to your support team' request with an order ID was fast-routed to the Order Agent). This report."},
-  {"run": 10, "scope": "agents (AGT-ESC)", "result": "4 passed (no retries)", "notes": "Re-test after the DEF-03 fix; AGT-ESC-02 now creates the ticket through escalate_to_human. Escalation email now goes through a Gmail MCP server (tickets stay 'queued' in the suite, which sets no inbox)."}
+  {
+    "run": 1,
+    "scope": "api",
+    "result": "49 passed, 1 failed",
+    "notes": "API-FAQ-02 assumed the category filter was case-insensitive; categories are an exact enum (422). Test corrected, and the 422 case added as API-FAQ-11."
+  },
+  {
+    "run": 2,
+    "scope": "agents",
+    "result": "30 passed, 1 failed, 1 passed on retry",
+    "notes": "AGT-MGR-06 found DEF-01 (off-topic answer saved to the FAQ). AGT-CART-03 needed a retry (later traced to DEF-02)."
+  },
+  {
+    "run": 3,
+    "scope": "all",
+    "result": "113 passed, 2 failed",
+    "notes": "UI-CHAT-10 and UI-ORD-04 used selectors that matched two elements (Playwright strict mode). Selectors narrowed; no app change."
+  },
+  {
+    "run": 4,
+    "scope": "all",
+    "result": "114 passed, 1 passed on retry",
+    "notes": "AGT-CART-03 again failed on the first attempt: reproduced and diagnosed as DEF-02, fixed, regression case AGT-CART-07 added."
+  },
+  {
+    "run": 5,
+    "scope": "all",
+    "result": "116 passed (no retries)",
+    "notes": "Final run of the AutoGen version after the DEF-01 and DEF-02 fixes."
+  },
+  {
+    "run": 6,
+    "scope": "all",
+    "result": "116 passed (no retries)",
+    "notes": "Agents moved from AutoGen 0.7.5 to CrewAI 1.15.50 (same prompts, tools and API; AutoGen version backed up in backup/autogen). While porting, a live check found the Managing Agent handing 'hi!' to the Support Agent because of CrewAI's goal line; the goal was reworded before this run."
+  },
+  {
+    "run": 7,
+    "scope": "all",
+    "result": "115 passed, 1 passed on retry",
+    "notes": "After the evaluation-report fixes (hybrid BM25 + vector retrieval, one shared vector store, settings from env/.env). AGT-MGR-01 failed once: 'Hi there!' was handed to the Support Agent (0 of 24 in a live re-check). The Managing Agent prompt now says greetings are never handed off."
+  },
+  {
+    "run": 8,
+    "scope": "all",
+    "result": "116 passed (no retries)",
+    "notes": "Final run, including the fixes from the RAGAS faithfulness eval (exact keyword matches kept as related FAQs; unanswerable questions escalated instead of saved). This report; RAG metrics in backend/eval/RESULTS.md."
+  },
+  {
+    "run": 9,
+    "scope": "all",
+    "result": "139 passed, 1 failed",
+    "notes": "One demo customer (Vignesh, Chennai), prices in rupees, Indian carriers and payment methods. AGT-ESC-02 found DEF-03 (a 'send it to your support team' request with an order ID was fast-routed to the Order Agent). This report."
+  },
+  {
+    "run": 10,
+    "scope": "agents (AGT-ESC)",
+    "result": "4 passed (no retries)",
+    "notes": "Re-test after the DEF-03 fix; AGT-ESC-02 now creates the ticket through escalate_to_human. Escalation email now goes through a Gmail MCP server (tickets stay 'queued' in the suite, which sets no inbox)."
+  },
+  {
+    "run": 11,
+    "scope": "all",
+    "result": "152 passed (no retries, none skipped)",
+    "notes": "All three projects together on gpt-4.1-mini after the Dec 9 safeguards: confirm before cancel/delete, review of learned answers, at-most-once emails, screened file names and FAQs, backups, the turn cap and the 'bare product name' routing fix. AGT-CART-05 accepts the 'no ... available' wording. This report."
+  }
 ]

@@ -76,7 +76,7 @@ const count = (pred) => cases.filter(pred).length;
 const L = [];
 L.push("# End-to-end test report: NovaShop E-commerce Support Agent", "");
 L.push("UI → FastAPI → Managing Agent → Order Agent (cart append · orders xlsx) / Support Agent (FAQ documents · Gmail escalation)", "");
-L.push(`Run: **${started.toISOString().replace("T", " ").slice(0, 16)} UTC** · commit \`${sh("git rev-parse --short HEAD")}\`${sh("git status --porcelain -- backend frontend/src") ? " + the uncommitted changes committed with this report" : ""} · ${secs(results.stats.duration)} in total`, "");
+L.push(`Run: **${started.toISOString().replace("T", " ").slice(0, 16)} UTC** · commit \`${sh("git rev-parse --short HEAD")}\`${sh("git status --porcelain -- backend frontend/src :!backend/data") ? " + the uncommitted changes committed with this report" : ""} · ${secs(results.stats.duration)} in total`, "");
 
 L.push("## Summary", "");
 L.push("| Total | ✅ Passed | ⚠️ Passed on retry | ❌ Failed | ⏭️ Skipped | Pass rate |", "|---|---|---|---|---|---|");
