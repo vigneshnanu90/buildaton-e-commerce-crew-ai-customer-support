@@ -32,3 +32,7 @@ warn_unused_ignores = true
 warn_redundant_casts = true
 no_implicit_optional = true
 plugins = ["pydantic.mypy"]
+
+[tool.coverage.report]
+fail_under = 90   # CI: pytest --cov=app --cov-fail-under=90 (94% on Dec 9, 2026)
+skip_covered = true

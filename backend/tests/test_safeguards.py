@@ -253,9 +253,9 @@ def test_no_key_means_no_copy_but_the_backup_still_happens(client, copies, monke
 
 def test_only_the_newest_copies_are_kept(client, copies, monkeypatch):
     monkeypatch.setattr(get_settings(), "backup_keep", 2)
-    names = [backup_service.create()["name"] for _ in range(4)]
-    assert [p.name for p in backup_service.list_copies()] == sorted(
-        (f"novashop-{n}.zip.enc" for n in names[-2:]), reverse=True)
+    names = [backup_service.create()["name"] for _ in range(4)]  # often within one second
+    assert [p.name for p in backup_service.list_copies()] == [f"novashop-{n}.zip.enc" for n in reversed(names[-2:])]
+    assert [b["name"] for b in backup_service.list_backups()] == list(reversed(names[-2:]))
 
 
 # ---- attachment names are screened like chat messages ----------------------------------------------
@@ -287,3 +287,12 @@ def test_blank_backup_copy_dir_means_no_copies(monkeypatch):
     assert Settings().backup_copy_dir is None
     monkeypatch.setenv("BACKUP_COPY_DIR", "   ")
     assert Settings().backup_copy_dir is None
+
+
+def test_copies_made_in_the_same_second_are_kept_newest_first(tmp_path):
+    """Backups in one second are named 20261209-115513, -2, -3 ...; "." sorts after "-", so plain name
+    order would call the first one the newest and prune the real newest ones."""
+    for name in ("20261209-115513", "20261209-115513-2", "20261209-115513-3", "20261209-115512-pre-restore"):
+        (tmp_path / f"novashop-{name}.zip.enc").write_bytes(b"x")
+    order = [p.name.removeprefix("novashop-").removesuffix(".zip.enc") for p in backup_service.list_copies(tmp_path)]
+    assert order == ["20261209-115513-3", "20261209-115513-2", "20261209-115513", "20261209-115512-pre-restore"]

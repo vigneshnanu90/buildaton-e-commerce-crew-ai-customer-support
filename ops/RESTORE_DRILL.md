@@ -1,14 +1,14 @@
 # Recovery drill
 
-Run: **2026-12-09 10:06 UTC** · `python ../ops/drill.py` (from backend/) · temp copy of the sample data · **5/5 passed**
+Run: **2026-12-09 12:04 UTC** · `python ../ops/drill.py` (from backend/) · temp copy of the sample data · **5/5 passed**
 
 | Scenario | What happened | Result | Time |
 |---|---|---|---|
-| 1. Data loss | orders.xlsx destroyed (reads failing: True); restored 16 orders, identical to before: True; backup took 39 ms | pass | 1326 ms |
-| 2. Damaged backup | verify flagged ['orders.xlsx']; restore refused: True; live data untouched: True | pass | 7 ms |
-| 3. Machine lost | encrypted copy 59 KB (export 14 ms); wrong key refused: True; 16 orders back, identical: True | pass | 87 ms |
-| 4. Crash while emailing | ticket saved before the send (1 left 'sending'); after the restart it was flagged needs_check: True, emails sent automatically: 0; after the inbox check and a resend: 1 email in all | pass | 37 ms |
-| 5. Gmail down, then a restart | ticket queued while Gmail was down; after the restart: sent, 1 email after two retry runs | pass | 141 ms |
+| 1. Data loss | orders.xlsx destroyed (reads failing: True); restored 16 orders, identical to before: True; backup took 34 ms | pass | 1356 ms |
+| 2. Damaged backup | verify flagged ['orders.xlsx']; restore refused: True; live data untouched: True | pass | 6 ms |
+| 3. Machine lost | encrypted copy 59 KB (export 12 ms); wrong key refused: True; 16 orders back, identical: True | pass | 75 ms |
+| 4. Crash while emailing | ticket saved before the send (1 left 'sending'); after the restart it was flagged needs_check: True, emails sent automatically: 0; after the inbox check and a resend: 1 email in all | pass | 33 ms |
+| 5. Gmail down, then a restart | ticket queued while Gmail was down; after the restart: sent, 1 email after two retry runs | pass | 65 ms |
 
 ## Recovery targets
 

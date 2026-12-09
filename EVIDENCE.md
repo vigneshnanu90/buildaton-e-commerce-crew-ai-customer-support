@@ -9,10 +9,10 @@ cost money and are run by hand.
 
 | Claim | Built in | Tested by | Measured |
 |---|---|---|---|
-| Messages reach the right agent and tool | `backend/app/agents/fast_route.py` (rules), `backend/app/agents/crew/flow.py` (Managing Agent) | `backend/tests/test_fast_route.py`; live: `backend/eval/run_agent_eval.py` | 48 messages × 3 runs (2026-12-09): **100%** right agent and tool (144/144), 95.8% the same every run, p95 9.2 s ([eval/AGENTS.md](backend/eval/AGENTS.md)) |
-| Ambiguous wording is handled (a sensible reading, or a clarifying question) | same | live: `eval/agent_conversations.json` (ambiguous set) | 12 messages × 3: **91.7%** (33/36); the miss ("bottle" added to the cart unasked) was fixed and spot-checked 3/3 |
-| Topic switches and follow-ups in one chat ("make it 2", "cancel it") | chat memory in `backend/app/agents/runner.py`, handoffs in `crew/flow.py` | `e2e/tests/agents/*.spec.ts` (AGT-ORD-12, AGT-CART-07); live: conversation set | 10 chats, 22 turns × 3: **100%** (66/66), 95.5% the same every run |
-| Bounded agent turns | `agent_max_iter` (`backend/app/config.py`), turn cap in `crew/flow.py` | not tested as behaviour (only that the settings load: `test_retrieval.py`) | — |
+| Messages reach the right agent and tool | `backend/app/agents/fast_route.py` (rules), `backend/app/agents/crew/flow.py` (Managing Agent) | `backend/tests/test_fast_route.py`; live: `backend/eval/run_agent_eval.py` | 48 messages × 3 runs (2026-12-09): **100%** right agent and tool (144/144), 97.9% the same every run, p95 7.4 s ([eval/AGENTS.md](backend/eval/AGENTS.md)) |
+| Ambiguous wording is handled (a sensible reading, or a clarifying question) | same | live: `eval/agent_conversations.json` (ambiguous set) | 12 messages × 3: **94.4%** (34/36); the misses ("the headphones" routed to Support) were fixed and checked 9/9, plus every case once (82/82) |
+| Topic switches and follow-ups in one chat ("make it 2", "cancel it") | chat memory in `backend/app/agents/runner.py`, handoffs in `crew/flow.py` | `e2e/tests/agents/*.spec.ts` (AGT-ORD-12, AGT-CART-07); live: conversation set | 10 chats, 22 turns × 3: **98.5%** (65/66), 95.5% the same every run; the miss was a right answer reused from the turn before |
+| Bounded agent turns | `agent_max_turns` / `agent_max_iter` (`backend/app/config.py`), turn cap in `crew/flow.py` | `test_agents.py`: agents handing off forever stop at the cap with a safe reply; the cap follows the setting | — |
 | Order status at 0 tokens | `backend/app/agents/fast_route.py` + `runner.py` direct lookup | `backend/tests/test_tokens.py`, `test_fast_route.py` | 45.8% of single messages routed without the Managing Agent's LLM call |
 
 The eval sets were written for this project by the developer and are not held out from development;
@@ -67,9 +67,9 @@ each label was fixed before the runs. See the note at the top of [eval/AGENTS.md
 
 | Suite | Count | Runs |
 |---|---|---|
-| Backend pytest (no OpenAI key needed) | 305 | every push (CI), with coverage |
+| Backend pytest (no OpenAI key needed) | 308 | every push (CI); fails under 90% coverage (94% on Dec 9) |
 | Recovery drill | 5 scenarios | every push (CI) |
 | Playwright `api` | 74 | every push (CI) |
-| Playwright `agents` (live OpenAI) + `ui` | 38 + 40 | by hand (Live E2E workflow) |
+| Playwright `agents` (live OpenAI) + `ui` | 38 + 40 | by hand (Live E2E workflow); Dec 9: 38/38 (AGT-CART-05 needed a retry: right reply, too-narrow wording check, fixed) and 40/40 |
 | Live agent eval | 82 messages × 3 runs | by hand, results in [backend/eval/AGENTS.md](backend/eval/AGENTS.md) |
 | RAG eval | 55 questions | by hand, results in [backend/eval/RESULTS.md](backend/eval/RESULTS.md) |

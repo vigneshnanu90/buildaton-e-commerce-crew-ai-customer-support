@@ -10,12 +10,12 @@
         "both_right": 100.0,
         "messages": 48,
         "runs": 3,
-        "consistency": 95.8,
+        "consistency": 97.9,
         "fast_routed": 45.8,
         "errors": 0,
-        "latency_p50_s": 3.87,
-        "latency_p95_s": 9.16,
-        "tokens_mean": 5037,
+        "latency_p50_s": 3.2,
+        "latency_p95_s": 7.42,
+        "tokens_mean": 5008,
         "by_agent": {
           "order": {
             "replies": 63,
@@ -44,23 +44,23 @@
       },
       "ambiguous": {
         "replies": 36,
-        "agent_accuracy": 100.0,
-        "tool_accuracy": 91.7,
-        "both_right": 91.7,
+        "agent_accuracy": 94.4,
+        "tool_accuracy": 94.4,
+        "both_right": 94.4,
         "messages": 12,
         "runs": 3,
-        "consistency": 91.7,
+        "consistency": 75.0,
         "fast_routed": 41.7,
         "errors": 0,
-        "latency_p50_s": 4.42,
-        "latency_p95_s": 9.7,
-        "tokens_mean": 6046,
+        "latency_p50_s": 3.51,
+        "latency_p95_s": 7.96,
+        "tokens_mean": 6121,
         "by_agent": {
           "order": {
             "replies": 27,
-            "agent_accuracy": 100.0,
-            "tool_accuracy": 88.9,
-            "both_right": 88.9
+            "agent_accuracy": 92.6,
+            "tool_accuracy": 92.6,
+            "both_right": 92.6
           },
           "support": {
             "replies": 9,
@@ -76,7 +76,8 @@
           }
         },
         "confusion": {
-          "order->order": 27,
+          "order->support": 2,
+          "order->order": 25,
           "support->order": 3,
           "support->support": 6
         }
@@ -84,16 +85,16 @@
       "conversation": {
         "replies": 66,
         "agent_accuracy": 100.0,
-        "tool_accuracy": 100.0,
-        "both_right": 100.0,
+        "tool_accuracy": 98.5,
+        "both_right": 98.5,
         "messages": 22,
         "runs": 3,
         "consistency": 95.5,
         "fast_routed": 59.1,
         "errors": 0,
-        "latency_p50_s": 3.87,
-        "latency_p95_s": 6.79,
-        "tokens_mean": 5159,
+        "latency_p50_s": 3.25,
+        "latency_p95_s": 6.18,
+        "tokens_mean": 5178,
         "by_agent": {
           "order": {
             "replies": 39,
@@ -104,8 +105,8 @@
           "support": {
             "replies": 21,
             "agent_accuracy": 100.0,
-            "tool_accuracy": 100.0,
-            "both_right": 100.0
+            "tool_accuracy": 95.2,
+            "both_right": 95.2
           },
           "managing": {
             "replies": 6,
@@ -126,12 +127,12 @@
     "tool_accuracy": 100.0,
     "both_right": 100.0,
     "messages": 48,
-    "consistency": 95.8,
+    "consistency": 97.9,
     "fast_routed": 45.8,
     "errors": 0,
-    "latency_p50_s": 3.87,
-    "latency_p95_s": 9.16,
-    "tokens_mean": 5037,
+    "latency_p50_s": 3.2,
+    "latency_p95_s": 7.42,
+    "tokens_mean": 5008,
     "by_agent": {
       "order": {
         "replies": 63,
@@ -178,10 +179,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 14.18,
-      "tokens": 5022,
+      "seconds": 12.33,
+      "tokens": 5123,
       "error": null,
-      "reply": "Your Travel Backpack order NV558721 is out for delivery but running late; it was expected on Mon, Dec 7 (2 days ago), and there's no new delivery date yet. You cannot change the shipping address, quantity, or cancel the order now. If you want a new address, please contact support to see if rerouting"
+      "reply": "Your Travel Backpack (NV558721) is out for delivery but is running late; it was expected on Mon, Dec 7 (2 days ago). There's no new delivery date yet. You can't change the address or cancel the order now, but you can refuse the delivery or start a return within 30 days of delivery. Let me know if yo"
     },
     {
       "set": "single",
@@ -202,10 +203,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.67,
-      "tokens": 4992,
+      "seconds": 2.56,
+      "tokens": 5130,
       "error": null,
-      "reply": "Your Smart Fitness Watch (NV561230) has shipped and was expected to arrive on Tue, Dec 8 (yesterday), but it's running late and there's no new date yet. The carrier is DHL with tracking number 4930229107. Let me know if you want any further help!"
+      "reply": "Your order NV561230 for the Smart Fitness Watch has shipped with DHL, but it is running late and was expected on Tue, Dec 8 (yesterday). There is no new delivery date yet. You cannot change the shipping address, quantity, or cancel the order now. If you want to change the address, you can contact su"
     },
     {
       "set": "single",
@@ -226,10 +227,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.71,
-      "tokens": 4889,
+      "seconds": 2.79,
+      "tokens": 5008,
       "error": null,
-      "reply": "Your Running Sneakers order (NV549870) is being processed and should arrive by Thu, Dec 10 (tomorrow). You can still change the shipping address, quantity, or cancel the order if needed."
+      "reply": "Your Running Sneakers order (NV549870) is being processed and should arrive by Thu, Dec 10 (tomorrow). There is no tracking number yet since it hasn't shipped. You can still change the shipping address or quantity, or cancel the order if needed."
     },
     {
       "set": "single",
@@ -250,10 +251,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.35,
-      "tokens": 4944,
+      "seconds": 2.34,
+      "tokens": 5042,
       "error": null,
-      "reply": "Your order NV553104 for the Wireless Headphones was delivered on Sat, Nov 28 (11 days ago). You can start a return within 30 days of delivery or ask for an exchange if needed. Let me know if you want to do either of those."
+      "reply": "Your order NV553104 for the Wireless Headphones was delivered on Sat, Nov 28 (11 days ago). You can start a return within 30 days of delivery or ask for an exchange if you need to."
     },
     {
       "set": "single",
@@ -275,10 +276,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.2,
-      "tokens": 6289,
+      "seconds": 3.36,
+      "tokens": 6355,
       "error": null,
-      "reply": "You have several orders. Your most advanced open order, the Travel Backpack (NV558721), is out for delivery but running late—it was expected on Mon, Dec 7. You also have orders shipping and processing, including a Smart Fitness Watch, Bluetooth Speaker, Wireless Headphones, and Running Sneakers. Add"
+      "reply": "You have several orders. Your most advanced open order is NV558721, a Travel Backpack that was out for delivery but is running late since Mon, Dec 7. You also have 9 more open orders in statuses like shipped, processing, and placed. Would you like details on any specific order?"
     },
     {
       "set": "single",
@@ -300,10 +301,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.86,
-      "tokens": 6257,
+      "seconds": 2.79,
+      "tokens": 6362,
       "error": null,
-      "reply": "You have three orders on the way: Travel Backpack (NV558721), which is out for delivery but running late; Smart Fitness Watch (NV561230), shipped and also running late; and Bluetooth Speaker (NV547812), shipped and expected to arrive today. You also have two more open orders in processing."
+      "reply": "You have three orders still on the way: Travel Backpack (NV558721) is out for delivery but running late, Smart Fitness Watch (NV561230) is shipped and also late, and Bluetooth Speaker (NV547812) is shipped and expected today. You have 5 more open orders."
     },
     {
       "set": "single",
@@ -325,10 +326,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.82,
-      "tokens": 5784,
+      "seconds": 3.93,
+      "tokens": 5907,
       "error": null,
-      "reply": "Yes, you ordered a USB-C Power Bank (10,000 mAh with 20 W fast charging) that was delivered on Tue, Dec 1. You can start a return or ask for an exchange within 30 days of delivery if you need."
+      "reply": "Yes, you ordered a USB-C Power Bank (10,000 mAh with 20 W USB-C fast charging) that was delivered to your address on Tue, Dec 1. You can start a return within 30 days of delivery or ask for an exchange if needed. Is there anything you'd like to do with this order?"
     },
     {
       "set": "single",
@@ -349,10 +350,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.27,
-      "tokens": 5190,
+      "seconds": 2.56,
+      "tokens": 5286,
       "error": null,
-      "reply": "Your Mechanical Keyboard order NV525617 is still in the \"placed\" status and can be cancelled. It is not paid yet as you selected cash on delivery. Please press Confirm on the card below to cancel this order, or keep it if you change your mind."
+      "reply": "I've prepared the cancellation for your Mechanical Keyboard order NV525617. To proceed, please press Confirm on the card below to cancel this order, or you can choose to keep it if you change your mind."
     },
     {
       "set": "single",
@@ -373,10 +374,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.44,
-      "tokens": 5205,
+      "seconds": 2.33,
+      "tokens": 5300,
       "error": null,
-      "reply": "Your order NV522340 for the Packing Cubes Set can be canceled. Please press Confirm on the card below to complete the cancellation, or choose Keep my order if you change your mind. The payment for this order has failed, so it is currently on hold."
+      "reply": "Your order NV522340 for the Packing Cubes Set can be canceled. Please press Confirm on the card below to proceed with canceling it, or choose Keep my order if you change your mind."
     },
     {
       "set": "single",
@@ -397,10 +398,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.7,
-      "tokens": 5161,
+      "seconds": 2.5,
+      "tokens": 5262,
       "error": null,
-      "reply": "I can help remove order NV542095 (Denim Jacket) from your order history. Please press Confirm on the card below to delete this order, or choose Keep my order if you change your mind. Deleting only removes the record; as this order is already cancelled and refunded, there's no impact on the order its"
+      "reply": "The order NV542095 for the Denim Jacket is cancelled and refunded. If you want to delete this order record from your history, please press Confirm on the card below. This will not stop or refund the order since it is already cancelled. You can also choose to keep the order record."
     },
     {
       "set": "single",
@@ -421,10 +422,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.68,
-      "tokens": 4969,
+      "seconds": 3.19,
+      "tokens": 5070,
       "error": null,
-      "reply": "The delivery address of your order NV525617 for the Mechanical Keyboard has been updated to 12 MG Road, Bengaluru 560001. The order is still placed and expected to arrive by Fri, Dec 11. You can still change the shipping address, quantity, or cancel the order if needed."
+      "reply": "The delivery address for your order NV525617 has been updated to 12 MG Road, Bengaluru 560001. The order status is still placed, and it is expected to arrive by Fri, Dec 11. Let me know if you need any further assistance!"
     },
     {
       "set": "single",
@@ -445,10 +446,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.39,
-      "tokens": 4767,
+      "seconds": 1.97,
+      "tokens": 4871,
       "error": null,
-      "reply": "You have 1 Insulated Water Bottle and 2 packs of Merino Wool Socks in your cart. The subtotal is ₹5097. Would you like to make any changes or proceed to checkout?"
+      "reply": "You have 1 Insulated Water Bottle and 2 packs of Merino Wool Socks in your cart. The subtotal is ₹5097. Would you like to make any changes?"
     },
     {
       "set": "single",
@@ -469,10 +470,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.3,
-      "tokens": 4762,
+      "seconds": 2.8,
+      "tokens": 4874,
       "error": null,
-      "reply": "Your basket has an Insulated Water Bottle and 2 packs of Merino Wool Socks. The subtotal is INR 5097. Would you like to modify or proceed with these items?"
+      "reply": "You have 1 Insulated Water Bottle and 2 packs of Merino Wool Socks in your basket. The subtotal is INR 5097. Would you like to make any changes or proceed to checkout?"
     },
     {
       "set": "single",
@@ -494,10 +495,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.07,
-      "tokens": 4834,
+      "seconds": 2.33,
+      "tokens": 4937,
       "error": null,
-      "reply": "I added a USB-C Power Bank to your cart. Let me know if you'd like to add more items or proceed to checkout."
+      "reply": "I've added a USB-C Power Bank to your cart. Let me know if you'd like to do anything else!"
     },
     {
       "set": "single",
@@ -519,10 +520,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.52,
-      "tokens": 4837,
+      "seconds": 3.1,
+      "tokens": 4945,
       "error": null,
-      "reply": "I've added the insulated water bottle to your cart. Let me know if you want to add or remove anything else."
+      "reply": "I've added the insulated water bottle to your cart. Let me know if you'd like to do anything else with your cart!"
     },
     {
       "set": "single",
@@ -545,10 +546,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.52,
-      "tokens": 7479,
+      "seconds": 2.93,
+      "tokens": 7621,
       "error": null,
-      "reply": "The Merino Wool Socks (3-pack) have been removed from your cart. Your updated cart now includes the Insulated Water Bottle and USB-C Power Bank. Let me know if you need any more help!"
+      "reply": "I have removed the Merino Wool Socks (3-pack) from your cart. Is there anything else you'd like to adjust?"
     },
     {
       "set": "single",
@@ -565,15 +566,16 @@
         "view_cart"
       ],
       "tools": [
+        "view_cart",
         "set_cart_quantity"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.39,
-      "tokens": 4799,
+      "seconds": 3.07,
+      "tokens": 7534,
       "error": null,
-      "reply": "I've updated your cart to have 3 insulated water bottles. Your cart now has a subtotal of INR 9696 including the other items. Let me know if you want to add or change anything else!"
+      "reply": "I've updated the quantity of the Insulated Water Bottles in your cart to 3. Let me know if you'd like to do anything else!"
     },
     {
       "set": "single",
@@ -594,10 +596,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.13,
-      "tokens": 6241,
+      "seconds": 4.96,
+      "tokens": 6475,
       "error": null,
-      "reply": "We have several headphones available including Sonora Wireless Headphones with active noise cancelling and 35-hour battery life, Auralis Noise-Cancelling Headphones, Voltix Over-Ear Headphones, Pulsar Noise-Cancelling Headphones, Keyforge Studio Headphones, and more. They vary in price from about IN"
+      "reply": "We have several headphones available, including:\n\n- Sonora Wireless Headphones: Over-ear, Bluetooth 5.3, active noise cancelling, 35-hour battery life, priced at ₹10,999.\n- Auralis Noise-Cancelling Headphones: Bluetooth, 12-hour battery life, ₹9,499.\n- Voltix Over-Ear Headphones: Bluetooth, 12-hour "
     },
     {
       "set": "single",
@@ -618,10 +620,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.64,
-      "tokens": 6120,
+      "seconds": 3.6,
+      "tokens": 6226,
       "error": null,
-      "reply": "We currently don't have running shoes under 3000 rupees in stock. The available running shoes start at around 7599 rupees. Would you like me to suggest some alternatives or different types of footwear within your budget?"
+      "reply": "We don't have running shoes under 3000 rupees in stock right now. The running shoes available start from 7599 rupees. Let me know if you want to see other types of shoes or products."
     },
     {
       "set": "single",
@@ -644,10 +646,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 6.26,
-      "tokens": 7927,
+      "seconds": 3.83,
+      "tokens": 8081,
       "error": null,
-      "reply": "The Wireless Headphones in your order NV509731 are out of stock. As substitutes, you can choose from Voltix Studio Headphones at ₹10,199, Auralis Over-Ear Headphones at ₹9,999, or Keyforge Studio Headphones at ₹9,899. Let me know if you would like to replace your order with any of these options."
+      "reply": "Your order NV509731 Wireless Headphones is currently out of stock. You can consider these substitutes instead: Voltix Studio Headphones at ₹10,199, Auralis Over-Ear Headphones at ₹9,999, or Keyforge Studio Headphones at ₹9,899. Would you like to choose one of these substitutes?"
     },
     {
       "set": "single",
@@ -670,10 +672,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.2,
-      "tokens": 5762,
+      "seconds": 4.38,
+      "tokens": 5862,
       "error": null,
-      "reply": "I've placed your order for the USB-C power bank. It is paid for and should arrive by Mon, Dec 14 (in 5 days). You can change the shipping address, change the quantity, or cancel the order if needed."
+      "reply": "Your order for the USB-C Power Bank is placed and paid. It will arrive by Mon, Dec 14. You can still change the shipping address or quantity, or cancel the order if needed."
     },
     {
       "set": "single",
@@ -695,10 +697,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 8.91,
-      "tokens": 5814,
+      "seconds": 7.99,
+      "tokens": 5886,
       "error": null,
-      "reply": "You can return items within 30 days of delivery as long as they are in their original condition. To start a return, go to the order page, and you will receive a prepaid return label by email. Let me know if you need help with anything else!"
+      "reply": "Items can be returned within 30 days of delivery in their original condition. You can start a return from the order page, and a prepaid return label will be emailed to you. Please note that final-sale items, gift cards, opened personal-care products, and underwear cannot be returned unless they arri"
     },
     {
       "set": "single",
@@ -720,10 +722,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.39,
-      "tokens": 6526,
+      "seconds": 6.44,
+      "tokens": 6527,
       "error": null,
-      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. If you need further assistance, feel free to ask!"
+      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. If you have any other questions, feel free to ask!"
     },
     {
       "set": "single",
@@ -745,10 +747,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.23,
-      "tokens": 6535,
+      "seconds": 5.91,
+      "tokens": 6525,
       "error": null,
-      "reply": "Yes, NovaShop ships internationally to over 40 countries. International delivery takes 7–14 business days. Import duties and taxes are shown at checkout and charged upfront, so there are no surprise fees on delivery. If you need more details, feel free to ask!"
+      "reply": "Yes, we ship internationally to over 40 countries. International delivery usually takes 7 to 14 business days. Import duties and taxes are shown at checkout and charged upfront, so you won't encounter surprise fees on delivery."
     },
     {
       "set": "single",
@@ -770,10 +772,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.04,
-      "tokens": 6508,
+      "seconds": 5.72,
+      "tokens": 6490,
       "error": null,
-      "reply": "Express shipping costs ₹199 for delivery within 1 to 2 days. Standard shipping is free on orders over ₹2,500. Let me know if you need more information!"
+      "reply": "Express shipping (1–2 days) costs ₹199. Standard shipping is free on orders over ₹2,500. Let me know if you need more information!"
     },
     {
       "set": "single",
@@ -795,10 +797,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.45,
-      "tokens": 6573,
+      "seconds": 5.88,
+      "tokens": 6575,
       "error": null,
-      "reply": "We accept UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking and NovaShop gift cards as payment methods."
+      "reply": "NovaShop accepts UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards as payment methods."
     },
     {
       "set": "single",
@@ -820,10 +822,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.42,
-      "tokens": 6593,
+      "seconds": 5.95,
+      "tokens": 6540,
       "error": null,
-      "reply": "NovaShop does not mention cash on delivery as a payment option. You can pay using UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, or NovaShop gift cards. Let me know if you need help with any of these methods!"
+      "reply": "NovaShop accepts payment methods including UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and gift cards. However, cash on delivery is not mentioned as an available payment option in the FAQs. If you need more help, I can connect you with a support a"
     },
     {
       "set": "single",
@@ -845,10 +847,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.96,
-      "tokens": 6526,
+      "seconds": 5.89,
+      "tokens": 6161,
       "error": null,
-      "reply": "To log in if you forgot your password, please use the \"Forgot password\" option on the sign-in page. The reset link you receive is valid for 60 minutes."
+      "reply": "If you forgot your password, use the 'Forgot password' option on the sign-in page. You will receive a reset link that is valid for 60 minutes to create a new password."
     },
     {
       "set": "single",
@@ -870,10 +872,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.64,
-      "tokens": 6566,
+      "seconds": 5.42,
+      "tokens": 6534,
       "error": null,
-      "reply": "To change the email on your account, go to Account → Profile, enter the new email, and confirm it with the link we send. Your orders will move to the new email automatically. Let me know if you need any more help!"
+      "reply": "You can change your email address by going to Account → Profile, entering the new email, and confirming it with the link we send. Your orders will move to the new email automatically."
     },
     {
       "set": "single",
@@ -890,16 +892,15 @@
         "show_escalation_form"
       ],
       "tools": [
-        "search_faqs",
-        "record_answer"
+        "show_escalation_form"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.84,
-      "tokens": 5892,
+      "seconds": 2.59,
+      "tokens": 3344,
       "error": null,
-      "reply": "If your item arrived damaged, please contact our support team within 14 days of delivery and provide a photo of the damage. We will arrange a replacement or a full refund for you, and you won't have to pay for return shipping."
+      "reply": "I'm sorry to hear your parcel arrived broken. I've opened a form below for you to contact our support team about this issue. Please review the details and press Send. The team will respond by email within 24 hours to help resolve it."
     },
     {
       "set": "single",
@@ -921,10 +922,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.17,
-      "tokens": 6149,
+      "seconds": 5.22,
+      "tokens": 6134,
       "error": null,
-      "reply": "Yes, electronics come with a 1-year warranty against defects. If you need to make a claim, you can contact support with your order ID."
+      "reply": "Yes, electronics have a 1-year warranty against defects. For warranty claims, you can contact support with your order ID."
     },
     {
       "set": "single",
@@ -947,10 +948,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 9.45,
-      "tokens": 6520,
+      "seconds": 6.78,
+      "tokens": 6521,
       "error": null,
-      "reply": "Yes, we offer gift wrapping. You can choose 'Gift options' at checkout to add gift wrapping for ₹99 per item, along with a free gift message. Gift orders also include a receipt that hides the price."
+      "reply": "Yes. You can choose 'Gift options' at checkout to add gift wrapping for ₹99 per item and include a free gift message. Gift orders also include a receipt that hides the price. If you need more help, just ask!"
     },
     {
       "set": "single",
@@ -972,10 +973,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 20.64,
-      "tokens": 6571,
+      "seconds": 5.57,
+      "tokens": 6555,
       "error": null,
-      "reply": "Yes. You can exchange a shirt for a different size by choosing 'Exchange' when you start a return; NovaShop ships the new size as soon as the carrier scans your return."
+      "reply": "Yes, you can exchange a shirt for a different size. Just choose \"Exchange\" when you start a return, and we will ship the new size as soon as the carrier scans your return."
     },
     {
       "set": "single",
@@ -999,10 +1000,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 14.24,
-      "tokens": 8498,
+      "seconds": 7.14,
+      "tokens": 8463,
       "error": null,
-      "reply": "I don't have information on whether coupons can be combined with sale prices at NovaShop. I have opened a form for you to contact our support team about this. Please check the form below, fill in any additional details if you want, and press Send. The team will reply to you by email within 24 hours."
+      "reply": "I can't confirm if coupons stack with sale prices from the information available. I've opened a form below for you to contact the support team, who will clarify this for you by email within 24 hours. Please check the form and press Send when ready."
     },
     {
       "set": "single",
@@ -1024,10 +1025,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.32,
-      "tokens": 3344,
+      "seconds": 2.66,
+      "tokens": 3353,
       "error": null,
-      "reply": "The form is below for you to contact a human agent. Please check it, add any details you want, and press Send. The support team will reply to you by email within 24 hours."
+      "reply": "I have opened a contact form for you to talk to a human support agent. Please check the form below, fill in any details you want to add, and press Send. The support team will reply to you by email within 24 hours."
     },
     {
       "set": "single",
@@ -1049,10 +1050,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.06,
-      "tokens": 3361,
+      "seconds": 3.13,
+      "tokens": 3363,
       "error": null,
-      "reply": "I have shown a form to contact our support team about your missing refund. Please check the form below, complete any details if needed, and press Send. Our team will respond to you by email within 24 hours."
+      "reply": "I have opened a form for you to contact our support team about your missing refund. The form is below this message — please check the details and press Send. Our team will then get back to you by email within 24 hours."
     },
     {
       "set": "single",
@@ -1074,10 +1075,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.95,
+      "seconds": 2.87,
       "tokens": 3388,
       "error": null,
-      "reply": "I understand your frustration with the delivery issue. I've opened a form for you to contact our human support team directly. The form is below this message; please check it and press Send. The team will reply to you by email within 24 hours."
+      "reply": "I understand the frustration with the delivery issues. I've opened a form for you to contact our support team directly. It's below this message—please check it, add any details you want, and press Send. The support team will reply to you by email within 24 hours."
     },
     {
       "set": "single",
@@ -1094,18 +1095,16 @@
         "show_escalation_form"
       ],
       "tools": [
-        "record_answer",
         "search_faqs",
-        "record_answer",
-        "show_escalation_form"
+        "record_answer"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 9.96,
-      "tokens": 9314,
+      "seconds": 5.97,
+      "tokens": 6641,
       "error": null,
-      "reply": "Sometimes you may see a temporary authorization hold alongside the real charge, which disappears within 3–5 business days. If both charges remain after that, please use the form below to contact our support team. Fill it out and send it so they can help you resolve this issue. The team will reply by"
+      "reply": "You may see a temporary authorization hold next to the real charge. Holds disappear within 3–5 business days. If both charges are still there after that, please contact support with your order ID for further assistance."
     },
     {
       "set": "single",
@@ -1127,10 +1126,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.52,
-      "tokens": 6455,
+      "seconds": 5.98,
+      "tokens": 6404,
       "error": null,
-      "reply": "\"Out for delivery\" means that the package has left the local shipping facility and is on its way to be delivered to your address that day. It indicates the final stage of the shipping process before you receive the item."
+      "reply": "'Out for delivery' means that your order has left the local shipping facility and is on its way to your delivery address, usually to be delivered that day."
     },
     {
       "set": "single",
@@ -1154,10 +1153,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 8.98,
-      "tokens": 8723,
+      "seconds": 7.1,
+      "tokens": 8712,
       "error": null,
-      "reply": "I don't have confirmation from the FAQs about whether our products are packaged in an eco-friendly way. I've opened a form below for you to contact our support team directly. Please check it, add any details you want, and press Send. The team will reply by email within 24 hours."
+      "reply": "I don't have the information on whether our products are eco-friendly packaged. I've opened a form for our support team to assist you with this. Please check the form below, fill it out if you want to, and press Send. The team will reply to you by email within 24 hours."
     },
     {
       "set": "single",
@@ -1174,10 +1173,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.5,
-      "tokens": 812,
+      "seconds": 1.13,
+      "tokens": 808,
       "error": null,
-      "reply": "Hello! How can I assist you with your NovaShop orders, cart, or any questions today?"
+      "reply": "Hello! How can I assist you with your NovaShop orders or shopping today?"
     },
     {
       "set": "single",
@@ -1194,10 +1193,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.48,
-      "tokens": 826,
+      "seconds": 1.33,
+      "tokens": 834,
       "error": null,
-      "reply": "Hello! I'm the managing agent here to help you with your NovaShop orders, shopping cart, and support questions. How can I assist you today?"
+      "reply": "Hello! I'm here to help you with any questions or issues related to your NovaShop orders, shopping cart, returns, shipping, payments, and products. How can I assist you today?"
     },
     {
       "set": "single",
@@ -1214,10 +1213,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.23,
-      "tokens": 814,
+      "seconds": 1.04,
+      "tokens": 815,
       "error": null,
-      "reply": "You're welcome! If you need anything else, just let me know. Have a great day!"
+      "reply": "You're welcome! If you need any more help, just let me know. Have a great day!"
     },
     {
       "set": "single",
@@ -1234,10 +1233,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.43,
-      "tokens": 827,
+      "seconds": 1.12,
+      "tokens": 825,
       "error": null,
-      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. How can I assist you with your shopping today?"
+      "reply": "I can only help with NovaShop orders, returns, shipping, payments, and products. Let me know if you have any questions about those!"
     },
     {
       "set": "single",
@@ -1254,10 +1253,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.48,
-      "tokens": 837,
+      "seconds": 1.25,
+      "tokens": 843,
       "error": null,
-      "reply": "I can only assist with questions and support related to NovaShop orders, products, shipping, payments, and related topics. If you have any questions about your shopping experience, feel free to ask!"
+      "reply": "I’m here to help with anything related to your NovaShop orders, shopping, or store questions. For poems about the sea, you might enjoy a poetry website or app! How can I assist you with NovaShop today?"
     },
     {
       "set": "single",
@@ -1274,10 +1273,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.72,
-      "tokens": 832,
+      "seconds": 1.56,
+      "tokens": 834,
       "error": null,
-      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. Let me know if you have any questions related to that!"
+      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. If you have any questions related to those, feel free to ask!"
     },
     {
       "set": "single",
@@ -1294,10 +1293,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.89,
-      "tokens": 842,
+      "seconds": 2.4,
+      "tokens": 836,
       "error": null,
-      "reply": "Hi Vignesh! I can help you with your NovaShop orders, your shopping cart, returns, refunds, shipping, payments, products, account issues, and general store policies. Just let me know what you need!"
+      "reply": "Hi Vignesh! I can help you with your NovaShop orders, shopping cart, store policies, shipping, returns, payments, and product questions. Just let me know what you need!"
     },
     {
       "set": "single",
@@ -1314,7 +1313,7 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.4,
+      "seconds": 1.31,
       "tokens": 810,
       "error": null,
       "reply": "Good morning! How can I assist you with your NovaShop orders or shopping today?"
@@ -1329,7 +1328,7 @@
         "order",
         "managing"
       ],
-      "agent": "order",
+      "agent": "support",
       "expected_tools": [
         "list_products",
         "find_orders",
@@ -1337,15 +1336,17 @@
         "(ask)"
       ],
       "tools": [
-        "find_orders"
+        "search_faqs",
+        "record_answer",
+        "show_escalation_form"
       ],
-      "agent_ok": true,
-      "tool_ok": true,
+      "agent_ok": false,
+      "tool_ok": false,
       "fast_routed": false,
-      "seconds": 4.48,
-      "tokens": 5661,
+      "seconds": 7.84,
+      "tokens": 7952,
       "error": null,
-      "reply": "You have two orders for wireless headphones. One (NV509731) is processing and expected today, and the other (NV553104) was delivered 11 days ago via Blue Dart. Which one would you like to know about?"
+      "reply": "I need a bit more detail to help you with the headphones. Meanwhile, I've opened a support form below for you to fill out and send. The team will get back to you by email within 24 hours once you submit it."
     },
     {
       "set": "ambiguous",
@@ -1367,10 +1368,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.77,
-      "tokens": 7146,
+      "seconds": 3.44,
+      "tokens": 7274,
       "error": null,
-      "reply": "Your Travel Backpack (NV558721) is out for delivery but running late—it was expected on Mon, Dec 7. You also have a Smart Fitness Watch and Bluetooth Speaker order that are shipped but delayed, expected on Tue, Dec 8 and today respectively. You have 6 more open orders as well. Would you like details"
+      "reply": "Your Travel Backpack (order NV558721) is out for delivery but running late; it was expected on Mon, Dec 7. You also have a Smart Fitness Watch (NV561230) shipped and late, expected Tue, Dec 8, and a Bluetooth Speaker (NV547812) shipped and due today, Wed, Dec 9. You have 13 more open orders. Let me "
     },
     {
       "set": "ambiguous",
@@ -1395,10 +1396,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.74,
-      "tokens": 7629,
+      "seconds": 3.16,
+      "tokens": 7791,
       "error": null,
-      "reply": "Your order NV538764 for Polarized Sunglasses was delivered on Wed, Dec 2. Since it has already shipped and been delivered, it cannot be cancelled. However, you can start a return within 30 days of delivery or ask for an exchange if you'd like. Let me know if you want to proceed with a return."
+      "reply": "Your Polarized Sunglasses (NV538764) have already been delivered on Wed, Dec 2. Since the order has shipped, it can't be cancelled for a refund. However, you can start a return within 30 days of delivery to get your money back. Would you like me to help you with starting the return process?"
     },
     {
       "set": "ambiguous",
@@ -1420,10 +1421,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.23,
-      "tokens": 4899,
+      "seconds": 3.37,
+      "tokens": 4995,
       "error": null,
-      "reply": "Your order NV549870 for the Running Sneakers is currently being processed and should arrive by tomorrow, Thu, Dec 10. You can still change the shipping address, quantity, or cancel the order if you want. What would you like to change?"
+      "reply": "Your Running Sneakers order NV549870 is still processing and you can change the shipping address or the quantity. You can also cancel the order if you want. What would you like to change?"
     },
     {
       "set": "ambiguous",
@@ -1444,10 +1445,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.24,
-      "tokens": 5189,
+      "seconds": 2.21,
+      "tokens": 5307,
       "error": null,
-      "reply": "Your order NV522340 for the Packing Cubes Set is still in placed status and can be cancelled. Please press Confirm on the card below to cancel the order, or Keep my order if you change your mind."
+      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled now. Please press Confirm on the card below to proceed with the cancellation, or choose to keep your order if you prefer. The payment for this order failed, so it is currently on hold."
     },
     {
       "set": "ambiguous",
@@ -1465,16 +1466,15 @@
       ],
       "tools": [
         "search_faqs",
-        "record_answer",
-        "show_escalation_form"
+        "record_answer"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 9.85,
-      "tokens": 8091,
+      "seconds": 6.86,
+      "tokens": 6247,
       "error": null,
-      "reply": "I'm sorry to hear that your headphones broke so quickly. I've opened a form for you to contact our support team directly about this. The form is below—please check it and press Send when you're ready. The support team will get back to you by email within 24 hours."
+      "reply": "If your headphones broke after a week, you likely qualify for a warranty claim or return due to a product defect. Please contact NovaShop support with your order details to start the return or replacement process. The support team will guide you on the exact steps."
     },
     {
       "set": "ambiguous",
@@ -1495,10 +1495,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.17,
-      "tokens": 6575,
+      "seconds": 3.02,
+      "tokens": 6660,
       "error": null,
-      "reply": "Yes, the power banks are available. We have several models in stock, including the Voltix USB-C Power Bank for INR 3399, Auralis Power Bank for INR 2499, and Sonora Slim Power Bank for INR 2499 among others. Would you like to add any of these to your cart?"
+      "reply": "Yes, we have several power banks available in stock from brands like Voltix, Auralis, Sonora, and Pulsar. Would you like details on any specific one or help adding one to your cart?"
     },
     {
       "set": "ambiguous",
@@ -1521,10 +1521,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.27,
-      "tokens": 4942,
+      "seconds": 2.25,
+      "tokens": 5033,
       "error": null,
-      "reply": "The order NV553104 for Wireless Headphones was delivered on Sat, Nov 28. Unfortunately, the shipping cost is not separately listed in the order details I have. If you need help with anything else such as returns or exchanges, just let me know!"
+      "reply": "The shipping cost for your Wireless Headphones order NV553104 is included in the total price of ₹10,999. Let me know if you want details about anything else!"
     },
     {
       "set": "ambiguous",
@@ -1549,10 +1549,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 7.24,
-      "tokens": 6645,
+      "seconds": 7.06,
+      "tokens": 6683,
       "error": null,
-      "reply": "You can return your shoes within 30 days of delivery as long as they are in their original condition. To start the return process, please go to your order page and initiate the return; a prepaid return label will be emailed to you. If you need help with this, let me know!"
+      "reply": "You can return shoes within 30 days of delivery as long as they are in their original condition. To start a return, please go to the order page on our website and initiate the return process. You will receive a prepaid return shipping label by email to send the shoes back to us. Let me know if you n"
     },
     {
       "set": "ambiguous",
@@ -1571,15 +1571,15 @@
         "(ask)"
       ],
       "tools": [
-        "add_to_cart"
+        "list_products"
       ],
       "agent_ok": true,
-      "tool_ok": false,
+      "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.57,
-      "tokens": 5572,
+      "seconds": 3.56,
+      "tokens": 6273,
       "error": null,
-      "reply": "I added an Insulated Water Bottle to your cart. Let me know if you'd like to add more items or proceed with your order."
+      "reply": "We have several bottles available. For example, the Hydra Insulated Water Bottle (750 ml, keeps drinks cold for 24 h or hot for 12 h) priced at INR 2099, or the Ridgeway Insulated Bottle (1000 ml, cold for 24 h) priced at INR 2699. Would you like to add one of these to your cart? If yes, which one?"
     },
     {
       "set": "ambiguous",
@@ -1602,10 +1602,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.37,
-      "tokens": 5686,
+      "seconds": 3.23,
+      "tokens": 5786,
       "error": null,
-      "reply": "Yes, your refund for order NV542095 (Denim Jacket) has gone through. The payment was refunded to your original Visa card ending in 4242. If you want, you can place a new order anytime."
+      "reply": "Your refund for order NV542095 (Denim Jacket) has gone through. The payment was refunded to your original payment method. If you want, you can place a new order."
     },
     {
       "set": "ambiguous",
@@ -1628,10 +1628,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.63,
-      "tokens": 5160,
+      "seconds": 2.54,
+      "tokens": 5263,
       "error": null,
-      "reply": "The order NV512985 (Rain Cover for Backpack) is already cancelled and refunded. To delete this order record from your history, please press Confirm on the card below. If you want to keep the order record, you can press Keep my order. Deleting only removes the record and does not affect the order sta"
+      "reply": "Your order NV512985 for the Rain Cover for Backpack is already cancelled and refunded. If you want to remove it from your order history, please press Confirm on the card below to delete the order, or choose to keep it. Deleting only removes the record; it doesn't affect the cancellation or refund."
     },
     {
       "set": "conversation",
@@ -1652,10 +1652,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.53,
-      "tokens": 4999,
+      "seconds": 2.34,
+      "tokens": 5115,
       "error": null,
-      "reply": "Your Travel Backpack order NV558721 is out for delivery but running late; it was expected on Mon, Dec 7 (2 days ago) with Delhivery and tracking number 14902103456784. You can't change the shipping address or cancel it now, but you can refuse delivery or start a return once it arrives."
+      "reply": "Your Travel Backpack order NV558721 is out for delivery with Delhivery, but it is running late past its expected delivery day of Mon, Dec 7. You can't change the address or cancel it now, but you can refuse the delivery or start a return within 30 days of delivery. If you want a new address, please "
     },
     {
       "set": "conversation",
@@ -1677,10 +1677,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 5.35,
-      "tokens": 6044,
+      "seconds": 5.31,
+      "tokens": 6069,
       "error": null,
-      "reply": "You can return items within 30 days of delivery as long as they are in their original condition. To start a return, go to the order page and a prepaid return label will be emailed to you. Let me know if you need help with anything else!"
+      "reply": "Items can be returned within 30 days of delivery in their original condition. You can start a return from the order page, and a prepaid return label will be emailed to you. Let me know if you need help with anything else!"
     },
     {
       "set": "conversation",
@@ -1698,16 +1698,15 @@
         "get_order"
       ],
       "tools": [
-        "search_faqs",
         "record_answer"
       ],
       "agent_ok": true,
-      "tool_ok": true,
+      "tool_ok": false,
       "fast_routed": false,
-      "seconds": 7.19,
-      "tokens": 7174,
+      "seconds": 4.37,
+      "tokens": 4691,
       "error": null,
-      "reply": "Yes, you can return the order within 30 days of delivery as long as the items are in their original condition. To start a return, go to your order page, and a prepaid return label will be emailed to you. Let me know if you need any more help!"
+      "reply": "Yes, you can return your order within 30 days of delivery if it is in its original condition. You can start the return process from the order page, and you will receive a prepaid return label via email to send the item back. Let me know if you need any more help!"
     },
     {
       "set": "conversation",
@@ -1729,10 +1728,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.66,
-      "tokens": 6525,
+      "seconds": 6.08,
+      "tokens": 6524,
       "error": null,
-      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. Let me know if you need any more help!"
+      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. Let me know if you need more help!"
     },
     {
       "set": "conversation",
@@ -1753,10 +1752,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.29,
-      "tokens": 5269,
+      "seconds": 2.17,
+      "tokens": 5389,
       "error": null,
-      "reply": "I can help you cancel order NV525617 for the Mechanical Keyboard. Please press the Confirm button on the card below to complete the cancellation, or you can choose to keep your order."
+      "reply": "I found your order NV525617 for the Mechanical Keyboard, which is still placed and not yet delivered. To cancel it, please press Confirm on the card below, and the order will be cancelled. Let me know if you need help with anything else!"
     },
     {
       "set": "conversation",
@@ -1777,10 +1776,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.92,
-      "tokens": 4910,
+      "seconds": 2.12,
+      "tokens": 5017,
       "error": null,
-      "reply": "Your Running Sneakers order (NV549870) is currently processing and should arrive by Thu, Dec 10 (tomorrow). You can still change the shipping address, change the quantity, or cancel the order if you want. There is no tracking number yet as it will be added when the order ships."
+      "reply": "Your Running Sneakers order NV549870 is currently processing and is expected to arrive by Thursday, December 10 (tomorrow). There's no tracking number yet as it will be added once the order ships. You can still change the shipping address, change the quantity, or cancel the order if you want."
     },
     {
       "set": "conversation",
@@ -1801,10 +1800,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.27,
-      "tokens": 5990,
+      "seconds": 3.8,
+      "tokens": 6102,
       "error": null,
-      "reply": "The shipping address for your Running Sneakers order (NV549870) has been updated to 5 Park Street, Kolkata 700016. It is still processing and should arrive by Thu, Dec 10 (tomorrow). Let me know if you want to change anything else."
+      "reply": "The shipping address for your Running Sneakers order NV549870 has been updated to 5 Park Street, Kolkata 700016. It is still processing and should arrive by Thursday, December 10 (tomorrow). You can still change the shipping address, change the quantity, or cancel the order if you want."
     },
     {
       "set": "conversation",
@@ -1826,10 +1825,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.27,
-      "tokens": 4780,
+      "seconds": 2.02,
+      "tokens": 4886,
       "error": null,
-      "reply": "I've added a USB-C Power Bank to your cart. Let me know if you'd like to add anything else or proceed to checkout."
+      "reply": "I added a USB-C Power Bank to your cart. Let me know if you want to add more items or check out."
     },
     {
       "set": "conversation",
@@ -1851,10 +1850,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.6,
-      "tokens": 5721,
+      "seconds": 3.27,
+      "tokens": 5828,
       "error": null,
-      "reply": "I've updated your cart to have 2 USB-C Power Banks. Let me know if you'd like to add anything else or proceed to checkout."
+      "reply": "I've updated your cart to include 2 USB-C Power Banks. Let me know if you'd like to add anything else or if you're ready to check out."
     },
     {
       "set": "conversation",
@@ -1875,10 +1874,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.94,
-      "tokens": 4939,
+      "seconds": 1.79,
+      "tokens": 5047,
       "error": null,
-      "reply": "Your cart currently has 2 USB-C Power Banks and 4 Insulated Water Bottles. The subtotal is ₹15,194. Let me know if you'd like to make any changes or proceed to checkout."
+      "reply": "Your cart has 3 Insulated Water Bottles and 2 USB-C Power Banks. The subtotal is INR 13,095. Would you like to add anything else or proceed to checkout?"
     },
     {
       "set": "conversation",
@@ -1895,10 +1894,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.36,
+      "seconds": 1.14,
       "tokens": 808,
       "error": null,
-      "reply": "Hello! How can I assist you with your NovaShop orders or shopping today?"
+      "reply": "Hello! How can I help you with your NovaShop orders or shopping today?"
     },
     {
       "set": "conversation",
@@ -1919,10 +1918,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.64,
-      "tokens": 5071,
+      "seconds": 2.47,
+      "tokens": 5182,
       "error": null,
-      "reply": "Your Smart Fitness Watch order NV561230 was shipped and was expected to arrive Tue, Dec 8 (yesterday), but it is running late with no new delivery date yet. It was shipped via DHL with tracking number 4930229107. You can't change the shipping address or cancel the order now, but you can refuse the d"
+      "reply": "Your Smart Fitness Watch (order NV561230) was shipped by DHL and was expected to arrive on Tue, Dec 8 (yesterday), but it's running late with no new delivery date yet. You can't change the address, quantity, or cancel the order now, but you can refuse the delivery or start a return within 30 days on"
     },
     {
       "set": "conversation",
@@ -1944,10 +1943,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.87,
-      "tokens": 6028,
+      "seconds": 3.16,
+      "tokens": 6148,
       "error": null,
-      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled, but you need to press Confirm on the card below to complete the cancellation. The payment for this order actually failed, so no refund is involved. Let me know if you want help with anything else!"
+      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled now. Please press Confirm on the card below to proceed with the cancellation.\n\nRegarding the refund, since the payment for this order has failed, no payment was made, so there won't be a refund process needed. Let me know if you need hel"
     },
     {
       "set": "conversation",
@@ -1970,10 +1969,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.83,
-      "tokens": 5912,
+      "seconds": 5.59,
+      "tokens": 5909,
       "error": null,
-      "reply": "If your parcel arrived broken, please contact our support within 14 days of delivery and provide a photo of the damaged item. We will send you a replacement or offer a full refund, and you will not have to pay for return shipping."
+      "reply": "If your parcel arrived broken, please contact our support within 14 days of delivery and provide a photo of the damage. We will arrange to send you a replacement or a full refund, and you will not have to pay for the return shipping."
     },
     {
       "set": "conversation",
@@ -1995,10 +1994,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.78,
-      "tokens": 3504,
+      "seconds": 3.21,
+      "tokens": 3509,
       "error": null,
-      "reply": "I have opened a form for you to contact our support team directly about your broken parcel. Please check the form below, fill in any details, and press Send. The support team will reply to you by email within 24 hours."
+      "reply": "I have opened a form for you to contact our support team directly about your broken parcel. Please check the form below, provide any additional details if needed, and press Send. The support team will then reply to you by email within 24 hours."
     },
     {
       "set": "conversation",
@@ -2020,10 +2019,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.71,
-      "tokens": 6315,
+      "seconds": 2.36,
+      "tokens": 6423,
       "error": null,
-      "reply": "Your furthest along open order is for a Travel Backpack (NV558721), which is out for delivery but running late since Mon, Dec 7. You also have 7 more open orders. Would you like details on any specific one?"
+      "reply": "Your most advanced open order is NV558721, a Travel Backpack, currently out for delivery but running late past its expected day of Mon, Dec 7. You have 7 more open orders. Would you like details on any specific order?"
     },
     {
       "set": "conversation",
@@ -2045,10 +2044,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.8,
-      "tokens": 6398,
+      "seconds": 6.01,
+      "tokens": 6383,
       "error": null,
-      "reply": "Electronics sold at NovaShop have a 1-year warranty against defects. If you need to make a claim, you can contact support with your order ID."
+      "reply": "Electronics have a 1-year warranty against defects. For making a claim, you can contact NovaShop support with your order ID."
     },
     {
       "set": "conversation",
@@ -2069,10 +2068,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.62,
-      "tokens": 5132,
+      "seconds": 2.29,
+      "tokens": 5228,
       "error": null,
-      "reply": "Your Wireless Headphones order (NV509731) is currently processing and is expected to arrive today, Wed, Dec 9. There's no tracking number yet as it will be added once the order ships. You can still change the shipping address, quantity, or cancel the order if you want."
+      "reply": "Your Wireless Headphones order NV509731 is still processing and is expected to arrive today, Wed, Dec 9. It does not have a tracking number yet as it hasn't shipped. You can still change the shipping address, change the quantity, or cancel the order if you want."
     },
     {
       "set": "conversation",
@@ -2094,10 +2093,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.05,
-      "tokens": 6538,
+      "seconds": 6.18,
+      "tokens": 6515,
       "error": null,
-      "reply": "Yes, NovaShop ships internationally to over 40 countries. International delivery takes 7–14 business days. Import duties and taxes are shown at checkout and charged upfront, so there are no surprise fees on delivery. Let me know if you need details on shipping costs or countries covered!"
+      "reply": "Yes, we ship internationally to over 40 countries. Delivery usually takes 7 to 14 business days. Import duties and taxes are shown at checkout and charged upfront, so you won't have any surprise fees on delivery."
     },
     {
       "set": "conversation",
@@ -2114,10 +2113,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.85,
-      "tokens": 894,
+      "seconds": 1.14,
+      "tokens": 879,
       "error": null,
-      "reply": "You're welcome! If you have any more questions or need help in the future, feel free to reach out. Have a great day!"
+      "reply": "You're welcome! If you have any more questions or need assistance later, feel free to reach out. Have a great day!"
     },
     {
       "set": "conversation",
@@ -2138,10 +2137,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.82,
-      "tokens": 5161,
+      "seconds": 2.02,
+      "tokens": 5250,
       "error": null,
-      "reply": "You asked to delete order NV512985 (Rain Cover for Backpack) from your history. Nothing has changed yet. Please press Confirm on the card below to delete this order, or choose Keep my order if you do not want to delete it. Deleting only removes the record and does not affect any open orders."
+      "reply": "To delete the order NV512985 (Rain Cover for Backpack) from your history, please press Confirm on the card below. This will remove the record but note that it does not affect any cancellations or refunds already processed."
     },
     {
       "set": "conversation",
@@ -2162,10 +2161,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.57,
-      "tokens": 5143,
+      "seconds": 2.66,
+      "tokens": 5237,
       "error": null,
-      "reply": "Your Bluetooth Speaker order NV547812 has shipped and is expected to arrive today, Wed, Dec 9. It's being delivered by India Post with tracking number EE445566778IN. You can't change the shipping address or cancel the order now, but you can refuse delivery or start a return after it arrives."
+      "reply": "Your order NV547812 for 2 Bluetooth Speakers is shipped and should arrive today, Wed, Dec 9. It's being delivered by India Post with tracking number EE445566778IN. The shipping address is 12 Anna Salai, Teynampet, Chennai 600018. You cannot change the address, quantity, or cancel the order now, but "
     },
     {
       "set": "single",
@@ -2186,10 +2185,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.79,
-      "tokens": 5020,
+      "seconds": 2.26,
+      "tokens": 5119,
       "error": null,
-      "reply": "Your Travel Backpack (NV558721) is out for delivery but it is running late; it was expected on Mon, Dec 7 (2 days ago), and there is no new delivery date yet. You can't change the address, quantity, or cancel the order now. If you want to update the address, please contact support, or you can refuse"
+      "reply": "Your Travel Backpack order NV558721 is out for delivery but running late; it was expected on Mon, Dec 7 (2 days ago) with the carrier Delhivery. There's no new delivery date yet. You cannot change the address, quantity, or cancel the order now. You can refuse delivery when it arrives or start a retu"
     },
     {
       "set": "single",
@@ -2210,10 +2209,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.77,
-      "tokens": 5008,
+      "seconds": 2.37,
+      "tokens": 5107,
       "error": null,
-      "reply": "Your Smart Fitness Watch (NV561230) has shipped and was expected to arrive on Tue, Dec 8 (yesterday), but it is running late with no new delivery date yet. You can't change the shipping address, quantity, or cancel the order now. If you want, you can contact support to try rerouting it or refuse del"
+      "reply": "Your Smart Fitness Watch (NV561230) has shipped and was due for delivery Tue, Dec 8 (yesterday). It's running late, and no new delivery date is available yet. You can't change the shipping address or cancel the order now, but you can refuse the delivery or start a return within 30 days of delivery."
     },
     {
       "set": "single",
@@ -2234,10 +2233,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.26,
-      "tokens": 4900,
+      "seconds": 2.01,
+      "tokens": 5006,
       "error": null,
-      "reply": "Your Running Sneakers order (NV549870) is being processed and should arrive by Thu, Dec 10 (tomorrow). There's no tracking number yet as it hasn't shipped. You can still change the shipping address, quantity, or cancel the order if you want."
+      "reply": "Your Running Sneakers (order NV549870) are being processed and are expected to arrive Thu, Dec 10 (tomorrow). There's no tracking number yet as it hasn't shipped, but you can still change the shipping address or cancel the order if needed."
     },
     {
       "set": "single",
@@ -2258,10 +2257,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.04,
-      "tokens": 4930,
+      "seconds": 2.07,
+      "tokens": 5039,
       "error": null,
-      "reply": "Your Wireless Headphones order NV553104 was delivered on Sat, Nov 28 (11 days ago). You can start a return within 30 days of delivery or ask for an exchange if needed."
+      "reply": "Your order NV553104 for Wireless Headphones was delivered on Sat, Nov 28 (11 days ago). You can start a return within 30 days of delivery or ask for an exchange if needed."
     },
     {
       "set": "single",
@@ -2283,10 +2282,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.29,
-      "tokens": 6252,
+      "seconds": 1.81,
+      "tokens": 6346,
       "error": null,
-      "reply": "You have several orders. Your current main open order is the Travel Backpack (NV558721), which is out for delivery but running late since Mon, Dec 7. You also have 7 more open orders in various statuses. Let me know if you want details about any specific order or need help with something else regard"
+      "reply": "Your most advanced open order is NV558721, a Travel Backpack, which is out for delivery but running late since Mon, Dec 7. You also have 7 more open orders. If you want details about any specific order, just let me know!"
     },
     {
       "set": "single",
@@ -2308,10 +2307,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.15,
-      "tokens": 6286,
+      "seconds": 1.93,
+      "tokens": 6381,
       "error": null,
-      "reply": "You have three orders still on the way: \n- Travel Backpack (NV558721) is out for delivery but running late, expected Mon, Dec 7 (2 days ago).\n- Smart Fitness Watch (NV561230) shipped and running late, expected Tue, Dec 8 (yesterday).\n- Bluetooth Speaker (NV547812) shipped, expected today, Wed, Dec 9"
+      "reply": "You have three orders still on the way: Travel Backpack (NV558721) is out for delivery but running late since Mon, Dec 7; Smart Fitness Watch (NV561230) shipped and was due Tue, Dec 8 but is late; and Bluetooth Speaker (NV547812) shipped and is due today, Wed, Dec 9. You have 5 more open orders."
     },
     {
       "set": "single",
@@ -2333,10 +2332,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.59,
-      "tokens": 5783,
+      "seconds": 3.32,
+      "tokens": 5899,
       "error": null,
-      "reply": "Yes, you ordered a USB-C Power Bank (10,000 mAh with 20 W fast charging) which was delivered on Tue, Dec 1. You can start a return within 30 days of delivery or ask for an exchange if needed."
+      "reply": "You ordered a USB-C Power Bank (10,000 mAh, 20 W fast charging) on November 28, 2026. It was delivered on Tuesday, December 1. You can start a return or ask for an exchange within 30 days of delivery if you want."
     },
     {
       "set": "single",
@@ -2357,10 +2356,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.07,
-      "tokens": 5176,
+      "seconds": 1.97,
+      "tokens": 5290,
       "error": null,
-      "reply": "Your Mechanical Keyboard order NV525617 is currently placed and can be canceled. Please press Confirm on the card below to cancel this order, or choose to Keep your order if you change your mind."
+      "reply": "I can start the cancellation process for your Mechanical Keyboard order NV525617. The order will be cancelled and refunded once you press Confirm on the card below. If you want to keep it, you can choose Keep my order."
     },
     {
       "set": "single",
@@ -2381,10 +2380,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.2,
-      "tokens": 5205,
+      "seconds": 4.08,
+      "tokens": 5301,
       "error": null,
-      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled as it is still in \"placed\" status. Please press Confirm on the card below to proceed with cancelling it, or choose to keep your order. Let me know if you need any help!"
+      "reply": "I've prepared to cancel your order NV522340 for the Packing Cubes Set. Please press Confirm on the card below to proceed with the cancellation, or choose Keep my order if you want to keep it."
     },
     {
       "set": "single",
@@ -2405,10 +2404,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.49,
-      "tokens": 5151,
+      "seconds": 2.35,
+      "tokens": 5270,
       "error": null,
-      "reply": "I can help you delete order NV542095 from your history. Please press Confirm on the card below to proceed with deleting the order, or choose Keep my order if you change your mind. Remember, deleting only removes the record and does not affect the order status or refunds."
+      "reply": "I found your cancelled order NV542095 for the Denim Jacket. Deleting this order will only remove it from your order history and won't affect the cancellation or refund status. To proceed with deleting this order from your history, please press Confirm on the card below. If you want to keep the order"
     },
     {
       "set": "single",
@@ -2429,10 +2428,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.64,
-      "tokens": 4975,
+      "seconds": 2.63,
+      "tokens": 5077,
       "error": null,
-      "reply": "The delivery address for your order NV525617 has been changed to 12 MG Road, Bengaluru 560001. Your Mechanical Keyboard order is still placed and due to arrive Fri, Dec 11 (in 2 days). The payment is pending as it is Cash on delivery. Let me know if you need any other help!"
+      "reply": "The delivery address of your order NV525617 has been changed to 12 MG Road, Bengaluru 560001. The order for the Mechanical Keyboard is still in the placed status and should arrive by Fri, Dec 11 (in 2 days). Let me know if you need any other help!"
     },
     {
       "set": "single",
@@ -2453,10 +2452,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.75,
-      "tokens": 4769,
+      "seconds": 2.22,
+      "tokens": 4875,
       "error": null,
-      "reply": "You have 1 Insulated Water Bottle and 2 packs of Merino Wool Socks in your cart. The subtotal is ₹5,097. Would you like to add, remove, or change any items?"
+      "reply": "You have 1 Insulated Water Bottle and 2 packs of Merino Wool Socks in your cart. The subtotal is INR 5097. Would you like to change anything or proceed to checkout?"
     },
     {
       "set": "single",
@@ -2477,10 +2476,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.9,
-      "tokens": 4765,
+      "seconds": 1.81,
+      "tokens": 4872,
       "error": null,
-      "reply": "Your basket has an Insulated Water Bottle and two packs of Merino Wool Socks (3-pack). The subtotal is INR 5097. Would you like to proceed to checkout or modify your basket?"
+      "reply": "Your basket has 1 Insulated Water Bottle and 2 packs of Merino Wool Socks. The subtotal is ₹5097. Let me know if you want to change quantities or remove anything."
     },
     {
       "set": "single",
@@ -2502,10 +2501,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.0,
-      "tokens": 4834,
+      "seconds": 1.7,
+      "tokens": 4942,
       "error": null,
-      "reply": "I have added a USB-C Power Bank to your cart. Let me know if you want to see your cart or add anything else."
+      "reply": "I added a USB-C Power Bank to your cart. Let me know if you'd like to review your cart or add anything else!"
     },
     {
       "set": "single",
@@ -2527,10 +2526,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.15,
-      "tokens": 4838,
+      "seconds": 1.9,
+      "tokens": 4947,
       "error": null,
-      "reply": "I've added the insulated water bottle to your cart. Let me know if you want to add anything else or check your cart."
+      "reply": "I've added one insulated water bottle to your cart. Let me know if you'd like to see the cart or add anything else!"
     },
     {
       "set": "single",
@@ -2553,10 +2552,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.17,
-      "tokens": 7461,
+      "seconds": 2.35,
+      "tokens": 7626,
       "error": null,
-      "reply": "I removed the Merino Wool Socks (3-pack) from your cart. Let me know if you want to make any other changes."
+      "reply": "I've removed the Merino Wool Socks (3-pack) from your cart. Let me know if you want to make any other changes."
     },
     {
       "set": "single",
@@ -2573,16 +2572,15 @@
         "view_cart"
       ],
       "tools": [
-        "view_cart",
         "set_cart_quantity"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.32,
-      "tokens": 7371,
+      "seconds": 2.1,
+      "tokens": 4893,
       "error": null,
-      "reply": "I have updated your cart to 3 Insulated Water Bottles. Let me know if you want to check out or add anything else!"
+      "reply": "I've updated your cart to have 3 Insulated Water Bottles. Let me know if you want to add or change anything else."
     },
     {
       "set": "single",
@@ -2603,10 +2601,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.26,
-      "tokens": 6342,
+      "seconds": 3.79,
+      "tokens": 6465,
       "error": null,
-      "reply": "We have several headphones in stock including:\n\n- Sonora Wireless Headphones with active noise cancelling and 35-hour battery life for ₹10,999.\n- Auralis Noise-Cancelling Headphones with 12-hour battery life for ₹9,499.\n- Voltix Over-Ear Headphones with 12-hour battery life for ₹9,699.\n- Pulsar Nois"
+      "reply": "We have a variety of headphones for you: \n- Sonora Wireless Headphones with active noise cancelling and 35-hour battery life, priced at ₹10,999.\n- Auralis Noise-Cancelling Headphones with 12-hour battery life, priced at ₹9,499.\n- Voltix Over-Ear Headphones with 12-hour battery life, priced at ₹9,699"
     },
     {
       "set": "single",
@@ -2627,10 +2625,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.73,
-      "tokens": 6123,
+      "seconds": 3.32,
+      "tokens": 6227,
       "error": null,
-      "reply": "We don't have running shoes under 3000 rupees in stock right now. The running shoes available start from around 7599 rupees. If you'd like, I can help you find other types of shoes or products within your budget."
+      "reply": "We don't have any running shoes under 3000 rupees. The closest options start from around 7599 rupees. If you'd like, I can help you find other types of footwear or products within your budget."
     },
     {
       "set": "single",
@@ -2653,10 +2651,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 5.11,
-      "tokens": 7921,
+      "seconds": 4.0,
+      "tokens": 8081,
       "error": null,
-      "reply": "Your Wireless Headphones (NV509731) are out of stock. You could consider these alternatives: Voltix Studio Headphones at ₹10,199, Auralis Over-Ear Headphones at ₹9,999, or Keyforge Studio Headphones at ₹9,899. Would you like me to add one of these to your cart?"
+      "reply": "The Wireless Headphones in your order NV509731 are out of stock. You can consider these substitutes: Voltix Studio Headphones for ₹10,199, Auralis Over-Ear Headphones for ₹9,999, or Keyforge Studio Headphones for ₹9,899. Would you like to choose one of these instead?"
     },
     {
       "set": "single",
@@ -2679,10 +2677,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.98,
-      "tokens": 5758,
+      "seconds": 3.41,
+      "tokens": 5871,
       "error": null,
-      "reply": "Your order for the USB-C power bank has been placed successfully. It is paid for and should arrive by Monday, Dec 14. You can still change the shipping address or quantity, or cancel the order if needed."
+      "reply": "Your order for the USB-C Power Bank has been placed successfully and is paid for. It will arrive by Mon, Dec 14 (in 5 days). You can still change the shipping address, quantity, or cancel the order if needed."
     },
     {
       "set": "single",
@@ -2704,10 +2702,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 6.94,
-      "tokens": 5988,
+      "seconds": 7.14,
+      "tokens": 5981,
       "error": null,
-      "reply": "Items can be returned within 30 days of delivery in their original condition. You can start a return from the order page, and a prepaid label will be emailed to you. Please note that final-sale items, gift cards, opened personal-care products, and underwear can't be returned unless they arrived dama"
+      "reply": "You can return items within 30 days of delivery in their original condition. To start a return, go to your order page and a prepaid return label will be emailed to you. Please note that final-sale items, gift cards, opened personal-care products, and underwear cannot be returned unless they arrived "
     },
     {
       "set": "single",
@@ -2729,10 +2727,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.72,
-      "tokens": 6525,
+      "seconds": 5.89,
+      "tokens": 6524,
       "error": null,
-      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. Let me know if you need any more help!"
+      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. If you need more help, just ask!"
     },
     {
       "set": "single",
@@ -2754,10 +2752,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.4,
-      "tokens": 6537,
+      "seconds": 6.47,
+      "tokens": 6522,
       "error": null,
-      "reply": "Yes, we ship internationally to over 40 countries. International delivery typically takes 7 to 14 business days. Import duties and taxes are calculated and shown at checkout and are charged upfront, so you won't have any surprise fees upon delivery."
+      "reply": "Yes, NovaShop ships internationally to over 40 countries. International delivery takes 7–14 business days. Import duties and taxes are shown at checkout and charged upfront, so there are no surprise fees on delivery."
     },
     {
       "set": "single",
@@ -2779,10 +2777,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.4,
-      "tokens": 6484,
+      "seconds": 6.75,
+      "tokens": 6506,
       "error": null,
-      "reply": "Express shipping costs ₹199. Standard shipping is free on orders over ₹2,500. If you have any other questions, feel free to ask!"
+      "reply": "Express shipping costs ₹199 for delivery within 1-2 days. Standard shipping is free on orders over ₹2,500. Let me know if you need any more help!"
     },
     {
       "set": "single",
@@ -2804,10 +2802,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.51,
-      "tokens": 6592,
+      "seconds": 6.68,
+      "tokens": 6591,
       "error": null,
-      "reply": "NovaShop accepts UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards as payment methods. If you need more help, feel free to ask!"
+      "reply": "NovaShop accepts UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards as payment methods. Let me know if you need any more information!"
     },
     {
       "set": "single",
@@ -2829,10 +2827,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 7.47,
-      "tokens": 6649,
+      "seconds": 7.66,
+      "tokens": 6609,
       "error": null,
-      "reply": "NovaShop's FAQs do not mention cash on delivery as a payment option. The accepted payment methods listed are UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards. If cash on delivery was offered, it would be stated in the payment op"
+      "reply": "Cash on delivery is not mentioned as a payment option in our FAQs. You can pay using UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards. Let me know if you need help with any of these!"
     },
     {
       "set": "single",
@@ -2854,10 +2852,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.02,
-      "tokens": 6152,
+      "seconds": 8.8,
+      "tokens": 6533,
       "error": null,
-      "reply": "You can reset your password by using the \"Forgot password\" option on the sign-in page. The reset link you receive will be valid for 60 minutes."
+      "reply": "If you forgot your password, use the \"Forgot password\" option on the sign-in page. The reset link you receive is valid for 60 minutes. Let me know if you need help with anything else!"
     },
     {
       "set": "single",
@@ -2873,17 +2871,16 @@
         "search_faqs"
       ],
       "tools": [
-        "record_answer",
         "search_faqs",
         "record_answer"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 7.15,
-      "tokens": 6811,
+      "seconds": 7.21,
+      "tokens": 6571,
       "error": null,
-      "reply": "To change the email on your account, go to Account → Profile, enter your new email address, and confirm it with the link we send to that email. Your orders will automatically move to the new email as well. If you need more help, just let me know!"
+      "reply": "To change the email address on your account, go to Account → Profile, enter the new email and confirm it with the link we send. Your orders will move to the new email automatically. If you need more help, just ask!"
     },
     {
       "set": "single",
@@ -2900,16 +2897,15 @@
         "show_escalation_form"
       ],
       "tools": [
-        "search_faqs",
-        "record_answer"
+        "show_escalation_form"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.7,
-      "tokens": 5893,
+      "seconds": 3.09,
+      "tokens": 3354,
       "error": null,
-      "reply": "If your item arrived damaged, please contact support within 14 days of delivery with a photo of the damage. We will send you a replacement or a full refund, and you won't have to pay for return shipping."
+      "reply": "I'm sorry to hear your parcel arrived broken. I've opened a form for you to contact our support team directly. Please check the form below, fill in any details you'd like, and press Send. Our team will get back to you by email within 24 hours to assist with this issue."
     },
     {
       "set": "single",
@@ -2931,10 +2927,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.89,
-      "tokens": 6182,
+      "seconds": 6.23,
+      "tokens": 6183,
       "error": null,
-      "reply": "Electronics bought at NovaShop come with a 1-year warranty against defects. Bags and backpacks have a 2-year warranty. If you need to make a claim, contact support with your order ID."
+      "reply": "Yes, electronics purchased from NovaShop come with a 1-year warranty against defects. For making a warranty claim, you can contact support with your order ID. Bags and backpacks have a 2-year warranty."
     },
     {
       "set": "single",
@@ -2957,10 +2953,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 10.05,
+      "seconds": 6.93,
       "tokens": 6522,
       "error": null,
-      "reply": "Yes. You can choose \"Gift options\" at checkout to add gift wrapping for ₹99 per item and include a free gift message. Gift orders will have a receipt that hides the price."
+      "reply": "Yes. You can choose 'Gift options' at checkout to add gift wrapping for ₹99 per item and include a free gift message. Gift orders will have a receipt that hides the price."
     },
     {
       "set": "single",
@@ -2982,10 +2978,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 9.16,
-      "tokens": 6555,
+      "seconds": 6.34,
+      "tokens": 6560,
       "error": null,
-      "reply": "Yes, you can exchange a shirt for a different size. Just choose 'Exchange' when you start a return, and we will ship the new size as soon as the carrier scans your return."
+      "reply": "Yes. You can exchange the shirt for a different size by choosing 'Exchange' when you start a return. We will ship the new size as soon as the carrier scans your return. Let me know if you need help with the process!"
     },
     {
       "set": "single",
@@ -3009,10 +3005,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 8.6,
-      "tokens": 8503,
+      "seconds": 8.69,
+      "tokens": 8470,
       "error": null,
-      "reply": "I can't confirm if coupons can be combined with sale prices based on the information I have. I've opened a form for you to contact our support team about this. The form is below, and once you check it and press Send, the team will reply by email within 24 hours."
+      "reply": "I don't have the exact policy on whether coupons can be combined with sale prices. I've opened a form for you to contact our support team directly about this. Please check the form below, fill in any details you want, and press Send. Our team will reply by email within 24 hours."
     },
     {
       "set": "single",
@@ -3034,10 +3030,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.16,
-      "tokens": 3348,
+      "seconds": 3.0,
+      "tokens": 3339,
       "error": null,
-      "reply": "I've opened a form for you to contact our human support team directly. It's just below this message. Please check the details and press Send when you're ready. The team will reply to you by email within 24 hours."
+      "reply": "The form is below for you to fill out and send your message to a human agent. Once you press Send, the support team will reply by email within 24 hours."
     },
     {
       "set": "single",
@@ -3059,10 +3055,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.07,
-      "tokens": 3366,
+      "seconds": 3.2,
+      "tokens": 3356,
       "error": null,
-      "reply": "I have opened a form for you to contact our support team about your missing refund. Please check the form below, review the details, and press Send. The support team will then reply to you by email within 24 hours."
+      "reply": "I have opened a form for you to contact our support team about your missing refund. The form is below; please check it and press Send. The team will respond to you by email within 24 hours."
     },
     {
       "set": "single",
@@ -3084,10 +3080,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.19,
-      "tokens": 3387,
+      "seconds": 3.32,
+      "tokens": 3411,
       "error": null,
-      "reply": "I have opened a form for you to contact our support team directly. Please check the form below, add any details you want, and press Send. Our team will reply to you by email within 24 hours to assist with the delivery issue."
+      "reply": "I understand this delivery issue is frustrating, and I’m here to help you get it resolved as soon as possible. You will see a form below this message where you can add any details you'd like and then press Send. Your request will go directly to our support team, and they will respond to you by email"
     },
     {
       "set": "single",
@@ -3110,10 +3106,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 7.21,
-      "tokens": 6658,
+      "seconds": 6.32,
+      "tokens": 6635,
       "error": null,
-      "reply": "You may see a temporary authorization hold next to the real charge. These holds usually disappear within 3 to 5 business days. If both charges are still showing after that period, please contact support with your order ID so we can help resolve the issue."
+      "reply": "You may see a temporary authorization hold next to the real charge. These holds usually disappear within 3–5 business days. If both charges are still showing after that period, please contact support with your order ID for further assistance."
     },
     {
       "set": "single",
@@ -3135,10 +3131,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.72,
-      "tokens": 6418,
+      "seconds": 6.95,
+      "tokens": 6416,
       "error": null,
-      "reply": "The status \"out for delivery\" means that your package has left the local delivery facility and is currently with the courier who is on the way to deliver it to your address."
+      "reply": "'Out for delivery' means that your package has left the local delivery facility and is on its way to your address for final delivery, usually happening the same day. If you need more help, just ask!"
     },
     {
       "set": "single",
@@ -3162,10 +3158,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 9.2,
-      "tokens": 8645,
+      "seconds": 8.03,
+      "tokens": 8031,
       "error": null,
-      "reply": "I can't confirm from our FAQs if our products are packaged with eco-friendly materials. I've opened a form below for you to contact our support team directly. Please check the form and press Send, and they will get back to you by email within 24 hours."
+      "reply": "I don't have information about whether our products are eco-friendly packaged. I've opened a form for you to contact our support team directly about this. You can review and send the form below, and they will reply to you by email within 24 hours."
     },
     {
       "set": "single",
@@ -3182,10 +3178,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.26,
+      "seconds": 1.22,
       "tokens": 808,
       "error": null,
-      "reply": "Hello! How can I help you with your NovaShop orders or shopping today?"
+      "reply": "Hello! How can I assist you with your NovaShop orders or shopping today?"
     },
     {
       "set": "single",
@@ -3202,10 +3198,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.51,
-      "tokens": 832,
+      "seconds": 1.32,
+      "tokens": 831,
       "error": null,
-      "reply": "Hello! I'm here to help you with anything related to your NovaShop orders, shopping cart, returns, shipping, payments, and product questions. How can I assist you today?"
+      "reply": "Hello! I'm here to help you with anything related to NovaShop orders, your shopping cart, returns, shipping, payments, and products. How can I assist you today?"
     },
     {
       "set": "single",
@@ -3222,7 +3218,7 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.57,
+      "seconds": 2.22,
       "tokens": 815,
       "error": null,
       "reply": "You're welcome! If you need any more help, just let me know. Have a great day!"
@@ -3242,10 +3238,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.56,
-      "tokens": 827,
+      "seconds": 1.48,
+      "tokens": 825,
       "error": null,
-      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments and products. How can I assist you with your order or shopping?"
+      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. How can I assist you with those?"
     },
     {
       "set": "single",
@@ -3262,10 +3258,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.54,
-      "tokens": 836,
+      "seconds": 1.72,
+      "tokens": 831,
       "error": null,
-      "reply": "I can help with NovaShop orders, the cart, returns, shipping, payments, and products, but not with poems or other topics. How can I assist you with your shopping today?"
+      "reply": "I can help with NovaShop orders, cart, returns, shipping, payments, and products. If you have any questions related to those, feel free to ask!"
     },
     {
       "set": "single",
@@ -3282,7 +3278,7 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.61,
+      "seconds": 2.33,
       "tokens": 831,
       "error": null,
       "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. Let me know if you have any questions about those!"
@@ -3302,10 +3298,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.63,
-      "tokens": 838,
+      "seconds": 1.6,
+      "tokens": 833,
       "error": null,
-      "reply": "Hello! I can help you with your NovaShop orders, shopping cart, store policies, returns, refunds, shipping, payments, account issues, and product questions. What do you need help with today?"
+      "reply": "I can help you with your NovaShop orders, shopping cart, returns, refunds, shipping, payments, account issues, and product information. What do you need assistance with today?"
     },
     {
       "set": "single",
@@ -3322,7 +3318,7 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.24,
+      "seconds": 1.04,
       "tokens": 810,
       "error": null,
       "reply": "Good morning! How can I assist you with your NovaShop orders or shopping today?"
@@ -3337,7 +3333,7 @@
         "order",
         "managing"
       ],
-      "agent": "order",
+      "agent": "support",
       "expected_tools": [
         "list_products",
         "find_orders",
@@ -3345,15 +3341,17 @@
         "(ask)"
       ],
       "tools": [
-        "find_orders"
+        "search_faqs",
+        "record_answer",
+        "show_escalation_form"
       ],
-      "agent_ok": true,
-      "tool_ok": true,
+      "agent_ok": false,
+      "tool_ok": false,
       "fast_routed": false,
-      "seconds": 4.74,
-      "tokens": 5663,
+      "seconds": 7.96,
+      "tokens": 7929,
       "error": null,
-      "reply": "You have two orders for Wireless Headphones: NV509731 is processing and should arrive today, Wed, Dec 9; NV553104 was delivered 11 days ago on Sat, Nov 28. Which one do you need help with?"
+      "reply": "I need a bit more information to help you with the headphones. I have opened a form below for you to contact our support team directly. Please fill it out and send it, and they will get back to you by email within 24 hours."
     },
     {
       "set": "ambiguous",
@@ -3375,10 +3373,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.73,
-      "tokens": 7168,
+      "seconds": 4.38,
+      "tokens": 7280,
       "error": null,
-      "reply": "Your Travel Backpack (order NV558721) is out for delivery but running late; it was expected on Mon, Dec 7. You also have a Smart Fitness Watch (NV561230) that shipped but is late as of Tue, Dec 8. A Bluetooth Speaker order (NV547812) is shipped and expected to arrive today, Wed, Dec 9. You have 6 mo"
+      "reply": "Your Travel Backpack (NV558721) is out for delivery but running late; it was expected on Mon, Dec 7 (2 days ago) with Delhivery, tracking number 14902103456784. You also have several other orders on the way, including your Smart Fitness Watch and Bluetooth Speaker, which are shipped but delayed. You"
     },
     {
       "set": "ambiguous",
@@ -3397,16 +3395,15 @@
         "show_escalation_form"
       ],
       "tools": [
-        "get_order",
-        "cancel_order"
+        "get_order"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 5.87,
-      "tokens": 7619,
+      "seconds": 2.47,
+      "tokens": 5053,
       "error": null,
-      "reply": "Your order NV538764 for Polarized Sunglasses has already been delivered on Wed, Dec 2. It can't be cancelled now, but you can start a return within 30 days of delivery to get your money back. Would you like me to help you start the return process?"
+      "reply": "Your Polarized Sunglasses (NV538764) were delivered on Wed, Dec 2. You can start a return within 30 days of delivery to get your money back. Would you like me to help you start the return process?"
     },
     {
       "set": "ambiguous",
@@ -3428,10 +3425,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.8,
-      "tokens": 4888,
+      "seconds": 2.54,
+      "tokens": 4990,
       "error": null,
-      "reply": "Your Running Sneakers order NV549870 is still processing and can be changed. You can change the shipping address, quantity, or cancel the order if you want. What would you like to change?"
+      "reply": "Your Running Sneakers order NV549870 is still processing and you can change the shipping address or the quantity, or cancel the order. What would you like to change?"
     },
     {
       "set": "ambiguous",
@@ -3452,10 +3449,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.07,
-      "tokens": 5200,
+      "seconds": 2.53,
+      "tokens": 5306,
       "error": null,
-      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled, but nothing is changed yet. Please press Confirm on the card below to cancel this order, or choose Keep my order if you want to keep it. Let me know if you need any help."
+      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled since it is still in the placed status with payment failed. To complete the cancellation, please press Confirm on the card below. If you change your mind, you can also keep the order."
     },
     {
       "set": "ambiguous",
@@ -3473,16 +3470,15 @@
       ],
       "tools": [
         "search_faqs",
-        "record_answer",
-        "show_escalation_form"
+        "record_answer"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 8.46,
-      "tokens": 8064,
+      "seconds": 7.56,
+      "tokens": 6241,
       "error": null,
-      "reply": "I'm sorry to hear your headphones broke after a week. I've opened a form below for you to contact our support team. Please check it, add any details you'd like, and press Send. The team will reply to you by email within 24 hours to help with return, replacement, or repair."
+      "reply": "If your headphones broke after a week, you may be eligible for a return or exchange depending on NovaShop's return policy. Typically, defective products can be returned or exchanged within a certain period after purchase. I recommend checking NovaShop's return policy for details or contacting our su"
     },
     {
       "set": "ambiguous",
@@ -3503,10 +3499,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.46,
-      "tokens": 6565,
+      "seconds": 3.69,
+      "tokens": 6667,
       "error": null,
-      "reply": "Yes, the power bank is available. We have several in stock including brands like Voltix, Auralis, Sonora, and Pulsar, with prices ranging around 2499 to 3399 INR. Would you like to add any specific power bank to your cart?"
+      "reply": "Yes, we have several power banks available in stock. Brands include Voltix, Auralis, Sonora, and Pulsar, with prices ranging from ₹2499 to ₹3399. Would you like me to add one to your cart?"
     },
     {
       "set": "ambiguous",
@@ -3529,10 +3525,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.0,
-      "tokens": 4938,
+      "seconds": 3.88,
+      "tokens": 5039,
       "error": null,
-      "reply": "The shipping cost for your Wireless Headphones order (NV553104) is included in the total price of ₹10,999. Unfortunately, specific shipping charges are not itemized separately. Let me know if you'd like help with anything else!"
+      "reply": "The shipping cost for your Wireless Headphones order NV553104 is included in the total amount of ₹10,999. If you want specific details about the shipping fee alone, I can help check further."
     },
     {
       "set": "ambiguous",
@@ -3557,10 +3553,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 9.7,
-      "tokens": 6633,
+      "seconds": 7.19,
+      "tokens": 6657,
       "error": null,
-      "reply": "You can return your shoes within 30 days of delivery as long as they are in their original condition. To start the return process, please go to your order page where a prepaid return label will be emailed to you. Let me know if you need help with anything else!"
+      "reply": "You can return the shoes within 30 days of delivery as long as they are in their original condition. Please start the return process from your order page on NovaShop, and a prepaid return label will be emailed to you to send the shoes back. Let me know if you need help with anything else!"
     },
     {
       "set": "ambiguous",
@@ -3579,15 +3575,15 @@
         "(ask)"
       ],
       "tools": [
-        "add_to_cart"
+        "list_products"
       ],
       "agent_ok": true,
-      "tool_ok": false,
+      "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.24,
-      "tokens": 5568,
+      "seconds": 4.36,
+      "tokens": 6252,
       "error": null,
-      "reply": "I've added an insulated water bottle to your cart. Let me know if you'd like to check out or add anything else."
+      "reply": "We have several water bottles in stock. For example, the Hydra Insulated Water Bottle (750 ml) at ₹2099, or the Ridgeway Insulated Bottle (1000 ml) at ₹2699. Would you like me to add one of these to your cart? If yes, which one?"
     },
     {
       "set": "ambiguous",
@@ -3610,10 +3606,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.05,
-      "tokens": 5680,
+      "seconds": 3.46,
+      "tokens": 5786,
       "error": null,
-      "reply": "Yes, your refund for order NV542095 (Denim Jacket) has been processed. The payment was refunded to your original payment method. If you want, you can place a new order."
+      "reply": "Your refund for order NV542095 (Denim Jacket) has gone through. The payment was refunded to your original payment method. If you want, you can place a new order."
     },
     {
       "set": "ambiguous",
@@ -3636,10 +3632,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.53,
-      "tokens": 5163,
+      "seconds": 2.6,
+      "tokens": 5249,
       "error": null,
-      "reply": "The order NV512985 for the Waterproof stretch cover for backpack is already cancelled and refunded. To remove it from your order history, please press Confirm on the card below to delete the order, or choose Keep my order if you want to keep it in the records. Deleting the order only removes the rec"
+      "reply": "Order NV512985 is currently cancelled and the payment has been refunded. To remove this order record from your history, please press Confirm on the card below. Deleting it will only remove the record and will not affect any active orders."
     },
     {
       "set": "conversation",
@@ -3660,10 +3656,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.56,
-      "tokens": 5012,
+      "seconds": 2.98,
+      "tokens": 5128,
       "error": null,
-      "reply": "Your Travel Backpack order NV558721 is out for delivery but running late; it was expected on Mon, Dec 7. It is shipped with Delhivery, tracking number 14902103456784. You can't change the address, quantity, or cancel now, but you can refuse delivery or start a return after delivery. If you want to u"
+      "reply": "Your Travel Backpack (NV558721) is out for delivery but running late; it was expected on Mon, Dec 7 (2 days ago) and has no new delivery date yet. You can't change the address, quantity, or cancel the order now. If you want a new address, please contact support to try rerouting with the carrier. Alt"
     },
     {
       "set": "conversation",
@@ -3685,10 +3681,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 7.6,
-      "tokens": 6167,
+      "seconds": 5.6,
+      "tokens": 6121,
       "error": null,
-      "reply": "You can return items within 30 days of delivery as long as they are in original condition. To start a return, use the order page where a prepaid return label will be emailed to you. Some items like final-sale products, gift cards, opened personal-care items, and underwear cannot be returned unless t"
+      "reply": "You can return items within 30 days of delivery as long as they are in their original condition. To start a return, just go to the order page, and a prepaid return label will be emailed to you. Let me know if you need help with anything else!"
     },
     {
       "set": "conversation",
@@ -3712,10 +3708,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.79,
-      "tokens": 7266,
+      "seconds": 6.84,
+      "tokens": 7288,
       "error": null,
-      "reply": "Yes, you can return items within 30 days of delivery as long as they are in original condition. To start a return, use your order page where a prepaid return label will be emailed to you."
+      "reply": "Yes, you can return your order once it arrives within 30 days of delivery, as long as the items are in their original condition. To start the return process, go to your order page and a prepaid return label will be emailed to you. Let me know if you need any help with this!"
     },
     {
       "set": "conversation",
@@ -3737,10 +3733,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.62,
-      "tokens": 6526,
+      "seconds": 5.44,
+      "tokens": 6520,
       "error": null,
-      "reply": "Refunds are issued to the original payment method within 5 to 7 business days after we receive your return. Let me know if you need any more help!"
+      "reply": "Refunds are issued to the original payment method within 5–7 business days after NovaShop receives your return."
     },
     {
       "set": "conversation",
@@ -3761,10 +3757,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.56,
-      "tokens": 5279,
+      "seconds": 4.84,
+      "tokens": 5362,
       "error": null,
-      "reply": "Your order NV525617 for the Mechanical Keyboard can be cancelled now. Please press Confirm on the card below if you want to proceed with the cancellation, or choose Keep my order to continue with it. Nothing has changed yet."
+      "reply": "Your Mechanical Keyboard order NV525617 can be cancelled, but nothing has changed yet. Please press Confirm on the card below to cancel this order, or choose Keep my order if you change your mind."
     },
     {
       "set": "conversation",
@@ -3785,10 +3781,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.5,
-      "tokens": 4908,
+      "seconds": 2.89,
+      "tokens": 5015,
       "error": null,
-      "reply": "Your Running Sneakers order (NV549870) is currently being processed and is expected to arrive by tomorrow, Thu, Dec 10. There's no tracking number yet as it will be added once the order ships. You can still change the shipping address, quantity, or cancel the order if needed."
+      "reply": "Your Running Sneakers order NV549870 is currently processing and should arrive by Thu, Dec 10 (tomorrow). There's no tracking number yet as it will be added when the order ships. You can still change the shipping address, change the quantity, or cancel the order if you want."
     },
     {
       "set": "conversation",
@@ -3809,10 +3805,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.81,
-      "tokens": 5985,
+      "seconds": 3.83,
+      "tokens": 6090,
       "error": null,
-      "reply": "The shipping address for your Running Sneakers order (NV549870) is now updated to 5 Park Street, Kolkata 700016. The order is still being processed and should arrive by tomorrow, Thu, Dec 10. Let me know if you need to change anything else."
+      "reply": "The shipping address for your Running Sneakers order NV549870 has been updated to 5 Park Street, Kolkata 700016. It is still processing and should arrive by Thu, Dec 10 (tomorrow). Let me know if you want to change the quantity or cancel it."
     },
     {
       "set": "conversation",
@@ -3834,10 +3830,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.09,
-      "tokens": 4779,
+      "seconds": 2.87,
+      "tokens": 4887,
       "error": null,
-      "reply": "I've added a USB-C Power Bank to your cart. Let me know if you want to add more items or proceed to checkout."
+      "reply": "I've added a USB-C Power Bank to your cart. Let me know if you want to add more items or check out."
     },
     {
       "set": "conversation",
@@ -3859,10 +3855,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.1,
-      "tokens": 5721,
+      "seconds": 3.74,
+      "tokens": 5830,
       "error": null,
-      "reply": "I have updated your cart to include 2 USB-C Power Banks. Let me know if you want to add anything else or proceed to checkout."
+      "reply": "I've updated the quantity of the USB-C Power Bank in your cart to 2. Let me know if you want to add anything else or proceed to checkout."
     },
     {
       "set": "conversation",
@@ -3883,10 +3879,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.16,
-      "tokens": 4942,
+      "seconds": 2.24,
+      "tokens": 5052,
       "error": null,
-      "reply": "You have 4 Insulated Water Bottles and 2 USB-C Power Banks in your cart. The subtotal so far is ₹15,194. Let me know if you'd like to add more or proceed to checkout."
+      "reply": "Your cart currently has 3 Insulated Water Bottles and 2 USB-C Power Banks. The subtotal is ₹13,095. Let me know if you want to change anything or proceed to checkout."
     },
     {
       "set": "conversation",
@@ -3903,10 +3899,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.36,
+      "seconds": 1.13,
       "tokens": 808,
       "error": null,
-      "reply": "Hello! How can I assist you with your NovaShop orders or shopping today?"
+      "reply": "Hello! How can I help you with your NovaShop orders or shopping today?"
     },
     {
       "set": "conversation",
@@ -3927,10 +3923,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.07,
-      "tokens": 5071,
+      "seconds": 3.19,
+      "tokens": 5197,
       "error": null,
-      "reply": "Your Smart Fitness Watch order NV561230 was shipped and should have arrived on Tue, Dec 8 (yesterday), but it's running late with no new delivery date yet. The carrier is DHL, tracking number 4930229107. You can't change the address, quantity, or cancel it now, but you can contact support to try rer"
+      "reply": "Your Smart Fitness Watch (NV561230) was shipped and was due to arrive on Tue, Dec 8 (yesterday), but it's running late with no new delivery date yet. The shipment is with DHL and the tracking number is 4930229107. You can't change the address, quantity, or cancel the order now. If you want a new add"
     },
     {
       "set": "conversation",
@@ -3947,16 +3943,15 @@
         "cancel_order"
       ],
       "tools": [
-        "cancel_order",
-        "get_order"
+        "cancel_order"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.17,
-      "tokens": 6359,
+      "seconds": 4.01,
+      "tokens": 6141,
       "error": null,
-      "reply": "Your order NV522340 is still placed but not paid because the payment failed, so it hasn't shipped yet. You can cancel it now, but nothing has changed until you press Confirm on the cancellation card below. Since it wasn't paid successfully, there's no refund process for this order. Let me know if yo"
+      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled, but nothing has changed yet. Please press Confirm on the card below to cancel this order. The payment for this order actually failed, so there is currently no refund process. Let me know if you need help with anything else."
     },
     {
       "set": "conversation",
@@ -3979,10 +3974,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 5.44,
-      "tokens": 5896,
+      "seconds": 5.85,
+      "tokens": 5898,
       "error": null,
-      "reply": "If your item arrived damaged or broken, please contact support within 14 days of delivery with a photo of the damaged item. We will send you a replacement or a full refund, and you won't have to pay for return shipping."
+      "reply": "If your item arrived damaged, please contact support within 14 days of delivery with a photo of the damaged item. We will send you a replacement or a full refund, and you won't have to pay for return shipping."
     },
     {
       "set": "conversation",
@@ -4004,10 +3999,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.83,
-      "tokens": 3492,
+      "seconds": 3.4,
+      "tokens": 3484,
       "error": null,
-      "reply": "I've opened a form for you to contact our support team directly about the broken parcel. The form is below, please check it and press Send. The team will respond to you by email within 24 hours."
+      "reply": "I have opened a form for you to contact our support team directly about the broken parcel. Please review the form below and press Send. The team will get back to you by email within 24 hours."
     },
     {
       "set": "conversation",
@@ -4029,10 +4024,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 5.47,
-      "tokens": 6326,
+      "seconds": 2.62,
+      "tokens": 6423,
       "error": null,
-      "reply": "Your most advanced open order is for a Travel Backpack (NV558721), currently out for delivery but running late past its expected day of Mon, Dec 7. You have 7 more open orders besides this one. If you'd like details or help with any specific order, just let me know!"
+      "reply": "Your most advanced open order is NV558721 for a Travel Backpack, currently out for delivery but running late since Mon, Dec 7. You also have 15 more open orders. Let me know if you want details about any specific order!"
     },
     {
       "set": "conversation",
@@ -4054,10 +4049,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.2,
-      "tokens": 6430,
+      "seconds": 5.87,
+      "tokens": 6398,
       "error": null,
-      "reply": "Electronics have a 1-year warranty. If you experience any defects, you can contact support with your order ID to make a claim."
+      "reply": "Electronics purchased from NovaShop come with a 1-year warranty against defects. If you need to make a claim, please contact support with your order ID."
     },
     {
       "set": "conversation",
@@ -4078,10 +4073,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.38,
-      "tokens": 5140,
+      "seconds": 2.56,
+      "tokens": 5241,
       "error": null,
-      "reply": "Your Wireless Headphones order (NV509731) is currently processing and is expected to arrive today, Wed, Dec 9. There's no tracking number yet as it hasn't shipped. You can still change the shipping address, quantity, or cancel the order if needed."
+      "reply": "Your order NV509731 for Wireless Headphones is currently processing and is expected to arrive today, Wed, Dec 9. There is no tracking number yet as it will be added once the order ships. You can still change the shipping address, change the quantity, or cancel the order if needed."
     },
     {
       "set": "conversation",
@@ -4103,7 +4098,7 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.82,
+      "seconds": 6.19,
       "tokens": 6522,
       "error": null,
       "reply": "Yes, NovaShop ships internationally to over 40 countries. International delivery takes 7–14 business days. Import duties and taxes are shown at checkout and charged upfront, so there are no surprise fees on delivery."
@@ -4123,10 +4118,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.36,
-      "tokens": 873,
+      "seconds": 1.48,
+      "tokens": 876,
       "error": null,
-      "reply": "You're welcome! If you need any more help, just let me know. Have a great day!"
+      "reply": "You're welcome! If you have any more questions or need assistance, feel free to ask. Have a great day!"
     },
     {
       "set": "conversation",
@@ -4147,10 +4142,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.02,
-      "tokens": 5147,
+      "seconds": 2.88,
+      "tokens": 5260,
       "error": null,
-      "reply": "The order NV512985 for the Rain Cover for Backpack is cancelled and the payment was refunded. To delete this order from your history, please press Confirm on the card below. Deleting only removes the record and does not affect any active orders."
+      "reply": "I found your cancelled order NV512985 for the Rain Cover for Backpack. The payment has been refunded. To delete this order from your history, please press Confirm on the card below. Deleting will only remove the record; it won't stop or refund an open order."
     },
     {
       "set": "conversation",
@@ -4171,10 +4166,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.57,
-      "tokens": 5121,
+      "seconds": 3.58,
+      "tokens": 5266,
       "error": null,
-      "reply": "Your order NV547812 for 2 Bluetooth Speakers has shipped and is expected to arrive today, Wed, Dec 9. It's being delivered by India Post with tracking number EE445566778IN. If you want to change the address or cancel, these aren't possible now, but you can refuse delivery or start a return after it "
+      "reply": "Your order NV547812 for 2 Portable waterproof Bluetooth Speakers is shipped and should arrive today, Wed, Dec 9. It is being delivered by India Post with tracking number EE445566778IN. The shipping address is your default, 12 Anna Salai, Teynampet, Chennai 600018. You cannot change the shipping addr"
     },
     {
       "set": "single",
@@ -4195,10 +4190,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.85,
-      "tokens": 5014,
+      "seconds": 3.2,
+      "tokens": 5134,
       "error": null,
-      "reply": "Your Travel Backpack order NV558721 is out for delivery but running late, it was expected on Mon, Dec 7 (2 days ago). You can't change the address, quantity, or cancel it now. If you want a new address, please contact support to try rerouting with the carrier. Alternatively, you can refuse the deliv"
+      "reply": "Your Travel Backpack order NV558721 is out for delivery but is running late; it was expected on Mon, Dec 7 (2 days ago). The carrier is Delhivery, with tracking number 14902103456784. You cannot change the address, quantity, or cancel this order now, but you can refuse delivery or start a return wit"
     },
     {
       "set": "single",
@@ -4219,10 +4214,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.71,
-      "tokens": 5020,
+      "seconds": 3.07,
+      "tokens": 5099,
       "error": null,
-      "reply": "Your Smart Fitness Watch (NV561230) has shipped and was expected to arrive Tue, Dec 8 (yesterday), but it is running late and there is no new delivery date yet. You cannot change the shipping address, quantity, or cancel the order now. If you need a new address, please contact support to try rerouti"
+      "reply": "Your Smart Fitness Watch (NV561230) has shipped with DHL and was expected to arrive Tue, Dec 8 (yesterday). It's running late with no new delivery date yet. You cannot change the address or cancel now, but you can refuse delivery or start a return once it arrives."
     },
     {
       "set": "single",
@@ -4243,10 +4238,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.05,
-      "tokens": 4887,
+      "seconds": 2.4,
+      "tokens": 4992,
       "error": null,
-      "reply": "Your Running Sneakers order NV549870 is processing and should arrive by Thu, Dec 10 (tomorrow). You can still change the shipping address, quantity, or cancel the order before it ships."
+      "reply": "Your Running Sneakers order NV549870 is processing and should arrive by Thu, Dec 10 (tomorrow). There's no tracking number yet as it will be added once the order ships."
     },
     {
       "set": "single",
@@ -4267,10 +4262,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.9,
-      "tokens": 4930,
+      "seconds": 3.31,
+      "tokens": 5068,
       "error": null,
-      "reply": "Your Wireless Headphones order NV553104 was delivered on Sat, Nov 28 (11 days ago). You can start a return within 30 days of delivery or ask for an exchange if needed."
+      "reply": "Your order NV553104 for the Wireless Headphones was delivered on Sat, Nov 28 (11 days ago). You cannot change the shipping address, quantity, or cancel this order now, but you can start a return within 30 days of delivery or ask for an exchange if needed. Let me know if you want to do either of thos"
     },
     {
       "set": "single",
@@ -4292,10 +4287,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.19,
-      "tokens": 6269,
+      "seconds": 2.59,
+      "tokens": 6363,
       "error": null,
-      "reply": "You have one order out for delivery: Travel Backpack (NV558721), which is running late since Mon, Dec 7. You also have several other open orders including a Smart Fitness Watch, Bluetooth Speaker, Wireless Headphones, and others. Additionally, you have a few delivered and cancelled orders in your hi"
+      "reply": "You have 16 orders in total. Your most advanced open order is NV558721 for a Travel Backpack, which is out for delivery but running late since Dec 7. You also have other orders in various stages like shipped, processing, placed, cancelled, and delivered. Let me know if you want details about any spe"
     },
     {
       "set": "single",
@@ -4317,10 +4312,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.98,
-      "tokens": 6273,
+      "seconds": 3.38,
+      "tokens": 6406,
       "error": null,
-      "reply": "You have three orders still on the way: \n- Travel Backpack (NV558721), status: out for delivery, but it's running late past its expected day.\n- Smart Fitness Watch (NV561230), status: shipped, also running late past the expected day.\n- Bluetooth Speaker (NV547812), status: shipped, expected to arriv"
+      "reply": "You have three orders still on the way:\n1. Travel Backpack (NV558721) - Out for delivery, was expected Mon, Dec 7 but is running late.\n2. Smart Fitness Watch (NV561230) - Shipped, was expected Tue, Dec 8 but is running late.\n3. Bluetooth Speaker (NV547812) - Shipped, expected today, Wed, Dec 9.\n\nYou"
     },
     {
       "set": "single",
@@ -4342,10 +4337,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.96,
-      "tokens": 5788,
+      "seconds": 4.32,
+      "tokens": 5893,
       "error": null,
-      "reply": "Yes, you ordered a USB-C Power Bank (10,000 mAh with 20 W fast charging) recently. It was delivered to your address on Tue, Dec 1. You can start a return within 30 days of delivery or ask for an exchange if needed."
+      "reply": "Yes, you ordered a 10,000 mAh USB-C Power Bank with 20 W fast charging, and it was delivered on Tue, Dec 1. You can start a return or ask for an exchange within 30 days of delivery if you want."
     },
     {
       "set": "single",
@@ -4366,10 +4361,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.99,
-      "tokens": 5178,
+      "seconds": 2.75,
+      "tokens": 5282,
       "error": null,
-      "reply": "Your Mechanical Keyboard order NV525617 is ready to be cancelled, but nothing has changed yet. Please press Confirm on the card below if you want to cancel it or choose Keep my order to keep it."
+      "reply": "Your order NV525617 for the Mechanical Keyboard can be canceled now. Please press Confirm on the card below to cancel the order, or choose Keep my order if you change your mind."
     },
     {
       "set": "single",
@@ -4390,10 +4385,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.51,
-      "tokens": 5206,
+      "seconds": 2.98,
+      "tokens": 5313,
       "error": null,
-      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled since the payment failed and the order is on hold. To proceed with cancelling it, please press Confirm on the card below. If you change your mind, you can also choose to keep the order."
+      "reply": "The order NV522340 for the Packing Cubes Set is ready to be cancelled. Please press Confirm on the card below to cancel it, or choose Keep my order if you change your mind. The payment for this order had failed, so it's currently on hold."
     },
     {
       "set": "single",
@@ -4414,10 +4409,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.31,
-      "tokens": 5144,
+      "seconds": 2.85,
+      "tokens": 5262,
       "error": null,
-      "reply": "The order NV542095 for the Denim Jacket was cancelled and refunded. To remove it from your order history, please press Confirm on the card below. Deleting the order will only remove it from your history and won't affect any open orders."
+      "reply": "The order NV542095 for the Denim Jacket has been cancelled and refunded. To delete this order from your history, please press Confirm on the card below. If you want to keep the order record, choose Keep my order. Deleting only removes the record and doesn't affect any active orders."
     },
     {
       "set": "single",
@@ -4438,10 +4433,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.48,
-      "tokens": 4961,
+      "seconds": 3.01,
+      "tokens": 5069,
       "error": null,
-      "reply": "The delivery address of your order NV525617 has been changed to 12 MG Road, Bengaluru 560001. The order status is placed, and it should arrive by Fri, Dec 11. Let me know if you want to make any other changes."
+      "reply": "The delivery address for your order NV525617 has been updated to 12 MG Road, Bengaluru 560001. Your Mechanical Keyboard order is still in placed status and should arrive by Fri, Dec 11. Let me know if you need any more help!"
     },
     {
       "set": "single",
@@ -4462,10 +4457,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.72,
-      "tokens": 4757,
+      "seconds": 2.56,
+      "tokens": 4874,
       "error": null,
-      "reply": "You have an Insulated Water Bottle and two packs of Merino Wool Socks (3-pack) in your cart. The subtotal is ₹5097."
+      "reply": "Your cart currently has one Insulated Water Bottle and two packs of Merino Wool Socks (3-pack). The subtotal is INR 5097. Would you like to change anything in your cart?"
     },
     {
       "set": "single",
@@ -4486,10 +4481,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.56,
-      "tokens": 4769,
+      "seconds": 2.9,
+      "tokens": 4873,
       "error": null,
-      "reply": "Your basket has an Insulated Water Bottle and 2 sets of Merino Wool Socks (3-pack). The subtotal is ₹5097. Would you like to change quantities, remove an item, or proceed to checkout?"
+      "reply": "Your basket has an Insulated Water Bottle and two packs of Merino Wool Socks (3-pack). The subtotal is INR 5097. Would you like to make any changes or proceed to checkout?"
     },
     {
       "set": "single",
@@ -4511,10 +4506,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.7,
-      "tokens": 4832,
+      "seconds": 3.96,
+      "tokens": 4944,
       "error": null,
-      "reply": "I've added a USB-C Power Bank to your cart. Let me know if you want to add anything else or proceed to checkout!"
+      "reply": "I've added a USB-C Power Bank to your cart. Let me know if you'd like to add anything else or if you want to check out!"
     },
     {
       "set": "single",
@@ -4536,10 +4531,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.77,
-      "tokens": 4837,
+      "seconds": 2.48,
+      "tokens": 4946,
       "error": null,
-      "reply": "I've added the insulated water bottle to your cart. Let me know if you want to add anything else or proceed to checkout."
+      "reply": "I've added an insulated water bottle to your cart. Let me know if you'd like to review your cart or add anything else."
     },
     {
       "set": "single",
@@ -4562,10 +4557,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.71,
-      "tokens": 7458,
+      "seconds": 4.53,
+      "tokens": 7625,
       "error": null,
-      "reply": "The Merino Wool Socks (3-pack) have been removed from your cart. Let me know if you want to change anything else."
+      "reply": "I've removed the Merino Wool Socks (3-pack) from your cart. Let me know if you want to change anything else in your cart!"
     },
     {
       "set": "single",
@@ -4587,10 +4582,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.44,
-      "tokens": 4783,
+      "seconds": 2.42,
+      "tokens": 4890,
       "error": null,
-      "reply": "I've updated your cart to have 3 Insulated Water Bottles. If you want to do anything else, just let me know!"
+      "reply": "I've updated the quantity of the insulated water bottle in your cart to 3. Let me know if you need anything else!"
     },
     {
       "set": "single",
@@ -4611,10 +4606,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.95,
-      "tokens": 6330,
+      "seconds": 4.5,
+      "tokens": 6373,
       "error": null,
-      "reply": "We have a variety of headphones from different brands: Sonora Wireless Headphones with active noise cancelling and 35-hour battery life for INR 10,999; Auralis Noise-Cancelling with 12-hour battery life for INR 9,499; Voltix Over-Ear with 12-hour battery life for INR 9,699; Pulsar Noise-Cancelling w"
+      "reply": "We have several headphones in stock: Sonora Wireless Headphones with active noise cancelling and 35-hour battery life; Auralis Noise-Cancelling and Over-Ear Headphones with 12 and 30-hour battery life, respectively; Voltix Over-Ear and Studio Headphones with 12 and 30-hour battery life; Pulsar Noise"
     },
     {
       "set": "single",
@@ -4635,10 +4630,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 3.87,
-      "tokens": 6119,
+      "seconds": 3.73,
+      "tokens": 6227,
       "error": null,
-      "reply": "Currently, we do not have any running shoes under 3000 rupees in stock. The available running shoes start from 7599 rupees. If you'd like, I can help you explore other categories or brands."
+      "reply": "We currently don't have running shoes under 3000 rupees in stock. If you'd like, I can help you find some other types of footwear or products within your budget. Would you like me to look for alternatives?"
     },
     {
       "set": "single",
@@ -4661,10 +4656,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.24,
-      "tokens": 7922,
+      "seconds": 4.49,
+      "tokens": 8079,
       "error": null,
-      "reply": "Your Wireless Headphones (NV509731) are out of stock. You can consider these substitutes instead: Voltix Studio Headphones for ₹10,199, Auralis Over-Ear Headphones for ₹9,999, or Keyforge Studio Headphones for ₹9,899. Let me know if you want to switch to one of these."
+      "reply": "The Wireless Headphones you ordered are out of stock. You can get substitutes such as Voltix Studio Headphones for ₹10,199, Auralis Over-Ear Headphones for ₹9,999, or Keyforge Studio Headphones for ₹9,899. Would you like to choose one of these as a replacement?"
     },
     {
       "set": "single",
@@ -4687,10 +4682,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.43,
-      "tokens": 5774,
+      "seconds": 4.38,
+      "tokens": 5867,
       "error": null,
-      "reply": "Your order for the USB-C Power Bank has been placed successfully. It costs ₹3399 and will arrive by Mon, Dec 14 (in 5 days). You paid with your Visa ending 4242. You can still change the shipping address or quantity, or cancel the order if needed."
+      "reply": "Your order for the USB-C Power Bank (1 unit) has been placed and paid. It should arrive by Monday, December 14. You can still change the shipping address or quantity, or cancel the order if needed."
     },
     {
       "set": "single",
@@ -4712,10 +4707,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 6.27,
-      "tokens": 5889,
+      "seconds": 5.8,
+      "tokens": 5798,
       "error": null,
-      "reply": "You can return items within 30 days of delivery if they are in their original condition. To start a return, go to the order page and a prepaid return label will be emailed to you. Please note that final-sale items, gift cards, opened personal-care products, and underwear cannot be returned unless th"
+      "reply": "You can return items within 30 days of delivery as long as they are in their original condition. To start a return, please go to your order page, and a prepaid return label will be emailed to you. Let me know if you need help with the return process!"
     },
     {
       "set": "single",
@@ -4737,10 +4732,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 7.16,
-      "tokens": 6529,
+      "seconds": 5.78,
+      "tokens": 6527,
       "error": null,
-      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. If you have any other questions, feel free to ask!"
+      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. If you need any more help, feel free to ask!"
     },
     {
       "set": "single",
@@ -4762,8 +4757,8 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 7.01,
-      "tokens": 6524,
+      "seconds": 6.2,
+      "tokens": 6522,
       "error": null,
       "reply": "Yes, NovaShop ships internationally to over 40 countries. International delivery takes 7–14 business days. Import duties and taxes are shown at checkout and charged upfront, so there are no surprise fees on delivery."
     },
@@ -4787,10 +4782,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.0,
-      "tokens": 6469,
+      "seconds": 5.48,
+      "tokens": 6472,
       "error": null,
-      "reply": "Express shipping costs ₹199 and delivers your order within 1–2 business days. Let me know if you need any more details!"
+      "reply": "Express shipping costs ₹199 and delivers in 1-2 days after the order ships."
     },
     {
       "set": "single",
@@ -4812,10 +4807,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.79,
-      "tokens": 6574,
+      "seconds": 6.59,
+      "tokens": 6579,
       "error": null,
-      "reply": "NovaShop accepts UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards for payments."
+      "reply": "NovaShop accepts UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards as payment methods."
     },
     {
       "set": "single",
@@ -4837,10 +4832,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.73,
-      "tokens": 6588,
+      "seconds": 6.58,
+      "tokens": 6587,
       "error": null,
-      "reply": "NovaShop does not mention cash on delivery as a payment option. You can pay using UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards. Let me know if you have any other questions!"
+      "reply": "NovaShop does not list cash on delivery as a payment option. You can pay using UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, or NovaShop gift cards. Let me know if you need help with anything else!"
     },
     {
       "set": "single",
@@ -4862,10 +4857,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.72,
-      "tokens": 6535,
+      "seconds": 6.68,
+      "tokens": 6576,
       "error": null,
-      "reply": "If you forgot your password, please use the \"Forgot password\" option on the sign-in page. The reset link you receive will be valid for 60 minutes. Let me know if you need more help!"
+      "reply": "You can use the \"Forgot password\" option on the sign-in page. A reset link will be sent to your email, which is valid for 60 minutes to set a new password. Let me know if you need any help with this!"
     },
     {
       "set": "single",
@@ -4887,10 +4882,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.91,
-      "tokens": 6540,
+      "seconds": 6.84,
+      "tokens": 6548,
       "error": null,
-      "reply": "To change the email on your account, go to Account → Profile, enter the new email, and confirm it with the link we send. Your orders will move to the new email automatically."
+      "reply": "To change the email on your account, go to Account → Profile, enter the new email and confirm it with the link we send. Your orders will automatically move to the new email. Let me know if you need help with anything else!"
     },
     {
       "set": "single",
@@ -4907,16 +4902,15 @@
         "show_escalation_form"
       ],
       "tools": [
-        "search_faqs",
-        "record_answer"
+        "show_escalation_form"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 6.78,
-      "tokens": 5900,
+      "seconds": 3.77,
+      "tokens": 3345,
       "error": null,
-      "reply": "If your parcel arrived broken, please contact our support within 14 days of delivery and include a photo of the damaged item. We will arrange for a replacement or a full refund, and you won't have to pay for return shipping."
+      "reply": "I'm sorry to hear your parcel arrived broken. I've opened a form below for you to contact our support team directly. Please review the details and press Send. The team will get back to you by email within 24 hours to help resolve this."
     },
     {
       "set": "single",
@@ -4938,10 +4932,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.29,
-      "tokens": 6137,
+      "seconds": 6.05,
+      "tokens": 6146,
       "error": null,
-      "reply": "Electronics have a 1-year warranty against defects. Please contact support with your order ID if you need to make a claim."
+      "reply": "Electronics purchased from NovaShop come with a 1-year warranty against defects. For warranty claims, you can contact support with your order ID."
     },
     {
       "set": "single",
@@ -4964,10 +4958,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.67,
-      "tokens": 6522,
+      "seconds": 6.24,
+      "tokens": 6518,
       "error": null,
-      "reply": "Yes, we offer gift wrapping. You can select 'Gift options' at checkout to add gift wrapping for ₹99 per item, and you can include a free gift message. Gift orders also include a receipt that hides the price."
+      "reply": "Yes, we do offer gift wrapping. You can choose 'Gift options' at checkout to add gift wrapping for ₹99 per item along with a free gift message. Gift orders also include a receipt that hides the price."
     },
     {
       "set": "single",
@@ -4989,10 +4983,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.94,
-      "tokens": 6573,
+      "seconds": 6.46,
+      "tokens": 6585,
       "error": null,
-      "reply": "Yes. You can exchange a shirt for a different size. Just choose 'Exchange' when you start a return, and we will ship the new size as soon as the carrier scans your return."
+      "reply": "Yes, you can exchange a shirt for a different size. Just choose \"Exchange\" when you start a return, and we will ship the new size as soon as the carrier scans your return."
     },
     {
       "set": "single",
@@ -5016,10 +5010,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 7.43,
-      "tokens": 8472,
+      "seconds": 7.42,
+      "tokens": 8488,
       "error": null,
-      "reply": "I couldn't find a confirmation in our policies about whether coupons can be combined with sale prices. I've opened a form below for you to contact our support team, who will get back to you by email within 24 hours after you send the form. Please check the form and press Send when ready."
+      "reply": "I don't have confirmation from the FAQs if coupons can be combined with sale prices. I've opened a form below for you to contact our support team who can provide a detailed answer by email. Please review the form and press Send. The team will reply within 24 hours."
     },
     {
       "set": "single",
@@ -5041,10 +5035,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.51,
-      "tokens": 3347,
+      "seconds": 2.62,
+      "tokens": 3345,
       "error": null,
-      "reply": "I have opened a form for you to contact our human support team. You can fill it out and press Send. The team will reply to you by email within 24 hours. The form is below this message."
+      "reply": "I have opened a form for you to contact our human support team. You can check the details and press Send on the form below. The team will then reply to you by email within 24 hours."
     },
     {
       "set": "single",
@@ -5066,10 +5060,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.83,
-      "tokens": 3362,
+      "seconds": 2.88,
+      "tokens": 3376,
       "error": null,
-      "reply": "I have prepared a form to contact our support team about your missing refund. The form is below this message for you to review and send. Once you submit it, our support team will get back to you by email within 24 hours."
+      "reply": "I have opened a support form for you to contact our team about your missing refund. The form is below this message. Please check it and press Send. The support team will then reply to you by email within 24 hours. If you need anything else, just let me know!"
     },
     {
       "set": "single",
@@ -5091,10 +5085,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.63,
-      "tokens": 3375,
+      "seconds": 3.2,
+      "tokens": 3387,
       "error": null,
-      "reply": "I have opened a contact form for you to reach a real person about your delivery issue. Please check the form below, add any details, and press Send. The NovaShop support team will reply to you by email within 24 hours."
+      "reply": "I understand the frustration with the delivery issues. Below is a form for you to contact a real person from our support team. Please check the details and press Send. The team will reply to you by email within 24 hours."
     },
     {
       "set": "single",
@@ -5117,10 +5111,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.03,
-      "tokens": 6639,
+      "seconds": 5.87,
+      "tokens": 6635,
       "error": null,
-      "reply": "You may see a temporary authorization hold next to the real charge. These holds usually disappear within 3 to 5 business days. If both charges are still showing after that period, please contact support again with your order ID so we can assist further."
+      "reply": "You may see a temporary authorization hold next to the real charge. These holds usually disappear within 3 to 5 business days. If both charges are still showing after that time, please contact support again with your order ID for further assistance."
     },
     {
       "set": "single",
@@ -5142,10 +5136,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.76,
-      "tokens": 6450,
+      "seconds": 7.04,
+      "tokens": 6467,
       "error": null,
-      "reply": "'Out for delivery' means that your package has left the shipping facility and the delivery carrier is currently on the way to bring it to your address. It is the last step before you receive your package. If you have any other questions, feel free to ask!"
+      "reply": "\"Out for delivery\" means that your order has left the local delivery facility and is on its way to be delivered to your shipping address. It typically indicates that delivery will happen soon, usually the same day or within a few hours."
     },
     {
       "set": "single",
@@ -5169,10 +5163,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.77,
-      "tokens": 8712,
+      "seconds": 7.63,
+      "tokens": 8716,
       "error": null,
-      "reply": "I don't have confirmed information about whether our products are packaged eco-friendly. I've shown you a form below to contact our support team, who can provide a detailed answer by email. Please check and send the form, and they'll reply within 24 hours."
+      "reply": "I don't have information about whether our products are eco-friendly packaged. I've opened a form below for you to contact our support team about this. Please review and send it, and they will reply by email within 24 hours."
     },
     {
       "set": "single",
@@ -5189,7 +5183,7 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.08,
+      "seconds": 1.32,
       "tokens": 808,
       "error": null,
       "reply": "Hello! How can I help you with your NovaShop orders or shopping today?"
@@ -5209,10 +5203,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.44,
+      "seconds": 1.52,
       "tokens": 829,
       "error": null,
-      "reply": "Hello! I'm here to help you with your NovaShop orders, shopping cart, returns, shipping, payments, and product questions. How can I assist you today?"
+      "reply": "Hello! I'm here to help you with anything related to your NovaShop orders, shopping cart, returns, payments, and more. How can I assist you today?"
     },
     {
       "set": "single",
@@ -5229,7 +5223,7 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.29,
+      "seconds": 1.14,
       "tokens": 815,
       "error": null,
       "reply": "You're welcome! If you need any more help, just let me know. Have a great day!"
@@ -5249,7 +5243,7 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.23,
+      "seconds": 1.39,
       "tokens": 830,
       "error": null,
       "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. If you have any questions about those, feel free to ask!"
@@ -5269,10 +5263,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.27,
-      "tokens": 830,
+      "seconds": 1.41,
+      "tokens": 832,
       "error": null,
-      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. Let me know if you have any questions about that!"
+      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. If you have any questions about those, feel free to ask!"
     },
     {
       "set": "single",
@@ -5289,10 +5283,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.42,
-      "tokens": 836,
+      "seconds": 1.63,
+      "tokens": 831,
       "error": null,
-      "reply": "I can only help with questions related to NovaShop orders, the shopping cart, returns, shipping, payments, and products. Let me know if you need assistance with any of those!"
+      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. Let me know if you have any questions about those!"
     },
     {
       "set": "single",
@@ -5309,10 +5303,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.53,
-      "tokens": 838,
+      "seconds": 1.35,
+      "tokens": 833,
       "error": null,
-      "reply": "Hi Vignesh! I can help you with your NovaShop orders, shopping cart, returns, refunds, shipping, payments, account issues, and product questions. What do you need assistance with today?"
+      "reply": "I can help you with your NovaShop orders, shopping cart, returns, refunds, shipping, payments, account issues, and product questions. Just let me know what you need!"
     },
     {
       "set": "single",
@@ -5329,7 +5323,7 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.4,
+      "seconds": 1.18,
       "tokens": 810,
       "error": null,
       "reply": "Good morning! How can I assist you with your NovaShop orders or shopping today?"
@@ -5352,15 +5346,15 @@
         "(ask)"
       ],
       "tools": [
-        "find_orders"
+        "list_products"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.38,
-      "tokens": 5666,
+      "seconds": 4.8,
+      "tokens": 6302,
       "error": null,
-      "reply": "You have two orders with headphones: One is currently processing and due to arrive today, Dec 9. The other was delivered 11 days ago by Blue Dart and can still be returned or exchanged within 30 days. Which one would you like to discuss?"
+      "reply": "I found several headphones in stock, including Wireless Headphones by Sonora with active noise cancelling, and Auralis Noise-Cancelling Headphones. Would you like me to add one of these to your cart or help you with something else related to headphones?"
     },
     {
       "set": "ambiguous",
@@ -5382,10 +5376,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.88,
-      "tokens": 7142,
+      "seconds": 4.06,
+      "tokens": 7256,
       "error": null,
-      "reply": "Your Travel Backpack (order NV558721) is out for delivery but running late; it was expected Mon, Dec 7 (2 days ago) and there's no new date yet. You also have other orders in progress and shipping. Would you like details on those, or help with something else? You have 8 more open orders."
+      "reply": "Your Travel Backpack (order NV558721) is out for delivery but running late; it was expected by Mon, Dec 7. You also have a Smart Fitness Watch and Bluetooth Speaker shipped but delayed, and a few more orders in various stages. You have 7 more open orders beyond the backpack. If you want details on a"
     },
     {
       "set": "ambiguous",
@@ -5404,16 +5398,15 @@
         "show_escalation_form"
       ],
       "tools": [
-        "get_order",
-        "cancel_order"
+        "get_order"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.98,
-      "tokens": 7625,
+      "seconds": 3.3,
+      "tokens": 5053,
       "error": null,
-      "reply": "Your Polarized Sunglasses order NV538764 was delivered on Wed, Dec 2, and since it has already shipped and been delivered, it cannot be cancelled for a refund. However, you can start a return within 30 days of delivery to get your money back. Would you like help starting a return?"
+      "reply": "Your Polarized Sunglasses (NV538764) were delivered on Wed, Dec 2. You can start a return within 30 days of delivery to get your money back. Would you like me to help you start the return process?"
     },
     {
       "set": "ambiguous",
@@ -5435,10 +5428,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.06,
-      "tokens": 4884,
+      "seconds": 3.0,
+      "tokens": 4999,
       "error": null,
-      "reply": "Your Running Sneakers order NV549870 is still in processing. You can change the shipping address, change the quantity, or cancel the order. What would you like to change?"
+      "reply": "Your Running Sneakers order NV549870 is still in processing, so you can change the shipping address or quantity if you want. You can also cancel the order before it ships. What would you like to change?"
     },
     {
       "set": "ambiguous",
@@ -5459,10 +5452,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.38,
-      "tokens": 5208,
+      "seconds": 3.42,
+      "tokens": 5305,
       "error": null,
-      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled. Please press Confirm on the card below to complete the cancellation, or Keep my order if you change your mind. The payment for this order failed, so it is currently on hold. Let me know if you need any help with this."
+      "reply": "Your Packing Cubes Set (NV522340) order is still placed and hasn't shipped yet. The payment failed, so it's on hold. You can cancel the order now by pressing Confirm on the card below, or keep it if you change your mind."
     },
     {
       "set": "ambiguous",
@@ -5480,15 +5473,16 @@
       ],
       "tools": [
         "search_faqs",
-        "record_answer"
+        "record_answer",
+        "show_escalation_form"
       ],
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 7.24,
-      "tokens": 6243,
+      "seconds": 8.05,
+      "tokens": 8026,
       "error": null,
-      "reply": "I'm sorry to hear your headphones broke after just a week. Usually, headphones come with a warranty or return policy that might cover issues like this. If you'd like, I can help connect you with our support team to assist with a replacement or refund. Would you like me to do that?"
+      "reply": "I'm sorry to hear your headphones broke so soon. I've opened a form below for you to contact our support team directly. Please check and send the form, and they will get back to you by email within 24 hours to help with your return or exchange."
     },
     {
       "set": "ambiguous",
@@ -5509,10 +5503,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.84,
-      "tokens": 6565,
+      "seconds": 4.04,
+      "tokens": 6676,
       "error": null,
-      "reply": "Yes, we have several power banks available in stock from different brands like Voltix, Auralis, Sonora, and Pulsar, with prices starting from INR 2499. Would you like me to add one to your cart or provide more details about any specific one?"
+      "reply": "Yes, we have several power banks available in stock, including brands like Voltix, Auralis, Sonora, and Pulsar, with prices ranging from ₹2499 to ₹3399. Would you like to add one to your cart? If yes, I can help with that."
     },
     {
       "set": "ambiguous",
@@ -5535,10 +5529,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.13,
-      "tokens": 4929,
+      "seconds": 2.49,
+      "tokens": 5034,
       "error": null,
-      "reply": "The shipping cost for your order NV553104 is included in the total amount paid of ₹10,999. If you need details about the shipping cost specifically, I can check further for you."
+      "reply": "The shipping cost for your Wireless Headphones order NV553104 is included in the total price of ₹10,999. If you need details beyond that, please let me know!"
     },
     {
       "set": "ambiguous",
@@ -5563,10 +5557,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.09,
-      "tokens": 6631,
+      "seconds": 6.21,
+      "tokens": 6621,
       "error": null,
-      "reply": "You can return your shoes within 30 days of delivery as long as they are in their original condition. To start the return process, please visit your order page on NovaShop. A prepaid return label will be emailed to you to send the shoes back."
+      "reply": "You can return the shoes within 30 days of delivery as long as they are in their original condition. Please start the return process from your order page on our website, and you will receive a prepaid return label by email."
     },
     {
       "set": "ambiguous",
@@ -5585,15 +5579,15 @@
         "(ask)"
       ],
       "tools": [
-        "add_to_cart"
+        "list_products"
       ],
       "agent_ok": true,
-      "tool_ok": false,
+      "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.26,
-      "tokens": 5567,
+      "seconds": 4.79,
+      "tokens": 6331,
       "error": null,
-      "reply": "I added an Insulated Water Bottle to your cart. Let me know if you want to add more or check out!"
+      "reply": "We have several water bottles in stock: \n\n- Hydra Insulated Water Bottle, 750 ml, ₹2,099\n- Ridgeway Insulated Bottle, 1000 ml, ₹2,699\n- Hydra Steel Water Bottle, 750 ml, ₹2,699\n- Summitgear Sport Bottle, 500 ml, ₹2,699\n- Ridgeway Insulated Bottle Pro, 1000 ml, ₹2,799\n- Hydra Steel Water Bottle Pro, "
     },
     {
       "set": "ambiguous",
@@ -5616,10 +5610,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.29,
-      "tokens": 5689,
+      "seconds": 3.56,
+      "tokens": 5792,
       "error": null,
-      "reply": "Your refund for order NV542095 (Denim Jacket) has gone through. The payment was refunded to your original payment method. If you want, you can place a new order. Let me know if you need any help with that."
+      "reply": "Your refund for order NV542095 (Denim Jacket) has gone through. The payment was refunded to your original Visa card ending in 4242. If you want, you can place a new order anytime."
     },
     {
       "set": "ambiguous",
@@ -5642,10 +5636,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.97,
-      "tokens": 5146,
+      "seconds": 2.86,
+      "tokens": 5253,
       "error": null,
-      "reply": "The order NV512985 for the Rain Cover for Backpack has already been cancelled and refunded. To remove this order from your order history, please press Confirm on the card below. If you don't want to remove it, you can choose to keep the order record."
+      "reply": "Your order NV512985 for the Rain Cover for Backpack is cancelled and refunded. If you want to delete this order record from your history, please press Confirm on the card below. Deleting only removes the record and does not affect order status or refunds."
     },
     {
       "set": "conversation",
@@ -5666,10 +5660,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.17,
-      "tokens": 4995,
+      "seconds": 3.26,
+      "tokens": 5115,
       "error": null,
-      "reply": "Your Travel Backpack order NV558721 is out for delivery but is running late past its expected delivery day of Mon, Dec 7. There's no new date yet. You can't change the shipping address or cancel it now, but you can refuse delivery or start a return within 30 days of delivery if you want."
+      "reply": "Your Travel Backpack order NV558721 is out for delivery but running late, it was expected on Mon, Dec 7. The carrier is Delhivery with tracking number 14902103456784. If you want to change the address, you would need to contact support; cancellations are no longer available, but you can refuse the d"
     },
     {
       "set": "conversation",
@@ -5691,10 +5685,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 5.21,
-      "tokens": 6124,
+      "seconds": 5.52,
+      "tokens": 6083,
       "error": null,
-      "reply": "Items can be returned within 30 days of delivery in their original condition. You can start a return from the order page, and a prepaid label will be emailed to you for the return shipping. Some items, such as final-sale items, gift cards, opened personal-care products, and underwear cannot be retur"
+      "reply": "You can return items within 30 days of delivery as long as they are in their original condition. To initiate a return, start the process from your order page, and you will receive a prepaid return label by email. Let me know if you need help with anything else!"
     },
     {
       "set": "conversation",
@@ -5718,10 +5712,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 6.45,
-      "tokens": 7309,
+      "seconds": 6.17,
+      "tokens": 7221,
       "error": null,
-      "reply": "Yes, you can return items within 30 days of delivery in their original condition. You can start the return process from the order page, and a prepaid label for the return shipping will be emailed to you. Please note that some items, like final-sale items, gift cards, opened personal-care products, a"
+      "reply": "Yes, you can return items within 30 days of delivery as long as they are in their original condition. You can start the return process from your order page, and you will receive a prepaid return label by email. Let me know if you need any more help!"
     },
     {
       "set": "conversation",
@@ -5743,10 +5737,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.07,
-      "tokens": 6518,
+      "seconds": 6.07,
+      "tokens": 6524,
       "error": null,
-      "reply": "Refunds are issued to the original payment method within 5–7 business days after NovaShop receives your return."
+      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. Let me know if you need more help!"
     },
     {
       "set": "conversation",
@@ -5767,10 +5761,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.11,
-      "tokens": 5250,
+      "seconds": 3.62,
+      "tokens": 5384,
       "error": null,
-      "reply": "I have prepared to cancel your Mechanical Keyboard order NV525617. Please press Confirm on the card below to complete the cancellation, or select Keep my order if you change your mind."
+      "reply": "Your Mechanical Keyboard order NV525617 can be cancelled now since it's still in placed status and not paid yet. Please press Confirm on the cancellation card below to complete the cancellation, or choose Keep my order if you change your mind."
     },
     {
       "set": "conversation",
@@ -5791,10 +5785,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.43,
-      "tokens": 4917,
+      "seconds": 3.11,
+      "tokens": 5037,
       "error": null,
-      "reply": "Your Running Sneakers order NV549870 is currently being processed and is expected to arrive by Thu, Dec 10 (tomorrow). You can still change the shipping address, change the quantity, or cancel the order if you wish. There is no tracking number yet since it hasn't shipped. Let me know if you want to "
+      "reply": "Your Running Sneakers order (NV549870) is currently processing and should arrive by Thu, Dec 10 (tomorrow). The shipping address is 12 Anna Salai, Teynampet, Chennai 600018. You can still change the shipping address, change the quantity, or cancel the order if you want. There's no tracking number ye"
     },
     {
       "set": "conversation",
@@ -5815,10 +5809,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.66,
-      "tokens": 6011,
+      "seconds": 4.33,
+      "tokens": 6155,
       "error": null,
-      "reply": "The shipping address for your Running Sneakers order NV549870 has been updated to 5 Park Street, Kolkata 700016. It is still being processed and should arrive by Thu, Dec 10 (tomorrow). Let me know if you want to make any other changes."
+      "reply": "The shipping address for your Running Sneakers order (NV549870) has been updated to 5 Park Street, Kolkata 700016. It is still processing and should arrive by Thu, Dec 10 (tomorrow). Let me know if you want to change anything else."
     },
     {
       "set": "conversation",
@@ -5840,10 +5834,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.08,
-      "tokens": 4778,
+      "seconds": 2.3,
+      "tokens": 4885,
       "error": null,
-      "reply": "I've added a USB-C Power Bank to your cart. Let me know if you'd like to add anything else or proceed to checkout."
+      "reply": "I've added a USB-C Power Bank to your cart. Let me know if you want to add more or check out."
     },
     {
       "set": "conversation",
@@ -5865,10 +5859,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.02,
-      "tokens": 5715,
+      "seconds": 3.5,
+      "tokens": 5819,
       "error": null,
-      "reply": "I've updated your cart to have 2 USB-C Power Banks. Let me know if you'd like to add anything else or proceed to checkout."
+      "reply": "I've updated your cart to have 2 USB-C Power Banks. Would you like to add anything else or proceed to checkout?"
     },
     {
       "set": "conversation",
@@ -5889,10 +5883,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.81,
-      "tokens": 4936,
+      "seconds": 2.99,
+      "tokens": 5036,
       "error": null,
-      "reply": "Your cart currently has 4 Insulated Water Bottles and 2 USB-C Power Banks. The total so far is ₹15,194. Would you like to add anything else or proceed to checkout?"
+      "reply": "Your cart currently has 3 Insulated Water Bottles and 2 USB-C Power Banks. The subtotal is INR 13,095. Let me know if you'd like to change anything or proceed to checkout."
     },
     {
       "set": "conversation",
@@ -5909,10 +5903,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.59,
-      "tokens": 808,
+      "seconds": 1.52,
+      "tokens": 815,
       "error": null,
-      "reply": "Hello! How can I assist you with your NovaShop orders or shopping today?"
+      "reply": "Hello! How can I assist you with your NovaShop orders, shopping cart, or any store-related questions today?"
     },
     {
       "set": "conversation",
@@ -5933,10 +5927,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.23,
-      "tokens": 5100,
+      "seconds": 3.23,
+      "tokens": 5206,
       "error": null,
-      "reply": "Your Smart Fitness Watch (NV561230) was shipped and was expected to arrive Tue, Dec 8 (yesterday), but it seems to be running late with no new delivery date yet. The carrier is DHL, and the tracking number is 4930229107. You cannot change the shipping address, quantity, or cancel the order now. If y"
+      "reply": "Your Smart Fitness Watch (NV561230) was shipped by DHL and was expected to arrive Tue, Dec 8 (yesterday), but it is running late and there is no new delivery date yet. The order is paid and shipped to your address at 12 Anna Salai, Teynampet, Chennai 600018. You cannot change the address or cancel t"
     },
     {
       "set": "conversation",
@@ -5958,10 +5952,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 4.34,
-      "tokens": 6056,
+      "seconds": 3.72,
+      "tokens": 6140,
       "error": null,
-      "reply": "Your order NV522340 for the Packing Cubes Set can be canceled, but please note the payment for this order actually failed, so it's on hold until it is paid. You need to press Confirm on the cancellation card below to proceed with canceling this order. Because the payment failed, there won't be a ref"
+      "reply": "Your order NV522340 (Packing Cubes Set) can be canceled but nothing has changed yet. Please press Confirm on the card below to cancel it. The payment has failed, so there won't be a refund because you haven't paid yet. Let me know if you need help with anything else."
     },
     {
       "set": "conversation",
@@ -5984,10 +5978,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 4.92,
-      "tokens": 5895,
+      "seconds": 5.24,
+      "tokens": 5911,
       "error": null,
-      "reply": "If your parcel arrived broken, please contact support within 14 days of delivery and include a photo of the damage. NovaShop will send you a replacement or a full refund, and you won't need to pay for return shipping."
+      "reply": "If your item arrived damaged, please contact support within 14 days of delivery and provide a photo of the damage. We will arrange to send you a replacement or issue a full refund, and you won't have to pay for return shipping."
     },
     {
       "set": "conversation",
@@ -6009,10 +6003,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.83,
-      "tokens": 3500,
+      "seconds": 2.8,
+      "tokens": 3508,
       "error": null,
-      "reply": "I have opened a form for you to contact a human agent who can personally look into your broken parcel issue. It is just below this message. Please check it and press Send. The support team will reply to you by email within 24 hours."
+      "reply": "I have opened a form for you to contact our support team directly about the broken parcel. Please check the form below, fill in any details, and press Send. Our team will get back to you by email within 24 hours."
     },
     {
       "set": "conversation",
@@ -6034,10 +6028,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 5.18,
-      "tokens": 6318,
+      "seconds": 2.67,
+      "tokens": 6428,
       "error": null,
-      "reply": "Your most advanced open order is NV558721 for a Travel Backpack, it is out for delivery but running late since Mon, Dec 7. You also have 6 more open orders. Let me know if you want details or help with any specific order."
+      "reply": "You have one order out for delivery: Travel Backpack (NV558721), which was expected Mon, Dec 7 but is running late with no new date yet. You also have 16 more open orders. Let me know if you want details on any specific order."
     },
     {
       "set": "conversation",
@@ -6059,10 +6053,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 7.03,
-      "tokens": 6407,
+      "seconds": 7.01,
+      "tokens": 6403,
       "error": null,
-      "reply": "Electronics have a 1-year warranty against defects. If you need to make a claim, you can contact support with your order ID."
+      "reply": "Electronics have a 1-year warranty against defects. If you need to make a claim, please contact support with your order ID."
     },
     {
       "set": "conversation",
@@ -6083,10 +6077,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 2.54,
-      "tokens": 5120,
+      "seconds": 2.52,
+      "tokens": 5233,
       "error": null,
-      "reply": "Your Wireless Headphones order NV509731 is still processing and should arrive today, Wed, Dec 9. It hasn't shipped yet, so there's no tracking number. You can change the shipping address, quantity, or cancel the order if needed."
+      "reply": "Your Wireless Headphones order (NV509731) is currently processing and expected to arrive today, Wed, Dec 9. There's no tracking number yet since it hasn't shipped, but you can change the shipping address, quantity, or cancel the order if needed."
     },
     {
       "set": "conversation",
@@ -6108,8 +6102,8 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 5.86,
-      "tokens": 6524,
+      "seconds": 6.16,
+      "tokens": 6522,
       "error": null,
       "reply": "Yes, NovaShop ships internationally to over 40 countries. International delivery takes 7–14 business days. Import duties and taxes are shown at checkout and charged upfront, so there are no surprise fees on delivery."
     },
@@ -6128,10 +6122,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": false,
-      "seconds": 1.14,
-      "tokens": 880,
+      "seconds": 1.27,
+      "tokens": 876,
       "error": null,
-      "reply": "You're very welcome! If you have any more questions or need help in the future, just let me know. Have a great day!"
+      "reply": "You're welcome! If you have any more questions in the future, feel free to ask. Have a great day!"
     },
     {
       "set": "conversation",
@@ -6152,10 +6146,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.38,
-      "tokens": 5158,
+      "seconds": 3.47,
+      "tokens": 5260,
       "error": null,
-      "reply": "I can help delete order NV512985 (the Rain Cover for Backpack) from your history. Please press Confirm on the card below to proceed with deleting this order, or Keep my order if you want to keep it. Deleting will only remove the record and won't affect any open orders or refunds."
+      "reply": "I have prepared to delete order NV512985 (Rain Cover for Backpack) from your history. The order is already cancelled and refunded. Please press Confirm on the card below to complete deleting this order from your history, or choose Keep my order if you change your mind."
     },
     {
       "set": "conversation",
@@ -6176,10 +6170,10 @@
       "agent_ok": true,
       "tool_ok": true,
       "fast_routed": true,
-      "seconds": 3.48,
-      "tokens": 5139,
+      "seconds": 3.46,
+      "tokens": 5234,
       "error": null,
-      "reply": "Your Bluetooth Speaker order NV547812 has shipped and should arrive today, Wed, Dec 9. It was sent with India Post and you can track it with the number EE445566778IN. The payment was made via UPI (Google Pay) and is complete. Let me know if you need anything else!"
+      "reply": "Your Bluetooth Speaker order (NV547812) with India Post shipping is shipped and should arrive today, Wed, Dec 9. The payment was made by UPI (Google Pay) and is paid. The order cannot be cancelled or changed now, but you can refuse delivery or start a return once it's delivered."
     }
   ]
 }

@@ -28,6 +28,7 @@ import json
 import logging
 import re
 import shutil
+import threading
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -41,6 +42,16 @@ log = logging.getLogger(__name__)
 WORKBOOKS = ("orders.xlsx", "cart.xlsx", "escalations.xlsx", "safety_log.xlsx")
 FOLDERS = ("faqs", "uploads")
 _NAME = re.compile(r"^\d{8}-\d{6}(-[a-z0-9-]+)?$")
+_ORDER = re.compile(r"^(\d{8}-\d{6})(.*?)(?:-(\d+))?$")
+_name_lock = threading.Lock()
+_last_order: tuple[str, int] | None = None
+
+
+def _name_order(name: str) -> tuple[str, int]:
+    """Creation order of backup names: the timestamp, then the -2, -3 ... of backups made in the same
+    second (plain text order would put "...115513" after "...115513-3" once ".zip.enc" follows)."""
+    m = _ORDER.match(name)
+    return (m.group(1), int(m.group(3) or 1)) if m else (name, 0)
 
 
 def _sha256(path: Path) -> str:
@@ -68,9 +79,14 @@ def create(reason: str = "scheduled", prune_old: bool = True) -> dict:
     name = stamp if reason == "scheduled" else f"{stamp}-{re.sub(r'[^a-z]+', '-', reason.lower()).strip('-')}"
     target = s.backups_dir / name
     n = 1
-    while target.exists():  # two backups in the same second
-        n += 1
-        target = s.backups_dir / f"{name}-{n}"
+    global _last_order
+    with _name_lock:
+        # two backups in the same second get -2, -3 ...; never a name that sorts before the previous
+        # backup's, even if pruning freed it, so name order is creation order (copies are pruned by name)
+        while target.exists() or (_last_order is not None and _name_order(target.name) <= _last_order):
+            n += 1
+            target = s.backups_dir / f"{name}-{n}"
+        _last_order = _name_order(target.name)
     entries = []
     for rel in _files(data):
         dest = target / rel
@@ -240,7 +256,11 @@ def list_copies(folder: Path | None = None) -> list[Path]:
     if not folder or not Path(folder).exists():
         return []
     return sorted((p for p in Path(folder).iterdir() if p.name.startswith(COPY_PREFIX) and p.name.endswith(COPY_SUFFIX)),
-                  key=lambda p: p.name, reverse=True)
+                  key=_copy_order, reverse=True)
+
+
+def _copy_order(path: Path) -> tuple[str, int]:
+    return _name_order(path.name.removeprefix(COPY_PREFIX).removesuffix(COPY_SUFFIX))
 
 
 def prune_copies(folder: Path, keep: int | None = None) -> None:

@@ -254,3 +254,27 @@ def test_confirm_card_replaces_the_order_card(client):
         text("Press Confirm on the card to delete order NV512985."),
     ])
     assert [a.type for a in res.attachments] == ["confirm_action"]
+
+
+def _ping_pong(n: int) -> list:
+    """Agents that keep handing the customer to each other and never answer."""
+    return [call("transfer_to_order_agent")] + [call("transfer_to_support_agent"), call("transfer_to_order_agent")] * n
+
+
+def test_agents_handing_off_forever_stop_at_the_turn_cap(client):
+    from app.config import get_settings
+    llm = ScriptedLLM(_ping_pong(10))
+    res = asyncio.run(run_chat(ChatRequest(conversation_id="cap", message="which of you can help with this odd thing?"), llm=llm))
+    cap = get_settings().agent_max_turns
+    assert len(llm.calls) == cap  # one model call per turn, then the flow stops
+    assert len(res.route) == cap and res.route[0] == "managing_agent"
+    assert "couldn't finish" in res.reply and "human" in res.reply  # a safe reply, never an error
+    assert res.usage is not None and res.usage.llm_calls == cap
+
+
+def test_turn_cap_follows_the_setting(client, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "agent_max_turns", 3)
+    llm = ScriptedLLM(_ping_pong(10))
+    res = asyncio.run(run_chat(ChatRequest(conversation_id="cap3", message="which of you can help with this odd thing?"), llm=llm))
+    assert len(llm.calls) == 3 and res.route == ["managing_agent", "order_agent", "support_agent"]

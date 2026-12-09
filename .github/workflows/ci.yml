@@ -39,8 +39,8 @@ jobs:
         run: ruff check . --output-format=github
       - name: Type check (mypy)
         run: mypy
-      - name: Tests with coverage
-        run: python -m pytest -q --cov=app --cov-report=term-missing:skip-covered --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
+      - name: Tests with coverage (fails under 90%; 94% on Dec 9, 2026)
+        run: python -m pytest -q --cov=app --cov-fail-under=90 --cov-report=term-missing:skip-covered --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
       - name: Recovery drill (data loss, damaged backup, lost machine, crash mid-email)
         run: python ../ops/drill.py && cat ../ops/RESTORE_DRILL.md >> $GITHUB_STEP_SUMMARY
 
