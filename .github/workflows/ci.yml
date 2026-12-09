@@ -40,7 +40,14 @@ jobs:
       - name: Type check (mypy)
         run: mypy
       - name: Tests with coverage (fails under 90%; 94% on Dec 9, 2026)
-        run: python -m pytest -q --cov=app --cov-fail-under=90 --cov-report=term-missing:skip-covered --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -q -rfE --cov=app --cov-fail-under=90 --cov-report=term-missing:skip-covered --cov-report=markdown-append:$GITHUB_STEP_SUMMARY 2>&1 | tee pytest.log || {
+            # failures as annotations: readable on the run page without signing in
+            grep -E "^(FAILED|ERROR) |Coverage failure|^TOTAL" pytest.log | head -20 | sed 's/^/::error title=pytest::/'
+            exit 1
+          }
       - name: Recovery drill (data loss, damaged backup, lost machine, crash mid-email)
         run: python ../ops/drill.py && cat ../ops/RESTORE_DRILL.md >> $GITHUB_STEP_SUMMARY
 
