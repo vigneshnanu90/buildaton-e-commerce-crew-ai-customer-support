@@ -8,12 +8,8 @@ import pytest
 
 from app.config import get_settings
 from app.customer import CUSTOMER
+from tests.files import JPG, PDF, PNG
 from tests.test_agents import call, run, text
-
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
-JPG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
-PDF = b"%PDF-1.4\n%fake but signed\n"
-
 
 # ---- 1. the one customer ------------------------------------------------------------------------
 
@@ -202,9 +198,11 @@ def test_upload_accepts_png_jpg_pdf(client):
     for name, data, ctype in (("damage.png", PNG, "image/png"), ("box.JPG", JPG, "image/jpeg"),
                               ("receipt.pdf", PDF, "application/pdf")):
         r = _upload(client, name, data)
-        assert r.status_code == 201 and r.json()["content_type"] == ctype and r.json()["size"] == len(data)
+        assert r.status_code == 201 and r.json()["content_type"] == ctype
         got = client.get(f"/api/attachments/{r.json()['attachment_id']}")
-        assert got.status_code == 200 and got.content == data
+        assert got.status_code == 200 and len(got.content) == r.json()["size"]
+        if ctype == "application/pdf":
+            assert got.content == data  # PDFs are stored as sent; photos are re-saved (test_safeguards)
 
 
 def test_upload_type_and_size_checks(client):
@@ -242,7 +240,7 @@ def test_chat_attachment_goes_with_the_escalation_email(client, monkeypatch):
     assert t["status"] == "sent" and t["attachments"] == ["broken-mug.jpg"]
     parts = list(sent[0].iter_attachments())
     assert [(p.get_filename(), p.get_content_type()) for p in parts] == [("broken-mug.jpg", "image/jpeg")]
-    assert parts[0].get_content() == JPG
+    assert parts[0].get_content() == client.get(f"/api/attachments/{att['attachment_id']}").content  # the cleaned photo
     # the file went with that ticket; a later ticket in the same chat doesn't send it again
     t2 = client.post("/api/escalations", json={**TICKET, "subject": "Other", "conversation_id": "dmg"}).json()
     assert t2["attachments"] == []

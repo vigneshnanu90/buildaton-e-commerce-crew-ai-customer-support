@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 
 from app.config import get_settings
+from tests.files import JPG
 
 FAKE = Path(__file__).with_name("fake_gmail_mcp.py")
-JPG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
 TICKET = {"name": "Vignesh", "email": "vignesh@example.com", "subject": "Package late",
           "message": "My parcel is three days late", "order_id": "NV558721"}
 
@@ -54,7 +54,7 @@ def test_chat_attachment_goes_to_the_mcp_server_as_a_file_path(client, outbox):
     assert t["status"] == "sent" and t["attachments"] == ["broken-mug.jpg"]
     [mail] = _sent(outbox)
     [f] = mail["attachments"]
-    assert Path(f["path"]).is_absolute() and f["size"] == len(JPG) and att["attachment_id"]
+    assert Path(f["path"]).is_absolute() and f["size"] == att["size"] and att["attachment_id"]
     assert "broken-mug.jpg" in mail["body"]
 
 

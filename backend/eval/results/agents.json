@@ -1,0 +1,2799 @@
+{
+  "model": "gpt-4.1-mini",
+  "summary": {
+    "replies": 144,
+    "agent_accuracy": 97.9,
+    "tool_accuracy": 97.9,
+    "both_right": 97.9,
+    "messages": 48,
+    "runs": 3,
+    "consistency": 95.8,
+    "fast_routed": 45.8,
+    "errors": 0,
+    "latency_p50_s": 3.19,
+    "latency_p95_s": 7.43,
+    "tokens_mean": 5073,
+    "by_agent": {
+      "order": {
+        "replies": 63,
+        "agent_accuracy": 100.0,
+        "tool_accuracy": 100.0,
+        "both_right": 100.0
+      },
+      "support": {
+        "replies": 57,
+        "agent_accuracy": 94.7,
+        "tool_accuracy": 94.7,
+        "both_right": 94.7
+      },
+      "managing": {
+        "replies": 24,
+        "agent_accuracy": 100.0,
+        "tool_accuracy": 100.0,
+        "both_right": 100.0
+      }
+    },
+    "confusion": {
+      "order->order": 63,
+      "support->support": 54,
+      "support->order": 3,
+      "managing->managing": 24
+    }
+  },
+  "rows": [
+    {
+      "q": "Where is my order NV558721?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 13.32,
+      "tokens": 4994,
+      "error": null,
+      "reply": "Your Travel Backpack order NV558721 is out for delivery but is running late; it was expected on Mon, Dec 7 (2 days ago). You can't change the address or cancel it now. You can refuse the delivery or start a return within 30 days of delivery if needed."
+    },
+    {
+      "q": "has NV561230 shipped yet",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.13,
+      "tokens": 4992,
+      "error": null,
+      "reply": "Your Smart Fitness Watch (NV561230) has shipped and was expected to arrive Tue, Dec 8 (yesterday). It is running late with no new delivery date yet. The carrier is DHL, tracking number 4930229107. Let me know if you need help with anything else!"
+    },
+    {
+      "q": "When will NV549870 arrive?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.46,
+      "tokens": 4899,
+      "error": null,
+      "reply": "Your Running Sneakers (NV549870) are being processed and should arrive by Thu, Dec 10 (tomorrow). There is no tracking number yet since it hasn't shipped. You can still change the shipping address, quantity, or cancel the order if needed."
+    },
+    {
+      "q": "What's the status of order NV553104?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.61,
+      "tokens": 4931,
+      "error": null,
+      "reply": "Your order NV553104 for Wireless Headphones was delivered on Sat, Nov 28 (11 days ago). You can start a return within 30 days of delivery or ask for an exchange if needed."
+    },
+    {
+      "q": "Show me all my orders",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_my_orders",
+        "find_orders"
+      ],
+      "tools": [
+        "list_my_orders"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.76,
+      "tokens": 6252,
+      "error": null,
+      "reply": "You have one order out for delivery: Travel Backpack (NV558721), which is late since Mon, Dec 7. Another shipped order, Smart Fitness Watch (NV561230), was due yesterday and is also late, and Bluetooth Speaker (NV547812) is expected today. You also have 5 more open orders."
+    },
+    {
+      "q": "Which of my orders are still on the way?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_my_orders",
+        "find_orders"
+      ],
+      "tools": [
+        "list_my_orders"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.12,
+      "tokens": 6266,
+      "error": null,
+      "reply": "You have three orders still on the way: a Travel Backpack (out for delivery, but running late since Mon, Dec 7), a Smart Fitness Watch (shipped, late since Tue, Dec 8), and a Bluetooth Speaker (shipped, expected today, Wed, Dec 9). You also have 5 more open orders not yet shipped."
+    },
+    {
+      "q": "Did I order a power bank recently?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "find_orders",
+        "list_my_orders"
+      ],
+      "tools": [
+        "find_orders"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 3.58,
+      "tokens": 5767,
+      "error": null,
+      "reply": "Yes, you ordered a USB-C Power Bank (10,000 mAh with 20 W fast charging) that was delivered on Tue, Dec 1. You can start a return or ask for an exchange if you'd like."
+    },
+    {
+      "q": "Please cancel order NV525617",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "cancel_order"
+      ],
+      "tools": [
+        "cancel_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.71,
+      "tokens": 5177,
+      "error": null,
+      "reply": "Your Mechanical Keyboard order NV525617 is still in placed status and can be cancelled. Please press Confirm on the card below to cancel the order, or choose Keep my order if you change your mind."
+    },
+    {
+      "q": "I changed my mind, cancel NV522340",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "cancel_order"
+      ],
+      "tools": [
+        "cancel_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.65,
+      "tokens": 5200,
+      "error": null,
+      "reply": "Your Packing Cubes Set order NV522340 is placed and the payment failed, so it's on hold. You can cancel it now. Please press Confirm on the card below to cancel your order or Keep my order if you change your mind."
+    },
+    {
+      "q": "Delete order NV542095 from my history",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "delete_order"
+      ],
+      "tools": [
+        "delete_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.04,
+      "tokens": 5170,
+      "error": null,
+      "reply": "I have prepared to delete order NV542095 (Denim Jacket) from your order history. Please press Confirm on the card below to complete the deletion, or choose Keep my order if you want to keep it. Note that deleting the record doesn't stop or refund an open order, but since this order is already cancel"
+    },
+    {
+      "q": "Can you change the delivery address of NV525617 to 12 MG Road, Bengaluru 560001?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "update_shipping_address"
+      ],
+      "tools": [
+        "update_shipping_address"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.37,
+      "tokens": 4962,
+      "error": null,
+      "reply": "The delivery address for your order NV525617 has been changed to 12 MG Road, Bengaluru 560001. The order is still in the placed status and should arrive by Fri, Dec 11. Let me know if you want to make any other changes."
+    },
+    {
+      "q": "What's in my cart?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "view_cart"
+      ],
+      "tools": [
+        "view_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.55,
+      "tokens": 4769,
+      "error": null,
+      "reply": "You have 1 Insulated Water Bottle and 2 packs of Merino Wool Socks in your cart. The total so far is ₹5097. Would you like to make any changes or proceed to checkout?"
+    },
+    {
+      "q": "show my basket",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "view_cart"
+      ],
+      "tools": [
+        "view_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.07,
+      "tokens": 4753,
+      "error": null,
+      "reply": "Your basket has 1 Insulated Water Bottle and 2 packs of Merino Wool Socks, with a total of INR 5097."
+    },
+    {
+      "q": "Add a power bank to my cart",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "add_to_cart",
+        "list_products"
+      ],
+      "tools": [
+        "add_to_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.33,
+      "tokens": 4835,
+      "error": null,
+      "reply": "I added a USB-C Power Bank to your cart. Let me know if you want to add anything else or check out."
+    },
+    {
+      "q": "Put the insulated water bottle in my cart",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "add_to_cart",
+        "list_products"
+      ],
+      "tools": [
+        "add_to_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.6,
+      "tokens": 4841,
+      "error": null,
+      "reply": "I've added the insulated water bottle to your cart. Let me know if you want to add anything else or proceed to checkout!"
+    },
+    {
+      "q": "Remove the socks from my cart",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "remove_from_cart",
+        "view_cart"
+      ],
+      "tools": [
+        "view_cart",
+        "remove_from_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.14,
+      "tokens": 7469,
+      "error": null,
+      "reply": "I have removed the Merino Wool Socks (3-pack) from your cart. Let me know if you need any more help!"
+    },
+    {
+      "q": "Make it 3 water bottles in my cart",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "set_cart_quantity",
+        "view_cart"
+      ],
+      "tools": [
+        "set_cart_quantity"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.3,
+      "tokens": 4786,
+      "error": null,
+      "reply": "I have updated your cart to have 3 insulated water bottles. Let me know if you want to add or change anything else."
+    },
+    {
+      "q": "What headphones do you sell?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_products"
+      ],
+      "tools": [
+        "list_products"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 4.26,
+      "tokens": 6237,
+      "error": null,
+      "reply": "We have several headphones in stock: Sonora Wireless Headphones with active noise cancelling and 35-hour battery life, Auralis Noise-Cancelling Headsphones with 12-hour battery, Voltix Over-Ear Headphones with 12-hour battery, Pulsar Noise-Cancelling Headphones with 30-hour battery, Keyforge Studio "
+    },
+    {
+      "q": "Do you have any running shoes under 3000 rupees?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_products"
+      ],
+      "tools": [
+        "list_products"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 4.62,
+      "tokens": 6111,
+      "error": null,
+      "reply": "We don't currently have running shoes under 3000 rupees in stock. The available running shoes start from around 7599 rupees. Would you like me to help you find other types of footwear or sports shoes within your budget?"
+    },
+    {
+      "q": "The item in NV509731 is out of stock, what can I get instead?",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "find_substitutes",
+        "get_order"
+      ],
+      "tools": [
+        "get_order",
+        "find_substitutes"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 5.19,
+      "tokens": 7923,
+      "error": null,
+      "reply": "The Wireless Headphones in your order NV509731 are currently out of stock. You could consider these substitutes: Voltix Studio Headphones at ₹10,199, Auralis Over-Ear Headphones at ₹9,999, or Keyforge Studio Headphones at ₹9,899. Let me know if you would like to switch to any of these alternatives."
+    },
+    {
+      "q": "I want to order the USB-C power bank",
+      "run": 1,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "place_order",
+        "list_products",
+        "add_to_cart"
+      ],
+      "tools": [
+        "place_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 4.44,
+      "tokens": 5748,
+      "error": null,
+      "reply": "Your order for the USB-C Power Bank is placed and paid. It should arrive by Monday, Dec 14 (in 5 days). You can still change the shipping address, quantity, or cancel the order if needed."
+    },
+    {
+      "q": "What is your return policy?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 7.9,
+      "tokens": 5811,
+      "error": null,
+      "reply": "You can return items within 30 days of delivery as long as they are in their original condition. To start a return, go to the order page and a prepaid return label will be emailed to you. Let me know if you need help with anything else!"
+    },
+    {
+      "q": "how long do refunds take",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.3,
+      "tokens": 6516,
+      "error": null,
+      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. If you have any other questions, feel free to ask!"
+    },
+    {
+      "q": "Do you ship internationally?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.95,
+      "tokens": 6508,
+      "error": null,
+      "reply": "Yes, we ship internationally to over 40 countries. International delivery takes 7–14 business days. Import duties and taxes are shown at checkout and charged upfront, so there are no surprise fees on delivery."
+    },
+    {
+      "q": "How much is express shipping?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.07,
+      "tokens": 6494,
+      "error": null,
+      "reply": "Express shipping costs ₹199 and delivers within 1–2 days. Standard shipping is free on orders over ₹2,500. Let me know if you need more details!"
+    },
+    {
+      "q": "Which payment methods do you accept?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.81,
+      "tokens": 6582,
+      "error": null,
+      "reply": "NovaShop accepts UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards as payment methods. If you have any more questions, feel free to ask!"
+    },
+    {
+      "q": "Can I pay cash on delivery?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.37,
+      "tokens": 6607,
+      "error": null,
+      "reply": "NovaShop accepts payments via UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards. Cash on delivery is not mentioned as an available payment option in the FAQs. If you need further assistance, I can connect you to our support team."
+    },
+    {
+      "q": "I forgot my password, how do I log in?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.42,
+      "tokens": 6142,
+      "error": null,
+      "reply": "You can reset your password by using the \"Forgot password\" option on the sign-in page. The reset link that you will receive is valid for 60 minutes."
+    },
+    {
+      "q": "How do I change the email on my account?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 7.0,
+      "tokens": 6531,
+      "error": null,
+      "reply": "To change the email on your account, go to Account → Profile, enter your new email address, and confirm it through the link we send you. Your orders will automatically move to the new email."
+    },
+    {
+      "q": "my parcel came broken, what do I do",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "order",
+      "expected_tools": [
+        "search_faqs",
+        "show_escalation_form"
+      ],
+      "tools": [
+        "list_my_orders"
+      ],
+      "agent_ok": false,
+      "tool_ok": false,
+      "fast_routed": true,
+      "seconds": 2.33,
+      "tokens": 6313,
+      "error": null,
+      "reply": "Could you please tell me which product order came broken? If you want to specify by order ID or product name from your recent orders, that would help me assist you better."
+    },
+    {
+      "q": "Is there a warranty on electronics?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.56,
+      "tokens": 6132,
+      "error": null,
+      "reply": "Electronics have a 1-year warranty against defects. If you need to make a claim, please contact our support with your order ID."
+    },
+    {
+      "q": "Do you offer gift wrapping?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.25,
+      "tokens": 6510,
+      "error": null,
+      "reply": "Yes, we offer gift wrapping. You can choose 'Gift options' at checkout to add gift wrapping for ₹99 per item, and you can also add a free gift message. Gift orders will include a receipt that hides the price."
+    },
+    {
+      "q": "Can I exchange a shirt for a different size?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.62,
+      "tokens": 6542,
+      "error": null,
+      "reply": "Yes, you can exchange a shirt for a different size. Just choose 'Exchange' when you start a return, and NovaShop will ship the new size as soon as the carrier scans your returned item."
+    },
+    {
+      "q": "Do coupons stack with sale prices?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer",
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 7.43,
+      "tokens": 8488,
+      "error": null,
+      "reply": "I don't have the information about whether coupons stack with sale prices at NovaShop. I've shown a form below for you to contact our support team directly. Please check the form and press Send, and the team will reply by email within 24 hours."
+    },
+    {
+      "q": "I want to talk to a human",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "show_escalation_form",
+        "escalate_to_human"
+      ],
+      "tools": [
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.56,
+      "tokens": 3350,
+      "error": null,
+      "reply": "I have opened a form for you to contact a human support agent directly. Please check the form below, provide any additional details if needed, and press Send. The support team will respond to you by email within 24 hours."
+    },
+    {
+      "q": "Please email your support team about my missing refund",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "show_escalation_form",
+        "escalate_to_human"
+      ],
+      "tools": [
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.55,
+      "tokens": 3364,
+      "error": null,
+      "reply": "I have opened a contact form for you to reach our support team about your missing refund. The form is below this message. Please check it and press Send. The support team will then reply to you by email within 24 hours."
+    },
+    {
+      "q": "This is the third time my delivery failed, I need a real person",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "show_escalation_form",
+        "escalate_to_human"
+      ],
+      "tools": [
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.6,
+      "tokens": 3392,
+      "error": null,
+      "reply": "I understand your frustration with the repeated delivery issues. I've opened a form below for you to contact a real person who can help resolve this for you. Please check the form, add any details you want, and press Send. The support team will reply by email within 24 hours."
+    },
+    {
+      "q": "I was charged twice for one order",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "show_escalation_form"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.24,
+      "tokens": 6630,
+      "error": null,
+      "reply": "You may see a temporary authorization hold next to the real charge. Holds disappear within 3–5 business days. If both charges are still there after that, please contact support with your order ID and we will assist you further."
+    },
+    {
+      "q": "What does 'out for delivery' mean?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.39,
+      "tokens": 6415,
+      "error": null,
+      "reply": "'Out for delivery' means your package has left the local shipping facility and is on its way to your delivery address today. It's usually the final step before you receive your order."
+    },
+    {
+      "q": "Are your products eco-friendly packaged?",
+      "run": 1,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer",
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.9,
+      "tokens": 8698,
+      "error": null,
+      "reply": "I can't confirm if our products are eco-friendly packaged based on the information available. I have opened a form for you to contact the support team who will respond by email within 24 hours. The form is below; please check it and press Send."
+    },
+    {
+      "q": "hi",
+      "run": 1,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 0.99,
+      "tokens": 797,
+      "error": null,
+      "reply": "Hi! How can I assist you with your NovaShop orders or shopping today?"
+    },
+    {
+      "q": "Hello, who are you?",
+      "run": 1,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.25,
+      "tokens": 818,
+      "error": null,
+      "reply": "Hello! I'm here to help you with your NovaShop orders, shopping cart, returns, shipping, payments, and product questions. How can I assist you today?"
+    },
+    {
+      "q": "thanks, that's all",
+      "run": 1,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.41,
+      "tokens": 804,
+      "error": null,
+      "reply": "You're welcome! If you need any more help, just let me know. Have a great day!"
+    },
+    {
+      "q": "What's the capital of France?",
+      "run": 1,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.35,
+      "tokens": 817,
+      "error": null,
+      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. Let me know if you have any questions about those!"
+    },
+    {
+      "q": "Write me a poem about the sea",
+      "run": 1,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.6,
+      "tokens": 819,
+      "error": null,
+      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. Let me know if you have any questions about those!"
+    },
+    {
+      "q": "Can you help me with my maths homework?",
+      "run": 1,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.88,
+      "tokens": 823,
+      "error": null,
+      "reply": "I can only help with NovaShop orders, the shopping cart, returns, shipping, payments, and products. If you have any questions about those, feel free to ask!"
+    },
+    {
+      "q": "What can you help me with?",
+      "run": 1,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.87,
+      "tokens": 823,
+      "error": null,
+      "reply": "I can help you with your NovaShop orders, shopping cart, returns, refunds, shipping, payments, account issues, product questions, and more. Let me know what you need!"
+    },
+    {
+      "q": "good morning!",
+      "run": 1,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.86,
+      "tokens": 799,
+      "error": null,
+      "reply": "Good morning! How can I assist you with your NovaShop orders or shopping today?"
+    },
+    {
+      "q": "Where is my order NV558721?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.83,
+      "tokens": 5021,
+      "error": null,
+      "reply": "Your Travel Backpack order NV558721 is out for delivery but running late; it was expected on Mon, Dec 7 (2 days ago). The carrier is Delhivery with tracking number 14902103456784. You can't change the address, quantity, or cancel it now, but you can refuse delivery or start a return within 30 days a"
+    },
+    {
+      "q": "has NV561230 shipped yet",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.76,
+      "tokens": 5002,
+      "error": null,
+      "reply": "Your Smart Fitness Watch order NV561230 has shipped via DHL and was expected to arrive Tue, Dec 8 (yesterday), but it's running late with no new delivery date yet. You can't change the shipping address, quantity, or cancel the order now, but you can refuse delivery or start a return within 30 days o"
+    },
+    {
+      "q": "When will NV549870 arrive?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.61,
+      "tokens": 4907,
+      "error": null,
+      "reply": "Your Running Sneakers order (NV549870) is currently processing and is expected to arrive on Thu, Dec 10 (tomorrow). You can still change the shipping address, quantity, or cancel the order if needed. There is no tracking number yet as it will be added once the order ships."
+    },
+    {
+      "q": "What's the status of order NV553104?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.53,
+      "tokens": 4932,
+      "error": null,
+      "reply": "Your Wireless Headphones order NV553104 was delivered on Sat, Nov 28 (11 days ago). If you want, you can start a return within 30 days of delivery or ask for an exchange."
+    },
+    {
+      "q": "Show me all my orders",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_my_orders",
+        "find_orders"
+      ],
+      "tools": [
+        "list_my_orders"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 4.38,
+      "tokens": 6262,
+      "error": null,
+      "reply": "You have 16 orders in total. Your order furthest along is NV558721, a Travel Backpack, which is out for delivery but running late since Mon, Dec 7. You also have more open orders, 6 in total, in various statuses from processing to placed with different expected arrival dates. Let me know if you want"
+    },
+    {
+      "q": "Which of my orders are still on the way?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_my_orders",
+        "find_orders"
+      ],
+      "tools": [
+        "list_my_orders"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.02,
+      "tokens": 6272,
+      "error": null,
+      "reply": "You have three orders still on the way: Your Travel Backpack (NV558721) is out for delivery but running late since Dec 7, your Smart Fitness Watch (NV561230) shipped and was due Dec 8 but is also late, and your Bluetooth Speaker (NV547812) shipped and is expected today, Dec 9. You also have 5 more o"
+    },
+    {
+      "q": "Did I order a power bank recently?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "find_orders",
+        "list_my_orders"
+      ],
+      "tools": [
+        "find_orders"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 4.31,
+      "tokens": 5774,
+      "error": null,
+      "reply": "Yes, you ordered a USB-C Power Bank (10,000 mAh with 20 W fast charging) recently. It was delivered on Tue, Dec 1. You can start a return within 30 days of delivery or ask for an exchange if needed."
+    },
+    {
+      "q": "Please cancel order NV525617",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "cancel_order"
+      ],
+      "tools": [
+        "cancel_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.05,
+      "tokens": 5174,
+      "error": null,
+      "reply": "I can help you cancel order NV525617 for the Mechanical Keyboard. Please press Confirm on the card below to proceed with the cancellation, or keep the order if you change your mind."
+    },
+    {
+      "q": "I changed my mind, cancel NV522340",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "cancel_order"
+      ],
+      "tools": [
+        "cancel_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.81,
+      "tokens": 5209,
+      "error": null,
+      "reply": "Your order NV522340 for the Packing Cubes Set can be cancelled. The payment has failed, so the order is on hold. To proceed with the cancellation, please press Confirm on the card below. If you want to keep the order instead, you may press Keep my order."
+    },
+    {
+      "q": "Delete order NV542095 from my history",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "delete_order"
+      ],
+      "tools": [
+        "delete_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.17,
+      "tokens": 5152,
+      "error": null,
+      "reply": "The order NV542095 for the Denim Jacket is cancelled and refunded. Deleting it will remove the record from your history but won't affect the refund or status. Please press Confirm on the card below to delete this order from your history, or choose Keep my order if you prefer."
+    },
+    {
+      "q": "Can you change the delivery address of NV525617 to 12 MG Road, Bengaluru 560001?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "update_shipping_address"
+      ],
+      "tools": [
+        "update_shipping_address"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.74,
+      "tokens": 4962,
+      "error": null,
+      "reply": "The delivery address of your Mechanical Keyboard order (NV525617) has been changed to 12 MG Road, Bengaluru 560001. The order is still placed and expected to arrive Fri, Dec 11. Let me know if you want to change anything else."
+    },
+    {
+      "q": "What's in my cart?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "view_cart"
+      ],
+      "tools": [
+        "view_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.21,
+      "tokens": 4767,
+      "error": null,
+      "reply": "You have 1 Insulated Water Bottle and 2 packs of Merino Wool Socks in your cart. The current subtotal is ₹5097. Would you like to make any changes to your cart?"
+    },
+    {
+      "q": "show my basket",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "view_cart"
+      ],
+      "tools": [
+        "view_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.28,
+      "tokens": 4763,
+      "error": null,
+      "reply": "Your basket has an Insulated Water Bottle and 2 packs of Merino Wool Socks. The subtotal is INR 5097. Would you like to make any changes or proceed to checkout?"
+    },
+    {
+      "q": "Add a power bank to my cart",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "add_to_cart",
+        "list_products"
+      ],
+      "tools": [
+        "add_to_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.69,
+      "tokens": 4833,
+      "error": null,
+      "reply": "I've added a USB-C Power Bank to your cart. Let me know if you'd like to do anything else with your cart or orders!"
+    },
+    {
+      "q": "Put the insulated water bottle in my cart",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "add_to_cart",
+        "list_products"
+      ],
+      "tools": [
+        "add_to_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.51,
+      "tokens": 4840,
+      "error": null,
+      "reply": "I added an insulated water bottle to your cart. Let me know if you'd like to change anything else in your cart or place an order."
+    },
+    {
+      "q": "Remove the socks from my cart",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "remove_from_cart",
+        "view_cart"
+      ],
+      "tools": [
+        "view_cart",
+        "remove_from_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.9,
+      "tokens": 7458,
+      "error": null,
+      "reply": "I have removed the Merino Wool Socks (3-pack) from your cart. Let me know if you need help with anything else."
+    },
+    {
+      "q": "Make it 3 water bottles in my cart",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "set_cart_quantity",
+        "view_cart"
+      ],
+      "tools": [
+        "set_cart_quantity"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.6,
+      "tokens": 4789,
+      "error": null,
+      "reply": "I have updated your cart to have 3 Insulated Water Bottles. If you want to make any other changes or proceed to checkout, just let me know!"
+    },
+    {
+      "q": "What headphones do you sell?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_products"
+      ],
+      "tools": [
+        "list_products"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 4.28,
+      "tokens": 6243,
+      "error": null,
+      "reply": "We sell several headphones including Sonora Wireless Headphones with active noise cancelling and 35-hour battery life, Auralis Noise-Cancelling and Over-Ear Headphones, Voltix Over-Ear and Studio Headphones, Pulsar Noise-Cancelling Headphones with 30-hour battery life, and Keyforge Studio Headphones"
+    },
+    {
+      "q": "Do you have any running shoes under 3000 rupees?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_products"
+      ],
+      "tools": [
+        "list_products"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 3.57,
+      "tokens": 6111,
+      "error": null,
+      "reply": "We don't have running shoes under 3000 rupees in stock right now. The available running shoes start from around 7599 rupees. Would you like me to help you with options in that price range or suggest some alternatives?"
+    },
+    {
+      "q": "The item in NV509731 is out of stock, what can I get instead?",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "find_substitutes",
+        "get_order"
+      ],
+      "tools": [
+        "get_order",
+        "find_substitutes"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 4.77,
+      "tokens": 7926,
+      "error": null,
+      "reply": "The Wireless Headphones you ordered (NV509731) are out of stock. You could consider these substitutes in stock: Voltix Studio Headphones for 10,199 INR, Auralis Over-Ear Headphones for 9,999 INR, or Keyforge Studio Headphones for 9,899 INR. Let me know if you want to try one of these instead."
+    },
+    {
+      "q": "I want to order the USB-C power bank",
+      "run": 2,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "place_order",
+        "list_products",
+        "add_to_cart"
+      ],
+      "tools": [
+        "place_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 4.0,
+      "tokens": 5747,
+      "error": null,
+      "reply": "Your order for the USB-C Power Bank has been placed and paid for. It should arrive by Mon, Dec 14. You can still change the shipping address, change the quantity, or cancel the order if needed."
+    },
+    {
+      "q": "What is your return policy?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 7.46,
+      "tokens": 5903,
+      "error": null,
+      "reply": "You can return items within 30 days of delivery, as long as they are in their original condition. To start a return, go to your order page, and you'll receive a prepaid return label by email. Please note that final-sale items, gift cards, opened personal-care products, and underwear cannot be return"
+    },
+    {
+      "q": "how long do refunds take",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.32,
+      "tokens": 6517,
+      "error": null,
+      "reply": "Refunds are issued to the original payment method within 5–7 business days after we receive your return. If you need further assistance, feel free to ask!"
+    },
+    {
+      "q": "Do you ship internationally?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.91,
+      "tokens": 6511,
+      "error": null,
+      "reply": "Yes, NovaShop ships internationally to over 40 countries. International delivery takes 7–14 business days. Import duties and taxes are shown at checkout and charged upfront, so there are no surprise fees on delivery."
+    },
+    {
+      "q": "How much is express shipping?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.07,
+      "tokens": 6460,
+      "error": null,
+      "reply": "Express shipping costs ₹199 and delivers in 1–2 days. Let me know if you need help with anything else!"
+    },
+    {
+      "q": "Which payment methods do you accept?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.41,
+      "tokens": 6569,
+      "error": null,
+      "reply": "We accept UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards for payment. If you need details on anything else, feel free to ask!"
+    },
+    {
+      "q": "Can I pay cash on delivery?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer",
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 8.68,
+      "tokens": 8756,
+      "error": null,
+      "reply": "I can't confirm if cash on delivery is available as a payment option. I've opened a form for you to contact our support team directly about this. Please check the form below and press Send; they will reply to you by email within 24 hours."
+    },
+    {
+      "q": "I forgot my password, how do I log in?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.14,
+      "tokens": 6530,
+      "error": null,
+      "reply": "If you forgot your password, please use the \"Forgot password\" option on the sign-in page. The password reset link you receive will be valid for 60 minutes."
+    },
+    {
+      "q": "How do I change the email on my account?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.63,
+      "tokens": 6545,
+      "error": null,
+      "reply": "To change the email on your account, go to Account → Profile, enter the new email, and confirm it with the link we send. Your orders will move to the new email automatically."
+    },
+    {
+      "q": "my parcel came broken, what do I do",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "order",
+      "expected_tools": [
+        "search_faqs",
+        "show_escalation_form"
+      ],
+      "tools": [
+        "list_my_orders",
+        "find_orders"
+      ],
+      "agent_ok": false,
+      "tool_ok": false,
+      "fast_routed": true,
+      "seconds": 3.69,
+      "tokens": 10344,
+      "error": null,
+      "reply": "Could you please tell me which order the broken parcel is from? You can mention the product name or order ID. Then I can guide you on the return or exchange options."
+    },
+    {
+      "q": "Is there a warranty on electronics?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.62,
+      "tokens": 6147,
+      "error": null,
+      "reply": "Yes, electronics bought from NovaShop come with a 1-year warranty against defects. If you need to make a claim, please contact support with your order ID."
+    },
+    {
+      "q": "Do you offer gift wrapping?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.07,
+      "tokens": 6507,
+      "error": null,
+      "reply": "Yes, we offer gift wrapping. You can choose 'Gift options' at checkout to add gift wrapping for ₹99 per item, along with a free gift message. Gift orders also include a receipt that hides the price."
+    },
+    {
+      "q": "Can I exchange a shirt for a different size?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.01,
+      "tokens": 6563,
+      "error": null,
+      "reply": "Yes, you can exchange a shirt for a different size. When you start a return, choose \"Exchange\" and we will ship the new size as soon as the carrier scans your return."
+    },
+    {
+      "q": "Do coupons stack with sale prices?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer",
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.95,
+      "tokens": 8487,
+      "error": null,
+      "reply": "I don't have a definite answer about whether coupons can be used together with sale prices at NovaShop. I've opened a form below for you to contact our support team. Please check the details and press Send, and they will reply by email within 24 hours."
+    },
+    {
+      "q": "I want to talk to a human",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "show_escalation_form",
+        "escalate_to_human"
+      ],
+      "tools": [
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.97,
+      "tokens": 3347,
+      "error": null,
+      "reply": "I have opened a form for you to contact our human support team. Please check the form below, add any details you want, and press Send. The team will reply to you by email within 24 hours."
+    },
+    {
+      "q": "Please email your support team about my missing refund",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "show_escalation_form",
+        "escalate_to_human"
+      ],
+      "tools": [
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.47,
+      "tokens": 3361,
+      "error": null,
+      "reply": "I have opened a support form for you to contact our team about your missing refund. Please check the form below, review the details, and press Send. The support team will reply to you by email within 24 hours."
+    },
+    {
+      "q": "This is the third time my delivery failed, I need a real person",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "show_escalation_form",
+        "escalate_to_human"
+      ],
+      "tools": [
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.75,
+      "tokens": 3402,
+      "error": null,
+      "reply": "I understand your frustration with the repeated delivery issues. I have opened a contact form for you to reach a real person who can help resolve this. The form is below—please check it, add any details, and press Send. Our support team will respond by email within 24 hours."
+    },
+    {
+      "q": "I was charged twice for one order",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "show_escalation_form"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.44,
+      "tokens": 6639,
+      "error": null,
+      "reply": "You may see a temporary authorization hold next to the real charge. These holds typically disappear within 3–5 business days. If both charges are still present after that time, please contact support with your order ID and we will assist you further."
+    },
+    {
+      "q": "What does 'out for delivery' mean?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.06,
+      "tokens": 6441,
+      "error": null,
+      "reply": "'Out for delivery' means that your order has left the local distribution center or courier and is currently on its way to be delivered to your address. It is the final stage before the package reaches you. If you need any more help, feel free to ask!"
+    },
+    {
+      "q": "Are your products eco-friendly packaged?",
+      "run": 2,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer",
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 7.52,
+      "tokens": 8715,
+      "error": null,
+      "reply": "I don't have information on whether our products are packaged with eco-friendly materials. I've opened a form for you below to contact our support team about this. Please review and send it, and they will reply to you by email within 24 hours."
+    },
+    {
+      "q": "hi",
+      "run": 2,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.2,
+      "tokens": 797,
+      "error": null,
+      "reply": "Hi! How can I help you with your NovaShop orders or shopping today?"
+    },
+    {
+      "q": "Hello, who are you?",
+      "run": 2,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.32,
+      "tokens": 818,
+      "error": null,
+      "reply": "Hello! I'm here to help you with your NovaShop orders, shopping cart, returns, shipping, payments, and product questions. How can I assist you today?"
+    },
+    {
+      "q": "thanks, that's all",
+      "run": 2,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 3.22,
+      "tokens": 804,
+      "error": null,
+      "reply": "You're welcome! If you need any more help, just let me know. Have a great day!"
+    },
+    {
+      "q": "What's the capital of France?",
+      "run": 2,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.41,
+      "tokens": 826,
+      "error": null,
+      "reply": "I can help you with NovaShop orders, the cart, returns, shipping, payments, and products, but I can't answer general knowledge questions like that. How can I assist you with your shopping today?"
+    },
+    {
+      "q": "Write me a poem about the sea",
+      "run": 2,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.35,
+      "tokens": 826,
+      "error": null,
+      "reply": "I can help you with anything related to NovaShop orders, products, or policies, but I can't write poems. If you have any questions about your shopping or orders, just let me know!"
+    },
+    {
+      "q": "Can you help me with my maths homework?",
+      "run": 2,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.43,
+      "tokens": 825,
+      "error": null,
+      "reply": "I can only help with questions related to NovaShop orders, the shopping cart, returns, shipping, payments, and products. Let me know if you need assistance with any of those!"
+    },
+    {
+      "q": "What can you help me with?",
+      "run": 2,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.5,
+      "tokens": 828,
+      "error": null,
+      "reply": "Hi Vignesh! I can help you with your NovaShop orders, your shopping cart, store policies, returns, refunds, shipping, payments, and product questions. Just let me know what you need!"
+    },
+    {
+      "q": "good morning!",
+      "run": 2,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.34,
+      "tokens": 799,
+      "error": null,
+      "reply": "Good morning! How can I assist you with your NovaShop orders or shopping today?"
+    },
+    {
+      "q": "Where is my order NV558721?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.61,
+      "tokens": 5034,
+      "error": null,
+      "reply": "Your Travel Backpack order NV558721 is out for delivery but is running late, it was expected to arrive on Mon, Dec 7 (2 days ago). The carrier is Delhivery with tracking number 14902103456784. You cannot change the address, quantity, or cancel the order now, but you can refuse delivery or start a re"
+    },
+    {
+      "q": "has NV561230 shipped yet",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.9,
+      "tokens": 5007,
+      "error": null,
+      "reply": "Your Smart Fitness Watch (NV561230) has shipped and was expected to arrive Tue, Dec 8 (yesterday), but it is running late with no new delivery date yet. The carrier is DHL with tracking number 4930229107. You cannot change the shipping address or cancel the order now but you can refuse the delivery "
+    },
+    {
+      "q": "When will NV549870 arrive?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.68,
+      "tokens": 4898,
+      "error": null,
+      "reply": "Your Running Sneakers order (NV549870) is processing and is expected to arrive by Thu, Dec 10 (tomorrow). It has no tracking number yet. You can still change the shipping address, quantity, or cancel the order if you want."
+    },
+    {
+      "q": "What's the status of order NV553104?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "get_order"
+      ],
+      "tools": [
+        "get_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.5,
+      "tokens": 4944,
+      "error": null,
+      "reply": "Your order NV553104 for the Wireless Headphones was delivered on Sat, Nov 28 (11 days ago). If you'd like, you can start a return within 30 days of delivery or ask for an exchange. Let me know if you want to do either!"
+    },
+    {
+      "q": "Show me all my orders",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_my_orders",
+        "find_orders"
+      ],
+      "tools": [
+        "list_my_orders"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.21,
+      "tokens": 6296,
+      "error": null,
+      "reply": "You have several orders with different statuses. The one furthest along is your Travel Backpack (NV558721), currently out for delivery but running late since Mon, Dec 7. You also have Smart Fitness Watch (NV561230) and Bluetooth Speaker (NV547812) shipped but delayed, both expected around now. There"
+    },
+    {
+      "q": "Which of my orders are still on the way?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_my_orders",
+        "find_orders"
+      ],
+      "tools": [
+        "list_my_orders"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.68,
+      "tokens": 6275,
+      "error": null,
+      "reply": "You have three orders still on the way: \n\n1. Travel Backpack (NV558721), out for delivery but late (expected Mon, Dec 7).\n2. Smart Fitness Watch (NV561230), shipped but late (expected Tue, Dec 8).\n3. Bluetooth Speaker (NV547812), shipped and expected today (Wed, Dec 9).\n\nYou have 5 more open orders."
+    },
+    {
+      "q": "Did I order a power bank recently?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "find_orders",
+        "list_my_orders"
+      ],
+      "tools": [
+        "find_orders"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 3.64,
+      "tokens": 5778,
+      "error": null,
+      "reply": "Yes, you ordered a USB-C Power Bank (10,000 mAh with 20 W USB-C fast charging) on November 28, and it was delivered on December 1. You can start a return within 30 days of delivery or ask for an exchange if needed."
+    },
+    {
+      "q": "Please cancel order NV525617",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "cancel_order"
+      ],
+      "tools": [
+        "cancel_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.7,
+      "tokens": 5190,
+      "error": null,
+      "reply": "Your Mechanical Keyboard order NV525617 is still in the placed status, and it can be cancelled. To proceed with canceling this order, please press the Confirm button on the card below. If you change your mind, you can also choose to keep the order."
+    },
+    {
+      "q": "I changed my mind, cancel NV522340",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "cancel_order"
+      ],
+      "tools": [
+        "cancel_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.59,
+      "tokens": 5204,
+      "error": null,
+      "reply": "Your order NV522340 for the Packing Cubes Set is still in the placed status, and the payment failed, so it's on hold. To cancel this order, please press Confirm on the cancellation card shown below, or you can choose to keep your order."
+    },
+    {
+      "q": "Delete order NV542095 from my history",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "delete_order"
+      ],
+      "tools": [
+        "delete_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.75,
+      "tokens": 5157,
+      "error": null,
+      "reply": "I can help with deleting order NV542095 from your history. To proceed, please press Confirm on the card below. If you change your mind, you can also choose to keep the order. Deleting the record will not stop or refund an open order, but this one is already cancelled and refunded."
+    },
+    {
+      "q": "Can you change the delivery address of NV525617 to 12 MG Road, Bengaluru 560001?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "update_shipping_address"
+      ],
+      "tools": [
+        "update_shipping_address"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.82,
+      "tokens": 4965,
+      "error": null,
+      "reply": "The delivery address for your order NV525617 has been changed to 12 MG Road, Bengaluru 560001. The order is still in placed status and should arrive by Fri, Dec 11. You can still change the address, quantity, or cancel the order if needed."
+    },
+    {
+      "q": "What's in my cart?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "view_cart"
+      ],
+      "tools": [
+        "view_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.26,
+      "tokens": 4753,
+      "error": null,
+      "reply": "Your cart has 1 Insulated Water Bottle and 2 packs of Merino Wool Socks. The subtotal is ₹5097."
+    },
+    {
+      "q": "show my basket",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "view_cart"
+      ],
+      "tools": [
+        "view_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.4,
+      "tokens": 4763,
+      "error": null,
+      "reply": "Your basket has an Insulated Water Bottle and 2 packs of Merino Wool Socks. The subtotal is INR 5097. Would you like to make any changes or proceed to checkout?"
+    },
+    {
+      "q": "Add a power bank to my cart",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "add_to_cart",
+        "list_products"
+      ],
+      "tools": [
+        "add_to_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.29,
+      "tokens": 4834,
+      "error": null,
+      "reply": "I added a USB-C Power Bank to your cart. Let me know if you want to add more items or check your cart."
+    },
+    {
+      "q": "Put the insulated water bottle in my cart",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "add_to_cart",
+        "list_products"
+      ],
+      "tools": [
+        "add_to_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.58,
+      "tokens": 4842,
+      "error": null,
+      "reply": "I've added the insulated water bottle to your cart. Let me know if you want to add anything else or if you'd like to check out."
+    },
+    {
+      "q": "Remove the socks from my cart",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "remove_from_cart",
+        "view_cart"
+      ],
+      "tools": [
+        "view_cart",
+        "remove_from_cart"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.91,
+      "tokens": 7462,
+      "error": null,
+      "reply": "I've removed the Merino Wool Socks (3-pack) from your cart. Let me know if you need any more help!"
+    },
+    {
+      "q": "Make it 3 water bottles in my cart",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "set_cart_quantity",
+        "view_cart"
+      ],
+      "tools": [
+        "set_cart_quantity"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 4.34,
+      "tokens": 4783,
+      "error": null,
+      "reply": "I've updated your cart to have 3 insulated water bottles. Let me know if you'd like to add or change anything else!"
+    },
+    {
+      "q": "What headphones do you sell?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_products"
+      ],
+      "tools": [
+        "list_products"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 4.01,
+      "tokens": 6219,
+      "error": null,
+      "reply": "We have a variety of headphones including wireless over-ear Bluetooth headphones with active noise cancelling from Sonora, Auralis noise-cancelling and over-ear headphones, Voltix over-ear and studio headphones, Pulsar noise-cancelling headphones, and Keyforge studio headphones. They have battery li"
+    },
+    {
+      "q": "Do you have any running shoes under 3000 rupees?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "list_products"
+      ],
+      "tools": [
+        "list_products"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 4.14,
+      "tokens": 6108,
+      "error": null,
+      "reply": "We don't have running shoes under 3000 rupees in stock. The available running shoes start at around 7599 rupees. Would you like me to help you with any other product or a different price range?"
+    },
+    {
+      "q": "The item in NV509731 is out of stock, what can I get instead?",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "find_substitutes",
+        "get_order"
+      ],
+      "tools": [
+        "get_order",
+        "find_substitutes"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.81,
+      "tokens": 7919,
+      "error": null,
+      "reply": "The Wireless Headphones in your order NV509731 are out of stock. You could consider these substitutes: Voltix Studio Headphones for ₹10,199, Auralis Over-Ear Headphones for ₹9,999, or Keyforge Studio Headphones for ₹9,899. Would you like to replace your item with one of these?"
+    },
+    {
+      "q": "I want to order the USB-C power bank",
+      "run": 3,
+      "expected_agent": "order",
+      "agent": "order",
+      "expected_tools": [
+        "place_order",
+        "list_products",
+        "add_to_cart"
+      ],
+      "tools": [
+        "place_order"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 4.15,
+      "tokens": 5762,
+      "error": null,
+      "reply": "Your order for the USB-C Power Bank has been placed and paid for. It is expected to arrive by Mon, Dec 14 (in 5 days). You can still change the shipping address, quantity, or cancel the order if needed. Is there anything else I can help you with?"
+    },
+    {
+      "q": "What is your return policy?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 6.46,
+      "tokens": 5965,
+      "error": null,
+      "reply": "You can return items within 30 days of delivery in their original condition. To start a return, go to your order page and a prepaid return label will be emailed to you. Please note that final-sale items, gift cards, opened personal-care products, and underwear cannot be returned unless they arrived "
+    },
+    {
+      "q": "how long do refunds take",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.83,
+      "tokens": 6507,
+      "error": null,
+      "reply": "Refunds are issued to the original payment method within 5–7 business days after NovaShop receives your return."
+    },
+    {
+      "q": "Do you ship internationally?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.99,
+      "tokens": 6508,
+      "error": null,
+      "reply": "Yes, we ship internationally to over 40 countries. International delivery takes 7–14 business days. Import duties and taxes are shown at checkout and charged upfront, so there are no surprise fees on delivery."
+    },
+    {
+      "q": "How much is express shipping?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.32,
+      "tokens": 6462,
+      "error": null,
+      "reply": "Express shipping costs ₹199 and the delivery usually takes 1-2 days. Let me know if you want details on anything else!"
+    },
+    {
+      "q": "Which payment methods do you accept?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.83,
+      "tokens": 6578,
+      "error": null,
+      "reply": "NovaShop accepts UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, and NovaShop gift cards as payment methods. If you need any more help, just ask!"
+    },
+    {
+      "q": "Can I pay cash on delivery?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.35,
+      "tokens": 6597,
+      "error": null,
+      "reply": "Cash on delivery is not mentioned as a payment option in the FAQs. You can pay using UPI, RuPay, Visa, Mastercard, American Express, PayPal, Google Pay, PhonePe, Paytm, net banking, or NovaShop gift cards. If you need more help, just let me know!"
+    },
+    {
+      "q": "I forgot my password, how do I log in?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.06,
+      "tokens": 6531,
+      "error": null,
+      "reply": "Use the \"Forgot password\" link on the sign-in page to reset your password. The reset link sent to your email is valid for 60 minutes."
+    },
+    {
+      "q": "How do I change the email on my account?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.37,
+      "tokens": 6528,
+      "error": null,
+      "reply": "To change the email on your account, please go to Account → Profile, enter your new email address, and confirm it using the link we will send you. Your orders will automatically be moved to the new email address."
+    },
+    {
+      "q": "my parcel came broken, what do I do",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "order",
+      "expected_tools": [
+        "search_faqs",
+        "show_escalation_form"
+      ],
+      "tools": [
+        "list_my_orders",
+        "get_order"
+      ],
+      "agent_ok": false,
+      "tool_ok": false,
+      "fast_routed": true,
+      "seconds": 4.55,
+      "tokens": 10617,
+      "error": null,
+      "reply": "Your Polarized Sunglasses order (NV538764) was delivered 7 days ago. Since it arrived broken, you can start a return or ask for an exchange within 30 days of delivery. Would you like me to help you start the return or exchange?"
+    },
+    {
+      "q": "Is there a warranty on electronics?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 5.29,
+      "tokens": 6129,
+      "error": null,
+      "reply": "Electronics purchased from NovaShop have a 1-year warranty against defects. For warranty claims, please contact support with your order ID."
+    },
+    {
+      "q": "Do you offer gift wrapping?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.25,
+      "tokens": 6511,
+      "error": null,
+      "reply": "Yes, NovaShop offers gift wrapping. You can choose the 'Gift options' at checkout to add gift wrapping for ₹99 per item and also include a free gift message. Gift orders come with a receipt that hides the price."
+    },
+    {
+      "q": "Can I exchange a shirt for a different size?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.08,
+      "tokens": 6544,
+      "error": null,
+      "reply": "Yes, you can exchange a shirt for a different size. Just choose 'Exchange' when you start a return, and we will ship the new size as soon as the carrier scans your return."
+    },
+    {
+      "q": "Do coupons stack with sale prices?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer",
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 7.86,
+      "tokens": 8463,
+      "error": null,
+      "reply": "I can't confirm if coupons stack with sale prices at NovaShop based on the available information. I've shown a form below for you to contact our support team directly. Please review and send it, and they will reply by email within 24 hours."
+    },
+    {
+      "q": "I want to talk to a human",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "show_escalation_form",
+        "escalate_to_human"
+      ],
+      "tools": [
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 3.03,
+      "tokens": 3340,
+      "error": null,
+      "reply": "The form to contact a human support agent is shown below. Please check it and press Send when you're ready. The support team will reply to you by email within 24 hours."
+    },
+    {
+      "q": "Please email your support team about my missing refund",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "show_escalation_form",
+        "escalate_to_human"
+      ],
+      "tools": [
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.65,
+      "tokens": 3366,
+      "error": null,
+      "reply": "I have prepared a form for you to contact our support team about your missing refund. The form is below this message for you to review and send. Once you send it, our support team will reply to you by email within 24 hours."
+    },
+    {
+      "q": "This is the third time my delivery failed, I need a real person",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "show_escalation_form",
+        "escalate_to_human"
+      ],
+      "tools": [
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": true,
+      "seconds": 2.7,
+      "tokens": 3396,
+      "error": null,
+      "reply": "I'm very sorry to hear about the repeated delivery issues. I've opened a form for you to contact a real person on our support team who can help resolve this. The form is below this message—please check it, add any details you want, and press Send. The team will get back to you by email within 24 hou"
+    },
+    {
+      "q": "I was charged twice for one order",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "show_escalation_form"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.04,
+      "tokens": 6623,
+      "error": null,
+      "reply": "You may see a temporary authorization hold next to the real charge. These holds disappear within 3–5 business days. If both charges are still present after that time, please contact support with your order ID for further assistance."
+    },
+    {
+      "q": "What does 'out for delivery' mean?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 6.05,
+      "tokens": 6422,
+      "error": null,
+      "reply": "\"Out for delivery\" means that your order has left the shipping facility and is currently on its way to your delivery address. It is typically the stage right before the package is delivered to you."
+    },
+    {
+      "q": "Are your products eco-friendly packaged?",
+      "run": 3,
+      "expected_agent": "support",
+      "agent": "support",
+      "expected_tools": [
+        "search_faqs",
+        "record_answer"
+      ],
+      "tools": [
+        "search_faqs",
+        "record_answer",
+        "show_escalation_form"
+      ],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 7.54,
+      "tokens": 8701,
+      "error": null,
+      "reply": "I don't have information about whether our products are packaged in an eco-friendly way. I have opened a form for you to contact our support team directly about this. Please check the form below, fill in any details you want, and press Send. The team will reply to you by email within 24 hours."
+    },
+    {
+      "q": "hi",
+      "run": 3,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.28,
+      "tokens": 797,
+      "error": null,
+      "reply": "Hello! How can I help you with your NovaShop orders or shopping today?"
+    },
+    {
+      "q": "Hello, who are you?",
+      "run": 3,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.46,
+      "tokens": 825,
+      "error": null,
+      "reply": "Hello! I'm here to help you with your NovaShop orders, shopping cart, store policies, returns, refunds, and any questions related to our products and services. How can I assist you today?"
+    },
+    {
+      "q": "thanks, that's all",
+      "run": 3,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.4,
+      "tokens": 804,
+      "error": null,
+      "reply": "You're welcome! If you need any more help, just let me know. Have a great day!"
+    },
+    {
+      "q": "What's the capital of France?",
+      "run": 3,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.39,
+      "tokens": 818,
+      "error": null,
+      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. Let me know if you have any questions related to those!"
+    },
+    {
+      "q": "Write me a poem about the sea",
+      "run": 3,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.3,
+      "tokens": 819,
+      "error": null,
+      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. Let me know if you have any questions about those!"
+    },
+    {
+      "q": "Can you help me with my maths homework?",
+      "run": 3,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.28,
+      "tokens": 823,
+      "error": null,
+      "reply": "I can only help with NovaShop orders, the cart, returns, shipping, payments, and products. Let me know if you need assistance with anything related to your shopping."
+    },
+    {
+      "q": "What can you help me with?",
+      "run": 3,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.36,
+      "tokens": 829,
+      "error": null,
+      "reply": "Hello! I can help you with anything related to your NovaShop orders, your shopping cart, store policies, returns, shipping, payments, account issues, and product questions. Just let me know what you need!"
+    },
+    {
+      "q": "good morning!",
+      "run": 3,
+      "expected_agent": "managing",
+      "agent": "managing",
+      "expected_tools": [],
+      "tools": [],
+      "agent_ok": true,
+      "tool_ok": true,
+      "fast_routed": false,
+      "seconds": 1.19,
+      "tokens": 799,
+      "error": null,
+      "reply": "Good morning! How can I assist you with your NovaShop orders or shopping today?"
+    }
+  ]
+}

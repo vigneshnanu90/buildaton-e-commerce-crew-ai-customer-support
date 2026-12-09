@@ -8,9 +8,8 @@ from datetime import timedelta
 import pytest
 
 from app.config import get_settings
+from tests.files import PNG
 from tests.test_agents import ScriptedLLM, call, run, text
-
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 
 
 class SlowLLM(ScriptedLLM):

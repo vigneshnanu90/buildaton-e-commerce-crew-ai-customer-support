@@ -31,3 +31,6 @@ backend/data/vector_db/
 
 # Day the sample orders were last moved to (app/sample_dates.py), per machine
 backend/data/sample_day.txt
+
+# Workbook backups (app/services/backup_service.py)
+backend/data/backups/

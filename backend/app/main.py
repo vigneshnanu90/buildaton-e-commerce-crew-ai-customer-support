@@ -26,8 +26,8 @@ from app.errors import (
     StoreUnavailableError,
 )
 from app.middleware import RateLimitMiddleware, RequestIdMiddleware
-from app.routers import actions, attachments, cart, chat, escalations, faqs, orders, safety
-from app.services import actions_service, escalation_service, faq_service, upload_service
+from app.routers import actions, attachments, backups, cart, chat, escalations, faqs, orders, safety
+from app.services import actions_service, backup_service, escalation_service, faq_service, upload_service
 
 log = logging.getLogger("uvicorn.error")
 
@@ -62,6 +62,19 @@ async def _retry_escalations():
             log.exception("Escalation email retry failed")
 
 
+async def _backup_daily():
+    """Back up the data files every BACKUP_INTERVAL_H hours (see backup_service)."""
+    while True:
+        await asyncio.sleep(600)
+        try:
+            if backup_service.due():
+                await asyncio.to_thread(backup_service.create)
+        except Exception:
+            log.exception("Backup failed")
+
+
+metrics.gauge("novashop_backup_age_hours", "Hours since the newest backup of the data files (-1 = none)",
+              lambda: backup_service.latest_age_hours() or -1)
 metrics.gauge("novashop_escalations_queued", "Escalation tickets waiting for an email (re)try",
               escalation_service.queued_count)
 metrics.gauge("novashop_learned_faqs_pending_review", "Answers learned in chat that wait for approval",
@@ -78,6 +91,12 @@ async def lifespan(_: FastAPI):
     sample_dates.refresh()  # sample orders' dates follow today, so open orders aren't shown as overdue
     daily = asyncio.create_task(_refresh_sample_dates_daily())
     retry = asyncio.create_task(_retry_escalations()) if _retry_enabled() else None
+    try:
+        if backup_service.due():
+            log.info("Backed up the data files: %s", backup_service.create()["name"])
+    except Exception:
+        log.exception("Startup backup failed")
+    backups_task = asyncio.create_task(_backup_daily()) if _backup_enabled() else None
     purged = upload_service.purge_unsent()
     if purged:
         log.info("Deleted %d uploaded file(s) that were never sent to support", purged)
@@ -103,6 +122,12 @@ async def lifespan(_: FastAPI):
         daily.cancel()
         if retry:
             retry.cancel()
+        if backups_task:
+            backups_task.cancel()
+
+
+def _backup_enabled() -> bool:
+    return get_settings().backup_interval_h > 0
 
 
 def _retry_enabled() -> bool:
@@ -150,7 +175,7 @@ app.add_exception_handler(ConflictError, _error(409))
 app.add_exception_handler(StoreUnavailableError, _error(503))
 
 for r in (chat.router, orders.router, actions.router, cart.router, faqs.router, escalations.router,
-          attachments.router, safety.router):
+          attachments.router, safety.router, backups.router):
     app.include_router(r)
 
 
@@ -204,6 +229,8 @@ def health_details():
         "model": settings.openai_model if settings.use_agents else None,
         "gmail": f"on ({settings.gmail_transport})" if settings.gmail_enabled else "off (tickets are saved as queued)",
         "escalations_queued": _safe(escalation_service.queued_count),
+        "last_backup_hours_ago": _safe(lambda: round(backup_service.latest_age_hours() or 0, 1)
+                                       if backup_service.list_backups() else None),
         "learned_answers_pending_review": _safe(lambda: len(faq_service.list_pending())),
         "safety_gate": settings.safety_gate,
         "safety_moderation": settings.safety_moderation and bool(settings.openai_api_key),

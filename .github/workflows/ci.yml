@@ -34,12 +34,13 @@ jobs:
           cache-dependency-path: |
             backend/requirements.txt
             backend/requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements-dev.txt pytest-cov
       - name: Lint (ruff)
         run: ruff check . --output-format=github
       - name: Type check (mypy)
         run: mypy
-      - run: python -m pytest -q
+      - name: Tests with coverage
+        run: python -m pytest -q --cov=app --cov-report=term-missing:skip-covered --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
 
   frontend:
     name: Frontend (lint + build)

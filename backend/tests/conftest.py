@@ -21,6 +21,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("FAST_ROUTING", "false")  # scripted agent tests start with the Managing Agent's handoff call
     monkeypatch.setenv("SAMPLE_DATES_FOLLOW_TODAY", "false")  # tests check the sample dates as written
     monkeypatch.setenv("ESCALATION_RETRY_INTERVAL_S", "0")  # retries are run by hand in test_governance
+    monkeypatch.setenv("BACKUP_INTERVAL_H", "0")  # backups are made by hand in test_safeguards
     get_settings.cache_clear()
     from app.main import app
 

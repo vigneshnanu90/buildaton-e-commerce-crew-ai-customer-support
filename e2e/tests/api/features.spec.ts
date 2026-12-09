@@ -140,25 +140,33 @@ const upload = (request: APIRequestContext, f: ReturnType<typeof file>, extra: R
 
 tc("API-ATT-01", "Upload a PNG, JPG and PDF and download them back", {
   type: "positive", req: ["REQ-API", "REQ-ATTACH"],
-  expected: "201 with attachment_id, content type and size; GET returns the same bytes",
+  expected: "201 with attachment_id, content type and size; GET returns the stored file (the PDF byte for byte; photos re-saved without metadata, still a PNG / JPEG)",
 }, async ({ request }) => {
   for (const [f, type] of [[file("damaged.png", "image/png", PNG), "image/png"], [file("box.jpg", "image/jpeg", JPG), "image/jpeg"],
     [file("receipt.pdf", "application/pdf", PDF), "application/pdf"]] as const) {
     const res = await upload(request, f);
     expect(res.status()).toBe(201);
     const a = await res.json();
-    expect(a).toMatchObject({ filename: f.name, content_type: type, size: f.buffer.length });
-    const back = await request.get(`/api/attachments/${a.attachment_id}`);
-    expect(Buffer.from(await back.body()).equals(f.buffer)).toBe(true);
+    expect(a).toMatchObject({ filename: f.name, content_type: type });
+    const body = Buffer.from(await (await request.get(`/api/attachments/${a.attachment_id}`)).body());
+    expect(body.length).toBe(a.size);
+    if (type === "application/pdf") expect(body.equals(f.buffer)).toBe(true);
+    else expect(body.subarray(0, 3).equals(f.buffer.subarray(0, 3))).toBe(true); // same image type
   }
 });
 
 tc("API-ATT-02", "Type and size checks", {
   type: "negative", req: ["REQ-API", "REQ-ATTACH"],
-  expected: ".txt 415; .png that isn't a PNG 415; 5 MB + 1 byte 413; empty 400; exactly 5 MB accepted",
+  expected: ".txt 415; .png that isn't a PNG 415; a PNG signature on junk 415; a PDF with JavaScript 415; 5 MB + 1 byte 413; empty 400; exactly 5 MB accepted",
 }, async ({ request }) => {
   expect((await upload(request, file("notes.txt", "text/plain", Buffer.from("hi")))).status()).toBe(415);
   expect((await upload(request, file("fake.png", "image/png", Buffer.from("MZ not an image")))).status()).toBe(415);
+  const junk = Buffer.concat([PNG.subarray(0, 8), Buffer.alloc(64)]); // right signature, no image
+  expect((await upload(request, file("junk.png", "image/png", junk))).status()).toBe(415);
+  const scripted = Buffer.from("%PDF-1.4\n1 0 obj << /OpenAction << /JavaScript (app.alert(1)) >> >> endobj\n%%EOF\n");
+  const pdf = await upload(request, file("invoice.pdf", "application/pdf", scripted));
+  expect(pdf.status()).toBe(415);
+  expect((await pdf.json()).detail).toMatch(/active content/);
   const big = Buffer.concat([PNG, Buffer.alloc(5 * MB + 1 - PNG.length)]);
   const res = await upload(request, file("big.png", "image/png", big));
   expect(res.status()).toBe(413);

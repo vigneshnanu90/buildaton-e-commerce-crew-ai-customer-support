@@ -8,6 +8,7 @@ message text or IDs, so the series stay few and hold no personal data.
     novashop_chat_latency_seconds{engine}                  histogram
     novashop_llm_tokens_total{kind} / novashop_llm_calls_total
     novashop_safety_blocks_total{category}
+    novashop_replies_masked_total                          sensitive data masked in replies
     novashop_escalation_emails_total{result,transport}     result: sent | failed | retry_sent | gave_up
     novashop_order_actions_total{action,decision}          decision: requested | confirmed | declined | expired | api
     novashop_learned_faqs_total{status}                    status: pending | approved | rejected | refused
@@ -34,6 +35,7 @@ _HELP = {
     "novashop_order_actions_total": "Order cancel/delete requests and decisions",
     "novashop_learned_faqs_total": "Answers the Support Agent tried to save",
     "novashop_http_responses_total": "HTTP responses by method and status class",
+    "novashop_replies_masked_total": "Card numbers, passwords or keys masked in replies before sending",
 }
 
 Labels = tuple[tuple[str, str], ...]

@@ -114,7 +114,12 @@ async def answer(req: ChatRequest, checked: Checked, on_event: EventSink | None 
         _log_summary(req, checked.refusal, checked.started, fallback=False)
         return checked.refusal
     response, fallback = await _answer(req, checked.files, on_event)
-    response = response.model_copy(update={"files": [Attachment(**f.public()) for f in checked.files]})
+    reply, hidden = safety_service.redact(response.reply)  # never echo a card number, password or key back
+    if hidden:
+        log.warning("Masked %d piece(s) of sensitive data in a reply", hidden)
+        metrics.inc("novashop_replies_masked_total", hidden)
+    response = response.model_copy(update={"reply": reply,
+                                           "files": [Attachment(**f.public()) for f in checked.files]})
     _log_summary(req, response, checked.started, fallback)
     return response
 

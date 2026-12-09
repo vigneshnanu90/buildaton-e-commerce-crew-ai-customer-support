@@ -90,15 +90,28 @@ def _card_numbers(text: str) -> list[str]:
     return found
 
 
-def mask(text: str, limit: int = 160) -> str:
-    """Excerpt for the log with card numbers, SSNs, CVVs and passwords blanked out."""
+_SECRET = re.compile(r"\b(sk-(proj-|live-|test-)?[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|"
+                     r"xox[abpr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35})\b")
+
+
+def redact(text: str) -> tuple[str, int]:
+    """Card numbers (all but the last 4 digits), SSNs, CVVs, passwords and API keys blanked out,
+    and how many were found. Used on log excerpts and on every reply before it is sent."""
+    count = 0
     for card in _card_numbers(text):
         digits = re.sub(r"\D", "", card)
         text = text.replace(card, "•" * (len(digits) - 4) + digits[-4:])
-    text = _SSN.sub("•••-••-••••", text)
-    text = _CVV.sub(lambda m: re.sub(r"\d", "•", m.group()), text)
-    text = _PASSWORD.sub(lambda m: f"{m.group(2)} •••", text)
-    text = " ".join(text.split())
+        count += 1
+    for pattern, repl in ((_SSN, lambda m: "•••-••-••••"), (_CVV, lambda m: re.sub(r"\d", "•", m.group())),
+                          (_PASSWORD, lambda m: f"{m.group(2)} •••"), (_SECRET, lambda m: "[hidden key]")):
+        text, n = pattern.subn(repl, text)
+        count += n
+    return text, count
+
+
+def mask(text: str, limit: int = 160) -> str:
+    """Excerpt for the log with card numbers, SSNs, CVVs, passwords and keys blanked out."""
+    text = " ".join(redact(text)[0].split())
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 

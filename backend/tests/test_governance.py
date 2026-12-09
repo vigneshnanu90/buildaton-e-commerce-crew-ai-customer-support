@@ -11,6 +11,7 @@ from app import metrics
 from app.config import get_settings
 from app.services import escalation_service, faq_service
 from app.utils import now_iso
+from tests import files
 
 
 def rows(path, sheet: str) -> list[dict]:
@@ -255,7 +256,7 @@ def test_tickets_queued_while_gmail_was_off_go_out_once_it_is_on(client, gmail_o
 
 def test_retry_sends_the_files_saved_with_the_ticket(client, gmail_on):
     outcomes, sent = gmail_on
-    png = b"\x89PNG\r\n\x1a\n" + b"0" * 100
+    png = files.image("PNG")
     up = client.post("/api/attachments", files={"file": ("broken.png", png, "image/png")},
                      data={"conversation_id": "files-chat"}).json()
     outcomes.append(OSError("down"))

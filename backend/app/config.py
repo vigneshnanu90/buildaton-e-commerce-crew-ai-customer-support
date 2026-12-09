@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     escalation_retry_interval_s: float = 60
     escalation_retry_backoff_s: float = 60
     escalation_max_attempts: int = 5
+    # Backups of the workbooks, FAQ documents and ticket files to data/backups/: at startup when the newest
+    # is older than BACKUP_INTERVAL_H, then every BACKUP_INTERVAL_H hours (0 = off); the newest BACKUP_KEEP
+    # are kept. Restore with scripts/backup.py restore <name>.
+    backup_interval_h: float = 24
+    backup_keep: int = 7
     # Cancelling or deleting an order from chat waits for the customer to press Confirm on a card;
     # an unconfirmed request expires after this many minutes.
     action_confirm_minutes: int = 15
@@ -122,6 +127,10 @@ class Settings(BaseSettings):
     @property
     def uploads_dir(self) -> Path:
         return self.resolved_data_dir / "uploads"
+
+    @property
+    def backups_dir(self) -> Path:
+        return self.resolved_data_dir / "backups"
 
     @property
     def faqs_dir(self) -> Path:

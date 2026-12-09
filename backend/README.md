@@ -99,7 +99,10 @@ There is one customer, Vignesh in Chennai ([app/customer.py](app/customer.py)), 
 | GET | `/api/attachments/{attachment_id}` | | the file | as a download |
 | GET | `/api/customer` | | `Profile` | the demo customer (name, email, city, address) |
 | GET | `/api/safety/log` | `?limit=50` | `BlockedMessage[]` | refused chat messages (masked) |
-| GET | `/metrics` | | Prometheus text | counters, latency histogram and queue gauges |
+| GET | `/metrics` | | Prometheus text | counters, latency histogram and queue gauges; alert rules in `ops/alerts.yml` |
+| GET | `/api/backups` | | backup list | newest first, with file count and size |
+| POST | `/api/backups` | | manifest (201) | back up the workbooks, FAQ documents and ticket files now |
+| GET | `/api/backups/{name}/verify` | | `{intact, damaged[]}` | checks every file against its SHA-256 (restore: `scripts/backup.py`) |
 | GET | `/health` | | `{status: "ok"}` | liveness |
 | GET | `/api/health` | | `{status, checks, faq, chat_engine, model, gmail, ...}` | readiness: each workbook readable, FAQ index built; `degraded` names the failing check |
 

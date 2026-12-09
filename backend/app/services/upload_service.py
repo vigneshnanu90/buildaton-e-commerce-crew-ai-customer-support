@@ -5,8 +5,15 @@ bytes (its signature), not only from the name or the browser's content type, so 
 refused. The bytes are saved in data/uploads/ under a random name; the `attachments` sheet of
 escalations.xlsx records who uploaded what and in which conversation. Escalation emails for that
 conversation carry the files (escalation_service).
+
+Cleaning (clean()): photos are decoded and saved again, which drops their metadata (EXIF: GPS location,
+camera, owner name) and anything hidden after the image data; an image that doesn't decode, or that would
+decode to more than MAX_PIXELS, is refused. PDFs with scripts, launch actions or embedded files are refused.
+There is no virus scan: files are only ever served as downloads (attachments router).
 """
 
+import io
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
@@ -23,6 +30,40 @@ ALLOWED: dict[str, tuple[tuple[str, ...], Callable[[bytes], bool]]] = {
     "image/jpeg": ((".jpg", ".jpeg"), lambda b: b.startswith(b"\xff\xd8\xff")),
     "application/pdf": ((".pdf",), lambda b: b.startswith(b"%PDF-")),
 }
+
+
+MAX_PIXELS = 40_000_000  # ~ a 7700x5200 photo; larger is refused (a "decompression bomb" guard)
+_PDF_ACTIVE = re.compile(rb"/(JavaScript|JS|Launch|EmbeddedFile|RichMedia|XFA)\b")
+
+
+def clean(filename: str, content_type: str, data: bytes) -> bytes:
+    """The bytes to store: photos re-saved without metadata; risky PDFs refused (InvalidUploadError 415)."""
+    if content_type == "application/pdf":
+        found = _PDF_ACTIVE.search(data)
+        if found:
+            raise InvalidUploadError(f"{filename} contains active content ({found.group(1).decode()}); "
+                                     "please attach a plain PDF or a photo.", 415)
+        return data
+    from PIL import Image, ImageOps
+
+    Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+    try:
+        with Image.open(io.BytesIO(data)) as probe:
+            if probe.width * probe.height > MAX_PIXELS:
+                raise InvalidUploadError(f"{filename} is too large an image ({probe.width}x{probe.height}).", 413)
+            probe.verify()
+        with Image.open(io.BytesIO(data)) as opened:
+            img = ImageOps.exif_transpose(opened)  # keep the photo upright once the EXIF orientation is gone
+            out = io.BytesIO()
+            if content_type == "image/jpeg":
+                img.convert("RGB").save(out, "JPEG", quality=90, optimize=True)
+            else:
+                img.save(out, "PNG", optimize=True)
+            return out.getvalue()
+    except InvalidUploadError:
+        raise
+    except Exception as e:  # truncated, corrupt or not really an image
+        raise InvalidUploadError(f"{filename} could not be read as an image.", 415) from e
 
 
 @dataclass
@@ -70,6 +111,7 @@ def save_upload(filename: str, data: bytes, conversation_id: str | None = None) 
         raise InvalidUploadError(
             f"{filename} is {len(data) / 1048576:.1f} MB; the limit is {get_settings().upload_max_mb:g} MB.", 413)
     content_type = detect_type(filename, data)
+    data = clean(filename, content_type, data)
     attachment_id = short_id("att_", 12)
     stored_as = attachment_id + Path(filename).suffix.lower()
     folder = get_settings().uploads_dir

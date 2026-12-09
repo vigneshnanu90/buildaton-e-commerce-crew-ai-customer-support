@@ -1,0 +1,95 @@
+# Prometheus alert rules for the NovaShop support API (metrics at GET /metrics).
+# Load with `rule_files: [ops/alerts.yml]` in prometheus.yml; check with `promtool check rules ops/alerts.yml`.
+# Each alert says what to do in its runbook annotation (see ops/RUNBOOK.md).
+groups:
+  - name: novashop-support
+    rules:
+      - alert: NovaShopApiDown
+        expr: up{job="novashop"} == 0
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: The support API is not answering /metrics
+          runbook: "RUNBOOK.md#api-down"
+
+      - alert: NovaShopServerErrors
+        expr: |
+          sum(rate(novashop_http_responses_total{status_class="5xx"}[5m]))
+            / clamp_min(sum(rate(novashop_http_responses_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: More than 5% of API responses are server errors
+          runbook: "RUNBOOK.md#server-errors"
+
+      - alert: NovaShopAgentsFallingBack
+        expr: |
+          sum(rate(novashop_chat_messages_total{outcome="fallback"}[15m]))
+            / clamp_min(sum(rate(novashop_chat_messages_total{engine="agents"}[15m])
+                        + rate(novashop_chat_messages_total{outcome="fallback"}[15m])), 1e-9) > 0.2
+        for: 10m
+        labels: {severity: warn}
+        annotations:
+          summary: Over 20% of chats are answered by the keyword router because the agents failed or timed out
+          runbook: "RUNBOOK.md#agents-falling-back"
+
+      - alert: NovaShopSlowReplies
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(novashop_chat_latency_seconds_bucket{engine="agents"}[10m]))) > 30
+        for: 10m
+        labels: {severity: warn}
+        annotations:
+          summary: 95% of agent replies take longer than 30 s
+          runbook: "RUNBOOK.md#slow-replies"
+
+      - alert: NovaShopEscalationEmailsFailing
+        expr: increase(novashop_escalation_emails_total{result=~"failed|gave_up"}[30m]) > 3
+        labels: {severity: warn}
+        annotations:
+          summary: Escalation emails to the support team are failing
+          runbook: "RUNBOOK.md#emails-failing"
+
+      - alert: NovaShopEscalationsStuck
+        expr: novashop_escalations_queued > 0
+        for: 2h
+        labels: {severity: page}
+        annotations:
+          summary: Customer tickets have been waiting over 2 h for their email to the team
+          runbook: "RUNBOOK.md#emails-failing"
+
+      - alert: NovaShopBackupStale
+        expr: novashop_backup_age_hours > 26 or novashop_backup_age_hours < 0
+        for: 30m
+        labels: {severity: warn}
+        annotations:
+          summary: No backup of the data files in the last 26 h
+          runbook: "RUNBOOK.md#backup-stale"
+
+      - alert: NovaShopLearnedAnswersWaiting
+        expr: novashop_learned_faqs_pending_review > 10
+        for: 24h
+        labels: {severity: info}
+        annotations:
+          summary: More than 10 learned answers have been waiting a day for review (Help center → Review)
+          runbook: "RUNBOOK.md#review-queue"
+
+      - alert: NovaShopSensitiveDataInReplies
+        expr: increase(novashop_replies_masked_total[1h]) > 0
+        labels: {severity: warn}
+        annotations:
+          summary: A reply contained a card number, password or key and was masked before sending
+          runbook: "RUNBOOK.md#masked-replies"
+
+      - alert: NovaShopInjectionSpike
+        expr: increase(novashop_safety_blocks_total{category="prompt_injection"}[10m]) > 20
+        labels: {severity: warn}
+        annotations:
+          summary: Many prompt-injection attempts in 10 minutes (one client probing the agents?)
+          runbook: "RUNBOOK.md#injection-spike"
+
+      - alert: NovaShopTokenSpend
+        expr: sum(increase(novashop_llm_tokens_total[1h])) > 2e6
+        labels: {severity: warn}
+        annotations:
+          summary: Over 2 million LLM tokens in an hour (~10x normal); check for a loop or abuse
+          runbook: "RUNBOOK.md#token-spend"
