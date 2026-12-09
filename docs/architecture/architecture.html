@@ -149,7 +149,7 @@
   <section class="cards">
     <div class="card teal"><h4>🛡️ Key Guardrails</h4><ul>
       <li>Safety gate before any agent: injection, abuse, personal data refused &amp; logged</li>
-      <li>Rate limits per client IP · request ID on every reply</li>
+      <li>Replies masked · photos re-saved without GPS · rate limits</li>
       <li><b>Confirm</b> before cancel/delete · answers <b>reviewed</b></li></ul></div>
     <div class="card purple"><h4>🔀 Agent Orchestration</h4><ul>
       <li><code>await flow.kickoff_async()</code> per message</li>
@@ -163,9 +163,9 @@
       <li>hit@3 100% · MRR 0.965 · RAGAS faithfulness 0.866</li>
       <li>Exact keyword matches kept as related FAQs</li></ul></div>
     <div class="card green"><h4>✅ Quality &amp; Config</h4><ul>
-      <li>233 pytest · <b>148/150</b> e2e (2 skip) · ruff + mypy</li>
-      <li><code>/metrics</code> (Prometheus) · settings from <code>.env</code></li>
-      <li>CrewAI telemetry off · stand-in Gmail MCP server in tests</li></ul></div>
+      <li>257 pytest + coverage · 151 e2e · agents <b>97.9%</b> right</li>
+      <li><code>/metrics</code> + 11 alerts · runbook · load-tested</li>
+      <li>Daily <b>backups</b> with checksums · one-command restore</li></ul></div>
   </section>
 
   <svg id="wires"><defs>
