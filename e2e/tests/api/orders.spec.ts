@@ -9,7 +9,7 @@ tc("API-ORD-01", "List orders: 16 sample orders, newest first", {
   type: "positive", req: ["REQ-API", "REQ-ORDERS"],
   expected: "200 with 16 orders sorted by ordered_at descending, all for the demo customer",
 }, async ({ request }) => {
-  const res = await request.get("/api/orders", { params: { email: CUSTOMER_EMAIL } });
+  const res = await request.get("/api/orders");
   expect(res.status()).toBe(200);
   const orders = await res.json();
   expect(orders).toHaveLength(16);
@@ -63,13 +63,13 @@ tc("API-ORD-05", "Unknown order ID returns 404 with a message", {
   expect((await res.json()).detail).toContain("NV000000 not found");
 });
 
-tc("API-ORD-06", "Orders of an unknown customer is an empty list, not an error", {
-  type: "edge", req: ["REQ-API", "REQ-ORDERS"],
-  expected: "200 []",
+tc("API-ORD-06", "An email filter on the order list is ignored: there is one customer", {
+  type: "edge", req: ["REQ-API", "REQ-ORDERS", "REQ-CUSTOMER"],
+  expected: "200 with the same 16 orders as without the parameter",
 }, async ({ request }) => {
   const res = await request.get("/api/orders", { params: { email: "nobody@example.com" } });
   expect(res.status()).toBe(200);
-  expect(await res.json()).toEqual([]);
+  expect(await res.json()).toEqual(await (await request.get("/api/orders")).json());
 });
 
 tc("API-ORD-07", "Place an order: appended to orders.xlsx with description and payment", {
@@ -81,7 +81,7 @@ tc("API-ORD-07", "Place an order: appended to orders.xlsx with description and p
   expect(res.status()).toBe(201);
   const o = await res.json();
   expect(o.order_id).toMatch(/^NV\d{6}$/);
-  expect(o).toMatchObject({ status: "placed", quantity: 2, total: 119.98, payment_status: "paid", tracking_number: null });
+  expect(o).toMatchObject({ status: "placed", quantity: 2, total: 10198, currency: "INR", payment_status: "paid", tracking_number: null });
   expect(o.product_description).toContain("speaker");
   const after = await readSheet("orders.xlsx", "orders");
   expect(after).toHaveLength(before.length + 1);
@@ -123,10 +123,10 @@ tc("API-ORD-11", "Change the shipping address before the order ships", {
   type: "positive", req: ["REQ-API", "REQ-ORDERS"],
   expected: "200; NV549870 (processing) gets the new address in the response and in orders.xlsx",
 }, async ({ request }) => {
-  const o = await (await request.put("/api/orders/NV549870", { data: { shipping_address: "10 Downing Street, London" } })).json();
-  expect(o.shipping_address).toBe("10 Downing Street, London");
+  const o = await (await request.put("/api/orders/NV549870", { data: { shipping_address: "45 Park Street, Kolkata 700016" } })).json();
+  expect(o.shipping_address).toBe("45 Park Street, Kolkata 700016");
   const row = (await readSheet("orders.xlsx", "orders")).find((r) => r.order_id === "NV549870");
-  expect(row?.shipping_address).toBe("10 Downing Street, London");
+  expect(row?.shipping_address).toBe("45 Park Street, Kolkata 700016");
 });
 
 tc("API-ORD-12", "Address change after shipping is refused", {

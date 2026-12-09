@@ -8,7 +8,6 @@ router = APIRouter(prefix="/api/safety", tags=["Safety gate"])
 
 class BlockedMessage(BaseModel):
     at: str
-    user_id: str | None = None
     conversation_id: str | None = None
     category: str
     rule: str

@@ -46,9 +46,25 @@ def is_overdue(status: str, eta: str | None, today: date | None = None) -> bool:
     return dt.astimezone(UTC).date() < (today or datetime.now(UTC).date())
 
 
-def money(amount: float, currency: str = "USD") -> str:
+def _indian_digits(n: int) -> str:
+    """12499 -> "12,499", 1249999 -> "12,49,999" (lakh and crore grouping)."""
+    head, tail = str(n)[:-3], str(n)[-3:]
+    groups: list[str] = []
+    while len(head) > 2:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    return ",".join(([head] if head else []) + groups + [tail])
+
+
+def money(amount: float, currency: str = "INR") -> str:
+    """₹12,499 (rupees: Indian grouping, paise only when there are any); $12,499.00 for other currencies."""
     symbol = {"USD": "$", "EUR": "€", "GBP": "£", "INR": "₹"}.get(currency, currency + " ")
-    return f"{symbol}{amount:,.2f}"
+    sign = "-" if amount < 0 else ""
+    if currency == "INR":
+        paise = round(abs(amount) * 100)
+        rupees, rest = divmod(paise, 100)
+        return f"{sign}{symbol}{_indian_digits(rupees)}" + (f".{rest:02d}" if rest else "")
+    return f"{sign}{symbol}{abs(amount):,.2f}"
 
 
 def short_id(prefix: str = "", length: int = 8) -> str:

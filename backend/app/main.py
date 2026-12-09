@@ -1,7 +1,7 @@
 """NovaShop Support API.
 
     UI ──► FastAPI ──► safety gate ──► Managing Agent ──┬─► Order Agent   (cart · orders .xlsx · catalog)
-          (X-User-Id = test profile)                    └─► Support Agent (FAQ RAG · Gmail escalation)
+          (one demo customer)                           └─► Support Agent (FAQ RAG · Gmail escalation)
 
 Run:  uvicorn app.main:app --reload --port 8000   (docs at /docs)
 """
@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 
 from app import sample_dates, seed
 from app.config import get_settings
+from app.customer import CUSTOMER, Profile
 from app.errors import (
     ConflictError,
     DetailedConflictError,
@@ -25,9 +26,8 @@ from app.errors import (
     StoreUnavailableError,
 )
 from app.middleware import RateLimitMiddleware, RequestIdMiddleware
-from app.routers import attachments, cart, chat, escalations, faqs, orders, safety, users
+from app.routers import attachments, cart, chat, escalations, faqs, orders, safety
 from app.services import faq_service, upload_service
-from app.users import UserContextMiddleware
 
 log = logging.getLogger("uvicorn.error")
 
@@ -89,8 +89,7 @@ app = FastAPI(
 )
 
 # Added first = runs innermost. All run inside CORS, so a 400/429 they return still has CORS headers.
-app.add_middleware(UserContextMiddleware)  # X-User-Id -> current user
-app.add_middleware(RateLimitMiddleware)    # POST /api/chat and /api/attachments per user + IP
+app.add_middleware(RateLimitMiddleware)    # POST /api/chat and /api/attachments per client IP
 app.add_middleware(RequestIdMiddleware)    # X-Request-ID on every response and in the chat log line
 app.add_middleware(
     CORSMiddleware,
@@ -123,8 +122,13 @@ app.add_exception_handler(ConflictError, _error(409))
 app.add_exception_handler(StoreUnavailableError, _error(503))
 
 for r in (chat.router, orders.router, cart.router, faqs.router, escalations.router, attachments.router,
-          users.router, safety.router):
+          safety.router):
     app.include_router(r)
+
+
+@app.get("/api/customer", response_model=Profile, tags=["Customer"], summary="The customer this demo serves")
+def customer():
+    return CUSTOMER
 
 
 @app.get("/health", tags=["Health"])

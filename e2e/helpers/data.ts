@@ -3,7 +3,7 @@ import path from "node:path";
 import ExcelJS from "exceljs";
 import { BACKEND, DATA_DIR, PYTHON } from "./env";
 
-/** Restore the sample data (200 products; Alex: 16 orders, 2 cart items; 9 more test profiles; 50 FAQs;
+/** Restore the sample data (200 products; Vignesh: 16 orders, 2 cart items; 50 FAQs;
  * no learned answers, tickets, uploads or safety-log rows). */
 export function resetData(): void {
   execFileSync(PYTHON, ["scripts/seed_data.py", "--reset"], {
@@ -38,7 +38,7 @@ export function learnedFaqPath(): string {
   return path.join(DATA_DIR, "faqs", "learned_faq.md");
 }
 
-/** The cart sheet rows of one test profile (default Alex, u01): every profile has its own cart rows. */
-export async function cartRows(user = "u01"): Promise<SheetRow[]> {
-  return (await readSheet("cart.xlsx", "cart")).filter((r) => (r.user_id ?? "u01") === user);
+/** The rows of the cart sheet. */
+export async function cartRows(): Promise<SheetRow[]> {
+  return readSheet("cart.xlsx", "cart");
 }

@@ -1,7 +1,6 @@
 import type {
-  Cart, ChatRequest, ChatResponse, ChatStreamEvent, EscalationRequest, EscalationTicket, Faq, KnowledgeStats, Order, Product, Profile, UploadedFile,
+  Cart, ChatRequest, ChatResponse, ChatStreamEvent, EscalationRequest, EscalationTicket, Faq, KnowledgeStats, Order, Product, UploadedFile,
 } from "../types";
-import { getUserId } from "../session";
 import { ENDPOINTS } from "./endpoints";
 import type { SupportApi } from "./index";
 
@@ -29,7 +28,7 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
     const form = init?.body instanceof FormData; // the browser sets the multipart boundary itself
     res = await fetch(`${BASE}${path}`, {
       ...init,
-      headers: { ...(form ? {} : { "Content-Type": "application/json" }), "X-User-Id": getUserId(), ...(init?.headers ?? {}) },
+      headers: { ...(form ? {} : { "Content-Type": "application/json" }), ...(init?.headers ?? {}) },
     });
   } catch {
     // Network failure (backend not running, wrong URL, CORS): no HTTP status to report.
@@ -91,7 +90,7 @@ const json = (body: unknown) => JSON.stringify(body);
 export const httpApi: SupportApi = {
   sendMessage: (req: ChatRequest) => request<ChatResponse>(ENDPOINTS.chat, { method: "POST", body: json(req) }),
   streamMessage: streamChat,
-  listOrders: (email) => request<Order[]>(`${ENDPOINTS.orders}?email=${encodeURIComponent(email)}`),
+  listOrders: () => request<Order[]>(ENDPOINTS.orders),
   getOrder: (id) => request<Order>(ENDPOINTS.order(id)),
   getCart: () => request<Cart>(ENDPOINTS.cart),
   addToCart: (product_id, quantity = 1) =>
@@ -103,7 +102,6 @@ export const httpApi: SupportApi = {
   faqStats: () => request<KnowledgeStats>(ENDPOINTS.faqStats),
   escalate: (req: EscalationRequest) =>
     request<EscalationTicket>(ENDPOINTS.escalations, { method: "POST", body: json(req) }),
-  listUsers: () => request<Profile[]>(ENDPOINTS.users),
   searchProducts: ({ q = "", category = "", inStock } = {}) => {
     const params = new URLSearchParams({ q });
     if (category) params.set("category", category);

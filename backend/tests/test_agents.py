@@ -117,7 +117,7 @@ def test_smalltalk_answered_by_managing_agent(client):
 
 def test_history_is_kept_per_conversation(client):
     run("hi!", [text("Hi Alex!")], conversation_id="hist")
-    history = asyncio.run(conversations.get("u01:hist"))
+    history = asyncio.run(conversations.get("hist"))
     assert history == [("user", "hi!"), ("assistant", "Hi Alex!")]
 
 
@@ -129,7 +129,7 @@ def test_second_turn_with_history_still_starts_at_managing(client):
         text("You can return items within 30 days of delivery."),
     ], conversation_id="two")
     assert res.route == ["managing_agent", "support_agent"] and res.agent == "support"
-    assert len(asyncio.run(conversations.get("u01:two"))) == 4
+    assert len(asyncio.run(conversations.get("two"))) == 4
 
 
 def test_relative_day():
@@ -196,8 +196,8 @@ def test_cart_add_appends_row_and_remove_deletes_it(client):
     from app.config import get_settings
 
     def cart_rows():
-        wb = load_workbook(get_settings().cart_path)  # Alex's rows only: other test profiles have carts too
-        return [r for r in wb["cart"].iter_rows(min_row=2, values_only=True) if r[8] == "u01"], \
+        wb = load_workbook(get_settings().cart_path)
+        return [r for r in wb["cart"].iter_rows(min_row=2, values_only=True)], \
             [r for r in wb["cart_log"].iter_rows(min_row=2, values_only=True)]
 
     rows, log = cart_rows()

@@ -76,7 +76,7 @@ def test_old_unsent_uploads_are_purged_and_sent_ones_kept(client):
     from app.services import upload_service
 
     old, fresh, sent = _upload(client), _upload(client), _upload(client, "esc")
-    client.post("/api/escalations", json={"name": "Alex", "email": "alex@example.com", "subject": "Broken lamp",
+    client.post("/api/escalations", json={"name": "Vignesh", "email": "vignesh@example.com", "subject": "Broken lamp",
                                           "message": "It arrived broken", "attachment_ids": [sent]})
     for a in (old, sent):
         _age(a, 72)
@@ -103,22 +103,20 @@ def test_download_is_never_sniffed_or_shown_inline(client):
 
 # ---- rate limits and request IDs --------------------------------------------------------------------
 
-def test_chat_is_rate_limited_per_user(client, monkeypatch):
+def test_chat_is_rate_limited_per_client(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "rate_limit_chat_per_min", 3)
     msg = {"conversation_id": "rl", "message": "hi"}
-    codes = [client.post("/api/chat", json=msg, headers={"X-User-Id": "u05"}).status_code for _ in range(4)]
+    codes = [client.post("/api/chat", json=msg).status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429]
-    r = client.post("/api/chat", json=msg, headers={"X-User-Id": "u05"})
+    r = client.post("/api/chat", json=msg)
     assert r.status_code == 429 and int(r.headers["retry-after"]) >= 1 and "Too many messages" in r.json()["detail"]
-    assert client.post("/api/chat", json=msg, headers={"X-User-Id": "u06"}).status_code == 200  # others unaffected
-    assert client.get("/api/orders", headers={"X-User-Id": "u05"}).status_code == 200            # only chat is limited
+    assert client.get("/api/orders").status_code == 200  # only chat is limited
 
 
 def test_uploads_are_rate_limited(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "rate_limit_uploads_per_min", 1)
-    h = {"X-User-Id": "u07"}
-    assert client.post("/api/attachments", files={"file": ("a.png", PNG)}, headers=h).status_code == 201
-    assert client.post("/api/attachments", files={"file": ("b.png", PNG)}, headers=h).status_code == 429
+    assert client.post("/api/attachments", files={"file": ("a.png", PNG)}).status_code == 201
+    assert client.post("/api/attachments", files={"file": ("b.png", PNG)}).status_code == 429
 
 
 def test_every_response_has_a_request_id(client):
@@ -132,7 +130,7 @@ def test_each_chat_logs_one_summary_line_without_the_message(client, caplog):
                 headers={"X-Request-ID": "req-42"})
     lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith("chat ")]
     assert len(lines) == 1
-    assert "request_id=req-42" in lines[0] and "user=u01" in lines[0] and "engine=rules" in lines[0]
+    assert "request_id=req-42" in lines[0] and "engine=rules" in lines[0]
     assert "NV558721" not in lines[0]                         # message text (may hold PII) is not logged
 
 

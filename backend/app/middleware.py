@@ -2,7 +2,7 @@
 
 - RequestIdMiddleware: every response carries X-Request-ID (the caller's, or a new one); the ID is in a
   ContextVar so log lines of that request (e.g. the chat summary in chat_service) can include it.
-- RateLimitMiddleware: a sliding one-minute window per (user, client IP) for POST /api/chat and
+- RateLimitMiddleware: a sliding one-minute window per client IP for POST /api/chat and
   POST /api/attachments; over the limit -> 429 with Retry-After. Limits come from RATE_LIMIT_*_PER_MIN
   (0 = off). State is in memory, so it is per process: fine for this single-process demo.
 """
@@ -17,7 +17,6 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.config import get_settings
-from app.users import USER_HEADER
 
 REQUEST_ID: ContextVar[str] = ContextVar("request_id", default="-")
 
@@ -85,7 +84,7 @@ class RateLimitMiddleware:
             limit = getattr(get_settings(), field)
             if limit > 0:
                 client = (scope.get("client") or ("?", 0))[0]
-                wait = self._allow((field, _header(scope, USER_HEADER) or "default", client), limit)
+                wait = self._allow((field, client), limit)
                 if wait:
                     seconds = max(1, int(wait + 0.999))
                     await JSONResponse(

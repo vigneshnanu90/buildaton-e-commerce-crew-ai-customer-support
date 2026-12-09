@@ -87,14 +87,14 @@
 
   <!-- 1. Users & frontend -->
   <section class="band">
-    <div class="label"><div class="ico">🧑‍💻</div><div class="t">Users &amp; Frontend</div><div class="s">Next.js 16 · React 19<br>three.js · Tailwind 4<br>10 profiles in customers.xlsx</div></div>
+    <div class="label"><div class="ico">🧑‍💻</div><div class="t">Users &amp; Frontend</div><div class="s">Next.js 16 · React 19<br>three.js · Tailwind 4<br>one customer · prices in ₹</div></div>
     <div class="lane">
       <div class="box green" id="b1"><h3><span class="num">1</span>Chat with Nova</h3>
         <p><b>“Ask Nova”</b> icon (bottom corner) opens the chat docked on the right, with a close button and a <b>mini Live Route</b> on top. Hero quick actions open it too. Attach proof: <b>PNG / JPG / PDF ≤ 5 MB</b>.</p></div>
       <div class="box blue" id="b2"><h3><span class="num">2</span>Self-service pages</h3>
-        <p>3D home (three.js hero) · <b>Live Route</b> map · scroll-driven <b>parcel tracker</b> · cart &amp; FAQ search · Orders, Cart, Help center, Contact support pages · <b>10 test customers</b>.</p></div>
+        <p>3D home (three.js hero) · <b>Live Route</b> map · scroll-driven <b>parcel tracker</b> · cart &amp; FAQ search · Orders, Cart, Help center, Contact support pages · one customer (<b>Vignesh, Chennai</b>), amounts in <b>₹</b>.</p></div>
       <div class="box blue" id="b3"><h3><span class="num">3</span>REST calls to the API</h3>
-        <p><code>X-User-Id</code> on every call · <code>POST /api/chat/stream</code> (SSE) or <code>/api/chat</code> {conversation_id, message, attachment_ids} · <code>POST /api/attachments</code> · orders, cart, catalog, FAQs, escalations.</p></div>
+        <p><code>POST /api/chat/stream</code> (SSE) or <code>/api/chat</code> {conversation_id, message, attachment_ids} · <code>POST /api/attachments</code> · orders, cart, catalog, FAQs, escalations.</p></div>
       <div class="box teal" id="b9"><h3><span class="num">10</span>Reply, cards &amp; Live Route</h3>
         <p>Reply streams in as it’s written, then order / cart / FAQ / substitute / escalation cards and chips. The <b>Live Route</b> lights You → Safety → Managing → specialist → data <b>live</b>, once per question, with that reply’s <b>tokens · calls</b>; the tracker shows the order.</p></div>
     </div>
@@ -105,7 +105,7 @@
     <div class="label"><div class="ico">⚙️</div><div class="t">Backend &amp; Agents</div><div class="s">FastAPI + CrewAI 1.15<br>OpenAI gpt-4.1-mini<br>Process logic &amp; guardrails</div></div>
     <div class="lane lane2">
       <div class="box purple" id="b4"><h3><span class="num">4</span>FastAPI validation</h3>
-        <p><code>X-User-Id</code> → current user (ContextVar): orders, cart, tickets, files &amp; chat memory scoped per profile. <b>422</b> · <b>404</b> · <b>409</b> · <b>413/415</b> upload · <b>503</b>.</p></div>
+        <p>One demo customer (no login): every order, cart item, ticket &amp; file is theirs; chat memory per conversation. <b>422</b> · <b>404</b> · <b>409</b> · <b>413/415</b> upload · <b>503</b>.</p></div>
       <div id="safe"><div class="diamond red"><span class="num">5</span><span>Is the<br>request valid<br>&amp; safe?</span></div></div>
       <div id="dec"><div class="diamond"><span class="num">6</span><span>Needs the<br>agents?</span></div></div>
       <div class="box rose" id="reject"><h3>Refuse &amp; log</h3>
@@ -115,7 +115,7 @@
 
       <div id="flow"><span class="tag">CrewAI SupportFlow · start → router → agent turn (one-task Crew) → router … ≤ 6 turns</span>
         <div class="box purple" id="b5"><h3><span class="num">7</span>Managing Agent (router)</h3>
-          <p>Speaks first (obvious order / support asks skip its LLM call: fast routing). Answers greetings &amp; off-topic itself; otherwise hands off with <code>transfer_to_order_agent</code> / <code>transfer_to_support_agent</code> (<code>result_as_answer</code>). Follow-ups go back to the previous specialist. Fixed instructions first, then profile, date &amp; currency (prompt-cache friendly); last 6 exchanges of history.</p></div>
+          <p>Speaks first (obvious order / support asks skip its LLM call: fast routing). Answers greetings &amp; off-topic itself; otherwise hands off with <code>transfer_to_order_agent</code> / <code>transfer_to_support_agent</code> (<code>result_as_answer</code>). Follow-ups go back to the previous specialist. Fixed instructions first, then customer, date &amp; currency (INR) (prompt-cache friendly); last 6 exchanges of history.</p></div>
         <div class="box green" id="b7a"><h3><span class="num">8A</span>Order Agent</h3>
           <p><code>get_order</code> · <code>find_orders</code> · <code>list_my_orders</code> · <code>place_order</code> · <code>update_shipping_address</code> · <code>cancel_order</code> · <code>delete_order</code> · <code>view_cart</code> · <code>list_products</code> · <code>find_substitutes</code> · <code>add_to_cart</code> · <code>set_cart_quantity</code> · <code>remove_from_cart</code></p>
           <ul style="margin-top:4px"><li>Model reads a <b>trimmed order</b> (no image, email, full timeline); the UI cards get the full record</li><li>Never says “delivered” unless it is; past-due orders are “running late”</li><li>Out of stock → substitutes · “my order” → furthest along</li></ul></div>

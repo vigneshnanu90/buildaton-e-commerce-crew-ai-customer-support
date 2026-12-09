@@ -7,22 +7,19 @@ import { askNova, cartLink, flowNode, openChat } from "../../helpers/ui";
 
 test.beforeEach(() => resetData());
 
-tc("UI-USR-01", "Profile menu switches between 10 test customers", {
-  type: "positive", req: ["REQ-UI", "REQ-USERS"],
-  expected: "Menu lists 10 customers; picking Priya shows her name, her orders (not NV558721) and her cart; it survives a reload",
+tc("UI-CUS-01", "The header shows the one demo customer, with no profile switcher", {
+  type: "positive", req: ["REQ-UI", "REQ-CUSTOMER"],
+  expected: "Header shows Vignesh; no account menu or test-customer list; the hero greets Vignesh; orders and prices are in rupees",
 }, async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("current-user")).toHaveText("Vignesh");
+  await expect(page.getByRole("button", { name: "Account menu" })).toHaveCount(0);
+  await expect(page.getByText("Test customers")).toHaveCount(0);
+  await expect(page.getByText("Hi Vignesh, Nova is online")).toBeVisible();
   await page.goto("/orders");
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await expect(page.getByRole("menuitemradio")).toHaveCount(10);
-  await page.getByRole("menuitemradio", { name: /Priya Sharma/ }).click();
-  await expect(page.getByTestId("current-user")).toHaveText("Priya Sharma");
-  await expect(page.getByText("#NV701000").first()).toBeVisible();
-  await expect(page.getByText("#NV558721")).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByTestId("current-user")).toHaveText("Priya Sharma");
-  await page.goto("/cart");
-  await expect(page.getByRole("button", { name: /Remove Sonora Wireless Earbuds/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Remove Insulated Water Bottle" })).toHaveCount(0);
+  await expect(page.getByText("#NV558721").first()).toBeVisible();
+  await expect(page.getByText(/Total ₹/).first()).toBeVisible();
+  await expect(page.getByText(/\$\d/)).toHaveCount(0);
 });
 
 tc("UI-ATT-01", "Attach a photo in chat; it goes with the escalation form", {
@@ -91,7 +88,7 @@ tc("UI-CAT-01", "Catalog search shows stock; a sold-out product offers alternati
   await card.getByRole("button", { name: `Show alternatives to ${p.name}` }).click();
   await card.getByRole("button", { name: `Add ${subs[0].name} to cart` }).click();
   await expect(card.getByText("Added ✓")).toBeVisible();
-  expect((await readSheet("cart.xlsx", "cart")).at(-1)).toMatchObject({ product_id: subs[0].product_id, user_id: "u01" });
+  expect((await readSheet("cart.xlsx", "cart")).at(-1)).toMatchObject({ product_id: subs[0].product_id });
 });
 
 tc("UI-SUP-DUP-01", "Sending a second ticket for the same order shows the open one", {

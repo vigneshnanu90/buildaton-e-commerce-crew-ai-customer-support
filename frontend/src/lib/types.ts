@@ -6,9 +6,8 @@ export type AgentTool = "cart" | "orders_xlsx" | "faq_docs" | "gmail_escalation"
 /** Why the safety gate refused a message (no agent saw it). */
 export type SafetyCategory = "invalid" | "prompt_injection" | "abuse" | "pii";
 
-/** One of the 10 test customers. The UI sends the chosen one as the X-User-Id header. */
+/** The demo customer (lib/customer.ts). */
 export interface Profile {
-  user_id: string;
   name: string;
   email: string;
   city: string;

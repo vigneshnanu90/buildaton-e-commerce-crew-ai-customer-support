@@ -11,8 +11,7 @@ def _sheet_rows(sheet: str) -> int:
 def test_get_cart(client):
     cart = client.get("/api/cart").json()
     assert [i["item_id"] for i in cart["items"]] == ["ci_1", "ci_2"]
-    assert cart["subtotal"] == 60.5  # 24.50 + 2 x 18.00
-    assert cart["currency"] == "USD"
+    assert cart["subtotal"] == 5097 and cart["currency"] == "INR"  # ₹2,099 + 2 x ₹1,499
 
 
 def test_add_new_product_appends_row(client):
@@ -22,7 +21,7 @@ def test_add_new_product_appends_row(client):
     cart = r.json()
     added = next(i for i in cart["items"] if i["product_id"] == "P-3001")
     assert added["quantity"] == 2 and added["name"] == "Packing Cubes Set"
-    assert cart["subtotal"] == 118.5
+    assert cart["subtotal"] == 10095  # + 2 x ₹2,499
     assert _sheet_rows("cart") == before_items + 1
     assert _sheet_rows("cart_log") == before_log + 1
 
@@ -42,7 +41,7 @@ def test_add_unknown_product_404(client):
 def test_put_quantity(client):
     cart = client.put("/api/cart/items/ci_2", json={"quantity": 5}).json()
     assert next(i for i in cart["items"] if i["item_id"] == "ci_2")["quantity"] == 5
-    assert cart["subtotal"] == 114.5
+    assert cart["subtotal"] == 9594  # ₹2,099 + 5 x ₹1,499
 
 
 def test_put_zero_removes(client):

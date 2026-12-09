@@ -1,20 +1,11 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { uid } from "@/lib/format";
-import type { Cart, ChatMessage, ChatStreamEvent, Profile, UploadedFile } from "@/lib/types";
+import type { Cart, ChatMessage, ChatStreamEvent, UploadedFile } from "@/lib/types";
 import { liveRouteOf, PENDING_ROUTE, type RouteNode } from "@/lib/route";
-import { PROFILES } from "@/lib/mock-data";
-import { DEFAULT_USER_ID, getUserId, setUserId, subscribeUser } from "@/lib/session";
-
-/* ---------- User (test profile) ---------- */
-interface UserCtx {
-  user: Profile;
-  users: Profile[];
-  switchUser: (id: string) => void;
-}
-const UserContext = createContext<UserCtx | null>(null);
+import { FIRST_NAME } from "@/lib/customer";
 
 /* ---------- Cart ---------- */
 interface CartCtx {
@@ -52,34 +43,15 @@ const greeting = (name: string): ChatMessage => ({
   suggestions: ["Is my order on the way?", "Show my cart", "How do returns work?", "Talk to a human"],
 });
 
-/**
- * The chosen test profile. Switching profile remounts everything below (cart, chat, pages), so each
- * profile starts with its own cart, orders and a fresh conversation, and nothing leaks across.
- */
+/** The cart and the chat with Nova, for the demo customer (lib/customer.ts). */
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [users, setUsers] = useState<Profile[]>(PROFILES);
-  // the profile picked last time (localStorage); the server render uses the default profile
-  const userId = useSyncExternalStore(subscribeUser, getUserId, () => DEFAULT_USER_ID);
-  useEffect(() => { api.listUsers().then(setUsers).catch(() => {}); }, []);
-  const switchUser = useCallback((id: string) => setUserId(id), []);
-  const user = users.find((u) => u.user_id === userId) ?? users[0];
-  const value = useMemo(() => ({ user, users, switchUser }), [user, users, switchUser]);
-  return (
-    <UserContext.Provider value={value}>
-      <UserScope key={user.user_id} user={user}>{children}</UserScope>
-    </UserContext.Provider>
-  );
-}
-
-function UserScope({ user, children }: { user: Profile; children: React.ReactNode }) {
   const [cart, setCart] = useState<Cart | null>(null);
   const refresh = useCallback(async () => setCart(await api.getCart()), []);
   useEffect(() => { api.getCart().then(setCart).catch(() => {}); }, []); // offline: banner in the app shell
   const count = cart?.items.reduce((s, i) => s + i.quantity, 0) ?? 0;
 
   const [conversationId, setConversationId] = useState(() => "conv_" + uid());
-  const firstName = user.name.split(" ")[0];
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [greeting(firstName)]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [greeting(FIRST_NAME)]);
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState("");
@@ -127,10 +99,10 @@ function UserScope({ user, children }: { user: Profile; children: React.ReactNod
 
   const reset = useCallback(() => {
     setConversationId("conv_" + uid());
-    setMessages([greeting(firstName)]);
+    setMessages([greeting(FIRST_NAME)]);
     setFiles([]);
     setError(null);
-  }, [firstName]);
+  }, []);
 
   // stable while only text streams in, so the route animation isn't restarted by every chunk
   const liveRoute = useMemo(() => (steps.length ? liveRouteOf(steps) : PENDING_ROUTE), [steps]);
@@ -144,11 +116,6 @@ function UserScope({ user, children }: { user: Profile; children: React.ReactNod
   );
 }
 
-export const useUser = () => {
-  const c = useContext(UserContext);
-  if (!c) throw new Error("useUser outside Providers");
-  return c;
-};
 export const useCart = () => {
   const c = useContext(CartContext);
   if (!c) throw new Error("useCart outside Providers");

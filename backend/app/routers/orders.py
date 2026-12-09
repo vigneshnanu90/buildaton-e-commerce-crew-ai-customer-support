@@ -7,8 +7,8 @@ router = APIRouter(prefix="/api/orders", tags=["Orders (Order Agent · xlsx)"])
 
 
 @router.get("", response_model=list[Order], summary="List orders, newest first")
-def list_orders(email: str | None = Query(None, description="Only this customer's orders")):
-    return orders_service.list_orders(email)
+def list_orders():
+    return orders_service.list_orders()
 
 
 @router.get("/{order_id}", response_model=Order, summary="Get one order with its timeline")

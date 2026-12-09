@@ -53,9 +53,7 @@ Everything the store knows is kept in Excel workbooks in `backend/data/`, and ev
 
 | Action (UI, chat or API) | Workbook · sheet | What happens |
 |---|---|---|
-| The 10 customer profiles | `customers.xlsx` · `customers` | Seeded on first start; the app reads profiles from here. A row added in Excel is a working profile without a restart. |
-| Profile change (`PATCH /api/users/me`) | `customers.xlsx` · `customers` | Name, city or address updated, with `updated_at` (the email is fixed) |
-| Add a product to the cart | `cart.xlsx` · `cart` | A row is **added** for that customer (`user_id`) |
+| Add a product to the cart | `cart.xlsx` · `cart` | A row is **added** |
 | Change the quantity / remove from the cart | `cart.xlsx` · `cart` | The row is updated / **deleted** |
 | Any cart change | `cart.xlsx` · `cart_log` | One history row (add, update, remove, clear) |
 | Place an order | `orders.xlsx` · `orders`, `order_events` | The order and its timeline are added |

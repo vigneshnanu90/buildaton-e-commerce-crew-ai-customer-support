@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CircleHelp, Headset, Package, ShoppingCart } from "lucide-react";
-import { useCart, useChat, useUser } from "@/components/providers";
+import { useCart, useChat } from "@/components/providers";
 import { Card } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Order } from "@/lib/types";
@@ -27,17 +27,16 @@ const isMoving = (o: Order) => o.status !== "delivered" && o.status !== "cancell
 
 export default function AssistantHome() {
   const { messages, pending } = useChat();
-  const { user } = useUser();
   const { count } = useCart();
   const [orders, setOrders] = useState<Order[] | null>(null);
 
   useEffect(() => {
     // Failures (backend down) are reported by the offline banner in the app shell.
-    api.listOrders(user.email).then(setOrders).catch(() => {});
-  }, [user.email]);
+    api.listOrders().then(setOrders).catch(() => {});
+  }, []);
 
   // The order the tracker follows: the latest reply about exactly one order, or the order picked with
-  // "View on tracker", whichever came last. Both are tied to the profile, so switching profiles resets it.
+  // "View on tracker", whichever came last.
   const [loadedCount] = useState(messages.length); // replies already on screen at load don't count
   const replyFocus = (() => {
     for (let i = messages.length - 1; i >= loadedCount; i--) {
@@ -48,9 +47,8 @@ export default function AssistantHome() {
     }
     return null;
   })();
-  const [picked, setPicked] = useState<{ order: Order; at: number; email: string } | null>(null);
-  const pickedNow = picked?.email === user.email ? picked : null;
-  const focus = pickedNow && (!replyFocus || pickedNow.at > replyFocus.at) ? pickedNow.order : replyFocus?.order ?? null;
+  const [picked, setPicked] = useState<{ order: Order; at: number } | null>(null);
+  const focus = picked && (!replyFocus || picked.at > replyFocus.at) ? picked.order : replyFocus?.order ?? null;
 
   const tracked = focus ?? orders?.find(isMoving) ?? orders?.[0] ?? null;
 
@@ -70,12 +68,12 @@ export default function AssistantHome() {
   }, [pending]);
 
   // "View on tracker" on an order card in the chat: show that order on the road and glide there (user-initiated).
-  const latest = useRef({ count: messages.length, email: user.email });
-  useEffect(() => { latest.current = { count: messages.length, email: user.email }; });
+  const latest = useRef(messages.length);
+  useEffect(() => { latest.current = messages.length; });
   useEffect(() => {
     const onTrack = (e: Event) => {
       const order = (e as CustomEvent<Order>).detail;
-      setPicked({ order, at: latest.current.count, email: latest.current.email });
+      setPicked({ order, at: latest.current });
       requestAnimationFrame(() => requestAnimationFrame(() => scrollTrackerToOrder(order))); // after the tracker re-renders
     };
     window.addEventListener(TRACK_ORDER_EVENT, onTrack);

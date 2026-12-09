@@ -5,7 +5,7 @@ Category: Shipping
 You can update the address before the order ships from Orders → Order details. After shipping, contact support and we'll try to reroute it with the carrier.
 
 ## How much does shipping cost?
-Standard shipping is free on orders over $50. Express (1–2 days) is $9.99.
+Standard shipping is free on orders over ₹2,500. Express (1–2 days) is ₹199.
 
 ## How long does delivery take?
 Standard shipping takes 3–5 business days and Express 1–2 business days after the order ships. Orders placed before 2 PM on a business day usually ship the same day.

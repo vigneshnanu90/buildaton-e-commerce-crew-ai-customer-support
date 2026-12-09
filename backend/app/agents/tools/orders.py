@@ -1,9 +1,10 @@
 """Order Agent tools: the customer's orders in the orders workbook."""
 
+from app.customer import CUSTOMER
 from app.schemas.orders import STATUS_RANK, OrderCreate, OrderStatus, OrderUpdate, PaymentStatus
 from app.services import orders_service
 
-from .common import _customer_email, _dump, _product_id, _run
+from .common import _dump, _product_id, _run
 
 
 def get_order(order_id: str) -> str:
@@ -15,11 +16,11 @@ OPEN_STATUSES = ("placed", "processing", "shipped", "out_for_delivery")
 
 
 def list_my_orders() -> str:
-    """List the signed-in customer's orders. Open orders come first, the one furthest along first (out for
+    """List the customer's orders. Open orders come first, the one furthest along first (out for
     delivery, then shipped, ...; ties: the one due soonest), then the rest newest first. The first open
     order has furthest_along = true: when the customer just says "my order", that's the one they mean."""
     def action():
-        orders = orders_service.list_orders(_customer_email())  # newest first
+        orders = orders_service.list_orders()  # newest first
         open_ = sorted((o for o in orders if o.status in OPEN_STATUSES),
                        key=lambda o: (-STATUS_RANK.get(o.status, 0), o.eta or "9999"))
         ranked = [_dump(o) for o in open_ + [o for o in orders if o.status not in OPEN_STATUSES]]
@@ -31,13 +32,13 @@ def list_my_orders() -> str:
 
 def find_orders(query: str = "", status: list[OrderStatus] | None = None,
                 payment_status: list[PaymentStatus] | None = None) -> str:
-    """Search the signed-in customer's orders in the orders workbook when they don't give an order ID:
+    """Search the customer's orders in the orders workbook when they don't give an order ID:
     by product ("my headphones order"), product description, tracking number, carrier or payment method,
     and/or filter by one or more order statuses or payment statuses. Examples: on the way = status
     ["shipped", "out_for_delivery"]; not paid yet = payment_status ["pending", "failed"]; payment
     problem = ["failed", "pending"]; open orders = ["placed", "processing", "shipped", "out_for_delivery"].
     Returns matching orders (with product description, payment and tracking details), best match first."""
-    return _run(lambda: orders_service.search_orders(_customer_email(), query, status, payment_status))
+    return _run(lambda: orders_service.search_orders(query, status, payment_status))
 
 
 def place_order(product: str, quantity: int = 1, shipping_address: str | None = None) -> str:
@@ -45,7 +46,7 @@ def place_order(product: str, quantity: int = 1, shipping_address: str | None = 
     asks to buy. Out-of-stock products return an error with substitutes from other brands."""
     return _run(lambda: orders_service.create_order(OrderCreate(
         product_id=_product_id(product), quantity=quantity,
-        customer_email=_customer_email(), shipping_address=shipping_address)))
+        customer_email=CUSTOMER.email, shipping_address=shipping_address)))
 
 
 def update_shipping_address(order_id: str, address: str) -> str:

@@ -17,4 +17,4 @@ Use the 'Unsubscribe' link at the bottom of any marketing email, or turn emails 
 Yes. Checkout is encrypted (TLS), and card details are handled by our PCI-compliant payment provider; we never store full card numbers.
 
 ## Do you have a loyalty or rewards program?
-Yes, NovaPoints: earn 1 point per $1 spent and redeem 100 points for $5 off. Points expire after 12 months without account activity.
+Yes, NovaPoints: earn 1 point per ₹100 spent and redeem 100 points for ₹50 off. Points expire after 12 months without account activity.

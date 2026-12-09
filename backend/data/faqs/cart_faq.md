@@ -17,4 +17,4 @@ Cart prices update to the current price when a sale starts or ends. You pay the 
 Yes. Choose 'Save for later' in the cart to move an item to your saved list; it stays there until you remove it.
 
 ## Is there a minimum order value?
-No, but orders over $50 get free standard shipping.
+No, but orders over ₹2,500 get free standard shipping.

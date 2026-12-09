@@ -24,9 +24,9 @@ Note: `three` is pinned to `0.182.x`. `@react-three/fiber` 9.x creates a `THREE.
 ```
 frontend/
   src/app/          routes: / · /orders · /cart · /faqs · /support (+ layout, globals.css)
-  src/components/   app shell (profile menu), chat panel + cards, uploads, products (catalog, substitutes),
+  src/components/   app shell (header with the customer), chat panel + cards, uploads, products (catalog, substitutes),
                     order timeline, escalation form, 3D hero, UI kit
-  src/lib/          types.ts (API shapes), format.ts, mock-data.ts, session.ts (chosen profile), uploads.ts
+  src/lib/          types.ts (API shapes), format.ts (₹ amounts), customer.ts (the demo customer), mock-data.ts, uploads.ts
                     (file checks), api/ (client: mock or FastAPI)
   public/           static assets
 ```
@@ -43,21 +43,21 @@ frontend/
 
 The chat follows you on every page through the "Ask Nova" drawer, and the conversation is kept.
 
-## Test customers, attachments, safety gate
+## The customer, attachments, safety gate
 
-- **Profile menu** (top right, "Account menu"): 10 test customers (from `GET /api/users`). Picking one stores it in `localStorage` and sends it as the `X-User-Id` header on every request; everything under the menu remounts, so the orders, cart, related-order list, greeting and chat are that customer's and the chat starts fresh. The choice survives a reload.
+- **One customer:** the header shows Vignesh (Chennai), the only customer of this demo (`src/lib/customer.ts`, same as the backend). There is no login and no profile switching. Prices, totals and the cart are in Indian rupees with Indian digit grouping (₹5,097, ₹1,24,999; `money` in `src/lib/format.ts`); standard shipping is free from ₹2,500, otherwise ₹99.
 - **Attachments in chat:** the paperclip next to the message box takes PNG, JPG or PDF up to 5 MB (max 3 per message). Wrong type or size is refused in the browser with a message; the backend checks again, including the file's real bytes. Files upload at once and show as chips (removable) above the box, then under your message. An escalation form shown later in the same chat lists them ("Files for the support team") and they are emailed with the ticket.
 - **Safety gate:** a message the backend refuses (prompt injection, abuse, card numbers / SSN / passwords) gets the gate's reply with a notice "Safety gate stopped this message: …. It wasn't sent to the agents or saved.", and the "Behind the reply" panel shows "Safety gate · refused (…), logged" above the Managing Agent.
 - **Out of stock in chat:** when the Order Agent can't add a sold-out product, a products card lists the substitutes from other brands, each with "Add to cart".
 - **Duplicate tickets in chat:** asking for a human again about an order that has a ticket from the last 24 hours shows that ticket ("You already have an open ticket") instead of a new form.
 
-In mock mode the profile menu works but every profile shows the mock data, uploads are simulated, and there is no safety gate.
+In mock mode uploads are simulated and there is no safety gate.
 
 Try in chat: `Where is order NV558721?`, `What's the tracking number for my fitness watch?`, `Which of my orders have a payment problem?`, `delete order NV512985`, `add packing cubes to my cart`, `refund`, `talk to a human`.
 
 ## Orders in the UI
 
-With the backend connected, orders come from `backend/data/orders.xlsx`: 16 sample orders for Alex (the default profile) covering every order status and payment status, and 3 or 4 for each other test customer. Mock mode has only the first three (NV558721, NV553104, NV549870), with the same values.
+With the backend connected, orders come from `backend/data/orders.xlsx`: 16 sample orders for Vignesh covering every order status and payment status, priced in rupees. Mock mode has only the first three (NV558721, NV553104, NV549870), with the same values.
 
 Each `Order` carries the product name and description, status and ETA, ship-to address, payment method and `payment_status` (`paid`, `pending` = cash on delivery, `failed`, `refunded`), and `carrier` + `tracking_number` once it ships (`null` before).
 
@@ -120,11 +120,8 @@ Start the backend (see `../backend/README.md`), then copy `.env.example` to `.en
 | GET | `/api/faqs/stats` | | `KnowledgeStats` | Support (vector index size) |
 | POST | `/api/escalations` | `EscalationRequest` | `EscalationTicket` (409 + open `ticket` for a duplicate) | Support (Gmail) |
 | POST | `/api/attachments` | multipart `file`, `conversation_id` | `UploadedFile` | chat attachments |
-| GET | `/api/users` | | `Profile[]` | profile menu |
 | GET | `/api/catalog` | `?q=&category=&in_stock=` | `Product[]` | catalog browser |
 | GET | `/api/catalog/{id}/substitutes` | | `Product[]` | "Alternatives" |
-
-Every request carries `X-User-Id` (the chosen profile, `src/lib/session.ts`).
 
 This table lists only the routes the UI calls. The backend has more, such as order create/update/cancel/delete, clearing the cart, and adding or deleting learned FAQs; see `../backend/README.md`. Shapes are in `src/lib/types.ts` and match the Pydantic models in `backend/app/schemas/`.
 
@@ -142,7 +139,7 @@ What the UI suite covers:
 | `/faqs` | stats line; semantic search with match %; category tabs; no-results state with "Ask Nova instead" |
 | `/support` | form sends a ticket; required fields and email format; related-order list from the API |
 | Layout | top navigation to every page; chat drawer open/close; mobile bottom navigation at 390×844 |
-| New features | profile menu switches customer (orders, cart, survives reload); photo attached in chat goes with the escalation; wrong type / over 5 MB refused; prompt injection stopped by the safety gate; catalog search with stock and alternatives; second ticket for the same order shows the open one |
+| New features | the header shows the one customer and amounts are in rupees; photo attached in chat goes with the escalation; wrong type / over 5 MB refused; prompt injection stopped by the safety gate; catalog search with stock and alternatives; second ticket for the same order shows the open one |
 
 How the suite runs the UI: it builds and serves a production build itself (`next build && next start -p 3100`) with `NEXT_PUBLIC_USE_MOCK=false` and `NEXT_PUBLIC_API_BASE_URL=http://localhost:8100`, so your dev server on port 3000 keeps running. Changes made here for that:
 
@@ -158,7 +155,7 @@ The tests find elements by their accessible names, so keep these stable (or upda
 - Cart: "Increase …", "Decrease …" and "Remove …" buttons named after the product, "Add to cart", "Checkout"
 - FAQs: the "Search FAQs" input, category `tab`s, question buttons with `aria-expanded`, "Ask Nova instead"
 - Support: the "Name", "Email", "Subject", "Related order" and "Message" fields, "Send to support", `data-testid="duplicate-ticket"`
-- Profiles: "Account menu" button, `menuitemradio` per customer, `data-testid="current-user"`
+- Customer: `data-testid="current-user"` in the header
 - Attachments: `data-testid="file-input"`, "Files to send", "Attached files", "Files for the support team"
 - Catalog: "Search products", `data-testid="product-<id>"`, "Show alternatives to …", "Add … to cart"
 

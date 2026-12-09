@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MessageCircle, MousePointerClick, Package, RotateCcw, ShoppingCart, Truck } from "lucide-react";
-import { useChat, useUser } from "@/components/providers";
+import { useChat } from "@/components/providers";
+import { FIRST_NAME } from "@/lib/customer";
 import type { HeroScene } from "@/components/three/nova-scene";
 
 const QUICK_ACTIONS = [
@@ -26,7 +27,6 @@ const useReducedMotion = () =>
 
 /** Full-bleed hero over the three.js parcel scene. Quick actions open the docked chat and send the question. */
 export function NovaHero({ stats }: { stats: { k: string; v: string }[] }) {
-  const { user } = useUser();
   const { send, pending, setDrawerOpen } = useChat();
   const ask = (prompt: string) => { setDrawerOpen(true); send(prompt); };
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -65,7 +65,7 @@ export function NovaHero({ stats }: { stats: { k: string; v: string }[] }) {
         <div className="pointer-events-auto max-w-3xl">
           <p className="fade-up mb-6 inline-flex w-fit items-center gap-2 rounded-full glass px-3 py-1.5 text-xs text-white/80" style={d(".1s")}>
             <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-mint opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-mint" /></span>
-            Hi {user.name.split(" ")[0]}, Nova is online and replies in seconds
+            Hi {FIRST_NAME}, Nova is online and replies in seconds
           </p>
 
           <h1 className="font-display text-[clamp(2.2rem,4.4vw,4.2rem)] font-bold leading-[1.04] tracking-tight">

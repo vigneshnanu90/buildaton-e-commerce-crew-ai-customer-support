@@ -14,4 +14,4 @@ export const PYTHON =
   process.env.PYTHON ??
   path.join(BACKEND, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 
-export const CUSTOMER_EMAIL = "alex@example.com";
+export const CUSTOMER_EMAIL = "vignesh@example.com";

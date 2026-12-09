@@ -1,5 +1,5 @@
 import type {
-  Cart, ChatRequest, ChatResponse, ChatStreamEvent, EscalationRequest, EscalationTicket, Faq, KnowledgeStats, Order, Product, Profile, UploadedFile,
+  Cart, ChatRequest, ChatResponse, ChatStreamEvent, EscalationRequest, EscalationTicket, Faq, KnowledgeStats, Order, Product, UploadedFile,
 } from "../types";
 import { httpApi } from "./http";
 import { mockApi } from "./mock";
@@ -9,7 +9,7 @@ export interface SupportApi {
   sendMessage(req: ChatRequest): Promise<ChatResponse>;
   /** Same as sendMessage, reporting progress (agent steps, reply text as it is written) through onEvent. */
   streamMessage(req: ChatRequest, onEvent: (e: ChatStreamEvent) => void): Promise<ChatResponse>;
-  listOrders(email: string): Promise<Order[]>;
+  listOrders(): Promise<Order[]>;
   getOrder(id: string): Promise<Order>;
   getCart(): Promise<Cart>;
   addToCart(product_id: string, quantity?: number): Promise<Cart>;
@@ -18,7 +18,6 @@ export interface SupportApi {
   searchFaqs(q?: string): Promise<Faq[]>;
   faqStats(): Promise<KnowledgeStats>;
   escalate(req: EscalationRequest): Promise<EscalationTicket>;
-  listUsers(): Promise<Profile[]>;
   searchProducts(opts?: { q?: string; category?: string; inStock?: boolean }): Promise<Product[]>;
   substitutes(product_id: string): Promise<Product[]>;
   uploadAttachment(file: File, conversation_id?: string): Promise<UploadedFile>;

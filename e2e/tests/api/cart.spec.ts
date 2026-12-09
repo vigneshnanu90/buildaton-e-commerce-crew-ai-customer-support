@@ -6,11 +6,11 @@ test.beforeEach(() => resetData());
 
 tc("API-CART-01", "Get the cart with items and subtotal", {
   type: "positive", req: ["REQ-API", "REQ-CART"],
-  expected: "200; 2 sample items (water bottle x1, socks x2), subtotal 60.50 USD",
+  expected: "200; 2 sample items (water bottle x1, socks x2), subtotal ₹5,097 (INR)",
 }, async ({ request }) => {
   const cart = await (await request.get("/api/cart")).json();
   expect(cart.items.map((i: { product_id: string }) => i.product_id)).toEqual(["P-1021", "P-2210"]);
-  expect(cart).toMatchObject({ subtotal: 60.5, currency: "USD" });
+  expect(cart).toMatchObject({ subtotal: 5097, currency: "INR" });
 });
 
 tc("API-CART-02", "Add a new product: a row is APPENDED to cart.xlsx and logged", {
@@ -21,7 +21,7 @@ tc("API-CART-02", "Add a new product: a row is APPENDED to cart.xlsx and logged"
   const res = await request.post("/api/cart/items", { data: { product_id: "P-3001", quantity: 2 } });
   expect(res.status()).toBe(201);
   const cart = await res.json();
-  expect(cart.subtotal).toBe(118.5);
+  expect(cart.subtotal).toBe(10095); // ₹5,097 + 2 x ₹2,499
   const after = await cartRows();
   expect(after).toHaveLength(before.length + 1);
   expect(after.at(-1)).toMatchObject({ product_id: "P-3001", name: "Packing Cubes Set", quantity: 2 });
@@ -64,7 +64,7 @@ tc("API-CART-06", "Change an item's quantity (PUT)", {
   expected: "200; socks quantity 2 -> 5 in the response and in cart.xlsx; subtotal 114.50",
 }, async ({ request }) => {
   const cart = await (await request.put("/api/cart/items/ci_2", { data: { quantity: 5 } })).json();
-  expect(cart.subtotal).toBe(114.5);
+  expect(cart.subtotal).toBe(9594); // ₹2,099 + 5 x ₹1,499
   expect((await cartRows()).find((r) => r.item_id === "ci_2")?.quantity).toBe(5);
 });
 

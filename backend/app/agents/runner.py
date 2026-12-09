@@ -1,8 +1,7 @@
 """Runs the CrewAI flow for one chat message and turns the run into a ChatResponse for the UI.
 
 - Each request builds a fresh SupportFlow (and agents), so the Managing Agent always speaks first.
-- The conversation so far (last N turns, kept in memory per user and conversation_id) goes into the task.
-  The key includes the user, so two test profiles reusing a conversation_id never share history.
+- The conversation so far (last N turns, kept in memory per conversation_id) goes into the task.
 - Tool results from the run log become UI attachments (order / cart / FAQ / escalation cards); the agent
   that wrote the final text and the last tool used fill `agent` and `tool`, which drive the
   "Behind the reply" trace.
@@ -44,7 +43,6 @@ from app.schemas.chat import (
 from app.schemas.escalations import EscalationTicket
 from app.schemas.faqs import Faq
 from app.schemas.orders import Order
-from app.users import current_user
 from app.utils import short_id
 
 log = logging.getLogger(__name__)
@@ -284,7 +282,7 @@ async def run_chat(req: ChatRequest, llm: BaseLLM | None = None, note: str = "",
     """`note` is appended to the customer's message for the agents (e.g. which files were attached).
     With `on_event`, progress is reported while the agents work: a "step" event for every agent turn,
     tool call and handoff, and "delta" events with the reply text as the model streams it."""
-    key = f"{current_user().user_id}:{req.conversation_id}"
+    key = req.conversation_id
     history = await conversations.get(key)
     message = req.message + note
 

@@ -20,7 +20,7 @@ const REQUIREMENTS = {
   "REQ-FAQ": "Support Agent · FAQ documents: answers from the FAQ knowledge base (RAG), learns new answers",
   "REQ-GMAIL": "Support Agent · Gmail escalation: hand-off to a human support ticket",
   "REQ-ATTACH": "Chat attachments: PNG/JPG/PDF ≤ 5 MB, type and size checks, emailed with the escalation",
-  "REQ-USERS": "10 test profiles: orders, cart, tickets and chat scoped per user, isolated within a request",
+  "REQ-CUSTOMER": "One demo customer (Vignesh, Chennai): every order, the cart and tickets are theirs, prices in rupees",
   "REQ-SAFETY": "Safety gate (valid & safe?): prompt injection, abuse and personal data refused and logged",
   "REQ-DEDUPE": "Duplicate escalations: a second ticket for the same issue within 24 hours is refused",
   "REQ-CATALOG": "200-product catalog with brands and stock; substitutes from other brands when out of stock",

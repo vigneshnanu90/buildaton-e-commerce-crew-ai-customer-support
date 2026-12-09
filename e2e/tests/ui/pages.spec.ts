@@ -28,7 +28,7 @@ tc("UI-ORD-02", "Order detail shows description, payment, tracking, address and 
   await expect(main).toContainText("Mastercard •••• 5521");
   await expect(main).toContainText("Payment paid");
   await expect(main).toContainText("DHL · 4930229107");
-  await expect(main).toContainText("221B Baker Street, London");
+  await expect(main).toContainText("12 Anna Salai, Teynampet, Chennai");
   await expect(main).toContainText("Arriving Tue, Dec 8");
 });
 
@@ -94,12 +94,12 @@ tc("UI-ORD-07", "'Ask Nova about this' opens the chat and answers about that ord
 
 tc("UI-CART-01", "Cart page shows items, subtotal and free shipping", {
   type: "positive", req: ["REQ-UI", "REQ-CART"],
-  expected: "Water bottle x1, socks x2, subtotal $60.50, shipping Free (over $50), Checkout disabled",
+  expected: "Water bottle x1, socks x2, subtotal ₹5,097, shipping Free (over ₹2,500), Checkout disabled",
 }, async ({ page }) => {
   await page.goto("/cart");
   await expect(page.getByText("Insulated Water Bottle").first()).toBeVisible();
   await expect(page.getByText("Merino Wool Socks (3-pack)").first()).toBeVisible();
-  await expect(page.getByText("$60.50").first()).toBeVisible();
+  await expect(page.getByText("₹5,097").first()).toBeVisible();
   await expect(page.getByText("Free", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Checkout" })).toBeDisabled();
 });
@@ -110,10 +110,10 @@ tc("UI-CART-02", "Increase and decrease quantity are saved to cart.xlsx", {
 }, async ({ page }) => {
   await page.goto("/cart");
   await page.getByRole("button", { name: "Increase Insulated Water Bottle" }).click();
-  await expect(page.getByText("$85.00").first()).toBeVisible();
+  await expect(page.getByText("₹7,196").first()).toBeVisible();
   expect((await cartRows()).find((r) => r.product_id === "P-1021")?.quantity).toBe(2);
   await page.getByRole("button", { name: "Decrease Insulated Water Bottle" }).click();
-  await expect(page.getByText("$60.50").first()).toBeVisible();
+  await expect(page.getByText("₹5,097").first()).toBeVisible();
   expect((await cartRows()).find((r) => r.product_id === "P-1021")?.quantity).toBe(1);
 });
 
@@ -122,11 +122,11 @@ tc("UI-CART-03", "Remove items until the cart is empty", {
   expected: "Each remove deletes its row from cart.xlsx; then 'Your cart is empty.' and the badge disappears",
 }, async ({ page }) => {
   await page.goto("/cart");
-  await page.getByRole("button", { name: "Remove Insulated Water Bottle" }).click();
-  await expect(page.getByRole("button", { name: "Remove Insulated Water Bottle" })).toHaveCount(0);
-  // under $50 now: the free-shipping hint appears
-  await expect(page.getByText(/more for free shipping/)).toBeVisible();
   await page.getByRole("button", { name: "Remove Merino Wool Socks (3-pack)" }).click();
+  await expect(page.getByRole("button", { name: "Remove Merino Wool Socks (3-pack)" })).toHaveCount(0);
+  // ₹2,099 left, under ₹2,500: the free-shipping hint appears
+  await expect(page.getByText(/Add ₹401 more for free shipping/)).toBeVisible();
+  await page.getByRole("button", { name: "Remove Insulated Water Bottle" }).click();
   await expect(page.getByText("Your cart is empty.")).toBeVisible();
   expect(await cartRows()).toHaveLength(0);
   await expect(cartLink(page)).toHaveText("Cart");
@@ -147,7 +147,7 @@ tc("UI-CART-05", "'Add to cart' on a suggestion appends a row", {
   expected: "Adding Packing Cubes Set shows it in the cart and appends it as the last row of cart.xlsx",
 }, async ({ page }) => {
   await page.goto("/cart");
-  const card = page.locator("div").filter({ hasText: /^🧳Packing Cubes Set\$29\.00Add to cart$/ });
+  const card = page.locator("div").filter({ hasText: /^🧳Packing Cubes Set₹2,499Add to cart$/ });
   await card.getByRole("button", { name: "Add to cart" }).click();
   await expect(page.getByRole("button", { name: "Remove Packing Cubes Set" })).toBeVisible();
   expect((await cartRows()).at(-1)?.product_id).toBe("P-3001");
@@ -209,7 +209,7 @@ tc("UI-SUP-01", "Contact support form sends a ticket", {
   expected: "Pre-filled name/email; choose order NV558721, fill subject and message, Send -> confirmation with ticket id, subject and order; row in escalations.xlsx",
 }, async ({ page }) => {
   await page.goto("/support");
-  await expect(page.getByLabel("Name")).toHaveValue("Alex");
+  await expect(page.getByLabel("Name")).toHaveValue("Vignesh");
   await page.getByLabel("Subject").fill("Damaged item");
   await page.getByLabel(/Related order/).selectOption("NV558721");
   await page.getByLabel("Message").fill("The backpack strap is torn.");

@@ -17,15 +17,15 @@ from app.mcp_server import build_server
 BACKEND = Path(__file__).resolve().parents[1]
 
 
-async def _call(server: str, user: str, tool: str, args: dict | None = None):
-    mcp = build_server(server, user)
+async def _call(server: str, tool: str, args: dict | None = None):
+    mcp = build_server(server)
     async with create_connected_server_and_client_session(mcp._mcp_server) as session:
         result = await session.call_tool(tool, args or {})
     return json.loads(result.content[0].text)
 
 
-def call(server: str, user: str, tool: str, args: dict | None = None):
-    return anyio.run(_call, server, user, tool, args)
+def call(server: str, tool: str, args: dict | None = None):
+    return anyio.run(_call, server, tool, args)
 
 
 async def _tool_names(server: str) -> list[str]:
@@ -51,43 +51,37 @@ def test_tool_schema_comes_from_the_function(client):
     assert "order" in (tools["get_order"].description or "").lower()
 
 
-def test_tools_act_for_the_chosen_profile_only(client):
-    alex = call("orders", "u01", "list_my_orders")
-    priya = call("orders", "u02", "list_my_orders")
-    assert alex and priya and not {o["order_id"] for o in alex} & {o["order_id"] for o in priya}
-    other = call("orders", "u02", "get_order", {"order_id": alex[0]["order_id"]})
-    assert "error" in other  # another customer's order is not found
+def test_tools_act_for_the_customer(client):
+    orders = call("orders", "list_my_orders")
+    assert len(orders) == 16 and {o["order_id"] for o in orders} == {o["order_id"] for o in client.get("/api/orders").json()}
+    assert "error" in call("orders", "get_order", {"order_id": "NV000000"})
 
 
-def test_cart_changes_go_to_that_profiles_cart(client):
-    product = call("orders", "u03", "list_products", {"query": "yoga mat"})[0]["product_id"]
-    call("orders", "u03", "add_to_cart", {"product": product})
-    assert any(i["product_id"] == product for i in call("orders", "u03", "view_cart")["items"])
-    assert not any(i["product_id"] == product for i in call("orders", "u04", "view_cart")["items"])
+def test_cart_changes_go_to_the_customers_cart(client):
+    product = call("orders", "list_products", {"query": "yoga mat"})[0]["product_id"]
+    call("orders", "add_to_cart", {"product": product})
+    assert any(i["product_id"] == product for i in call("orders", "view_cart")["items"])
+    assert any(i["product_id"] == product for i in client.get("/api/cart").json()["items"])
 
 
 def test_support_server_searches_the_faqs_and_escalates(client):
-    found = call("support", "u01", "search_faqs", {"query": "How do returns work?"})
+    found = call("support", "search_faqs", {"query": "How do returns work?"})
     assert found["matches"] and found["match"] in ("strong", "weak")
-    ticket = call("support", "u05", "escalate_to_human", {"subject": "Damaged parcel", "message": "The box arrived crushed."})
+    ticket = call("support", "escalate_to_human", {"subject": "Damaged parcel", "message": "The box arrived crushed."})
     assert ticket["ticket_id"] and ticket["status"] == "queued"  # no Gmail credentials in tests
-    tickets = client.get("/api/escalations", headers={"X-User-Id": "u05"}).json()
-    assert ticket["ticket_id"] in [t["ticket_id"] for t in tickets]  # filed for Daniel (u05)
-    assert ticket["ticket_id"] not in [t["ticket_id"] for t in client.get("/api/escalations").json()]
+    assert ticket["ticket_id"] in [t["ticket_id"] for t in client.get("/api/escalations").json()]
 
 
-def test_unknown_server_or_user_is_refused():
+def test_unknown_server_is_refused():
     with pytest.raises(ValueError):
         build_server("payments")
-    with pytest.raises(ValueError):
-        build_server("orders", "u99")
 
 
 def test_runs_as_a_stdio_server(client, tmp_path):
     """The command a client like Claude Desktop runs: python -m app.mcp_server support."""
     env = {**os.environ, "DATA_DIR": str(tmp_path), "OPENAI_API_KEY": "", "RAG_EMBEDDINGS": "hash",
            "GMAIL_USER": "", "GMAIL_APP_PASSWORD": ""}
-    params = StdioServerParameters(command=sys.executable, args=["-m", "app.mcp_server", "orders", "--user", "u02"],
+    params = StdioServerParameters(command=sys.executable, args=["-m", "app.mcp_server", "orders"],
                                    cwd=str(BACKEND), env=env)
 
     async def session():

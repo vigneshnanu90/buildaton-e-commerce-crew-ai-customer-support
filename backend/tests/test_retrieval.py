@@ -19,11 +19,11 @@ def test_bm25_ranks_exact_terms_first(client):
     from app.services.faq_service import load_faqs
 
     index = Bm25Index(load_faqs())
-    assert index.rank("Klarna")[0] == "payments_faq-3"
+    assert index.rank("EMI")[0] == "payments_faq-3"
     assert index.rank("PO box")[0] == "shipping_faq-8"
     assert index.rank("the and of") == []  # stop words only: no keyword signal
-    assert all(f.startswith("payments") for f in index.rank("Klarna", category="Payments"))
-    assert index.rank("Klarna", category="Shipping") == []
+    assert all(f.startswith("payments") for f in index.rank("EMI", category="Payments"))
+    assert index.rank("EMI", category="Shipping") == []
 
 
 def test_rrf_rewards_agreement_between_rankings():
@@ -36,8 +36,8 @@ def test_rrf_rewards_agreement_between_rankings():
 def test_hybrid_keeps_cosine_scores_and_thresholds(client):
     from app.services import faq_service
 
-    dense, _ = faq_service.semantic_search("Klarna installments", k=50, mode="dense")
-    hybrid, _ = faq_service.semantic_search("Klarna installments", k=3, mode="hybrid")
+    dense, _ = faq_service.semantic_search("no-cost EMI", k=50, mode="dense")
+    hybrid, _ = faq_service.semantic_search("no-cost EMI", k=3, mode="hybrid")
     cosine = {f.id: f.score for f in dense}
     assert hybrid[0].id == "payments_faq-3"
     assert all(f.score == cosine[f.id] for f in hybrid)  # Faq.score is still the similarity

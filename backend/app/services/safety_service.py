@@ -24,7 +24,6 @@ from dataclasses import dataclass
 
 from app.config import get_settings
 from app.storage.stores import safety_store
-from app.users import current_user
 from app.utils import now_iso
 
 
@@ -166,14 +165,13 @@ def moderate(message: str) -> SafetyVerdict:
 def log_blocked(verdict: SafetyVerdict, message: str, conversation_id: str | None) -> None:
     with safety_store().transaction() as tx:
         tx.table("blocked").append({
-            "at": now_iso(), "user_id": current_user().user_id, "conversation_id": conversation_id,
+            "at": now_iso(), "conversation_id": conversation_id,
             "category": verdict.category, "rule": verdict.rule, "excerpt": mask(message),
         })
 
 
 def list_blocked(limit: int = 50) -> list[dict]:
-    """The current user's refused messages, newest first (masked)."""
-    uid = current_user().user_id
+    """The refused messages, newest first (masked)."""
     with safety_store().transaction() as tx:
-        rows = [{**r, "excerpt": r.get("excerpt") or ""} for r in tx.table("blocked").all() if r.get("user_id") == uid]
+        rows = [{**r, "excerpt": r.get("excerpt") or ""} for r in tx.table("blocked").all()]
     return sorted(rows, key=lambda r: r["at"], reverse=True)[:limit]

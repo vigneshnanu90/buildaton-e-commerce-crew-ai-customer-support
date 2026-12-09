@@ -13,41 +13,31 @@ ORDERS_SCHEMA = {
     "catalog": ["product_id", "name", "image", "price", "category", "description", "brand", "product_type", "stock"],
 }
 
-CUSTOMERS_SCHEMA = {
-    # the customer profiles (test users): the app reads them from here, and profile edits are saved here.
-    # email links a customer to their orders and tickets, so it is fixed.
-    "customers": ["user_id", "name", "email", "city", "address", "avatar", "created_at", "updated_at"],
-}
-
 CART_SCHEMA = {
-    # current cart contents, one cart per test profile (user_id): adding a new product appends a row
-    "cart": ["item_id", "product_id", "name", "image", "price", "quantity", "added_at", "updated_at", "user_id"],
+    # current cart contents: adding a new product appends a row
+    "cart": ["item_id", "product_id", "name", "image", "price", "quantity", "added_at", "updated_at"],
     # append-only history of every cart change
-    "cart_log": ["at", "action", "item_id", "product_id", "quantity", "subtotal", "user_id"],
+    "cart_log": ["at", "action", "item_id", "product_id", "quantity", "subtotal"],
 }
 
 ESCALATIONS_SCHEMA = {
     "tickets": [
         "ticket_id", "created_at", "status", "channel", "expected_response",
-        "name", "email", "subject", "message", "order_id", "conversation_id", "error", "user_id", "attachments",
+        "name", "email", "subject", "message", "order_id", "conversation_id", "error", "attachments",
     ],
     # files uploaded in chat (proof such as a photo of a damaged item); the bytes are in data/uploads/
-    "attachments": ["attachment_id", "user_id", "conversation_id", "filename", "content_type", "size", "stored_as",
+    "attachments": ["attachment_id", "conversation_id", "filename", "content_type", "size", "stored_as",
                     "created_at", "ticket_id"],
 }
 
 SAFETY_SCHEMA = {
     # chat messages refused by the safety gate (personal data in the excerpt is masked)
-    "blocked": ["at", "user_id", "conversation_id", "category", "rule", "excerpt"],
+    "blocked": ["at", "conversation_id", "category", "rule", "excerpt"],
 }
 
 
 def orders_store() -> XlsxStore:
     return XlsxStore(get_settings().orders_path, ORDERS_SCHEMA)
-
-
-def customers_store() -> XlsxStore:
-    return XlsxStore(get_settings().customers_path, CUSTOMERS_SCHEMA)
 
 
 def cart_store() -> XlsxStore:

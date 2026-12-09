@@ -1,10 +1,9 @@
 def test_list_orders_newest_first(client):
-    orders = client.get("/api/orders", params={"email": "alex@example.com"}).json()
+    orders = client.get("/api/orders").json()
     assert len(orders) == 16
     assert orders[0]["order_id"] == "NV549870"
     dates = [o["ordered_at"] for o in orders]
     assert dates == sorted(dates, reverse=True)
-    assert client.get("/api/orders", params={"email": "nobody@example.com"}).json() == []
 
 
 def test_get_order_with_timeline(client):
@@ -26,8 +25,8 @@ def test_create_order(client):
     assert r.status_code == 201
     o = r.json()
     assert o["order_id"].startswith("NV") and len(o["order_id"]) == 8
-    assert o["total"] == 79.98 and o["status"] == "placed"
-    assert o["customer_email"] == "alex@example.com"
+    assert o["total"] == 6798 and o["currency"] == "INR" and o["status"] == "placed"  # 2 x ₹3,399
+    assert o["customer_email"] == "vignesh@example.com"
     assert client.get(f"/api/orders/{o['order_id']}").status_code == 200
 
 
@@ -44,7 +43,7 @@ def test_update_status_adds_event(client):
 
 def test_update_quantity_and_address_before_shipping(client):
     o = client.put("/api/orders/NV549870", json={"quantity": 2, "shipping_address": "New address"}).json()
-    assert o["quantity"] == 2 and o["total"] == 179.98
+    assert o["quantity"] == 2 and o["total"] == 15198  # 2 x ₹7,599
     assert o["shipping_address"] == "New address"
 
 

@@ -9,6 +9,9 @@ import { api } from "@/lib/api";
 import { CATALOG } from "@/lib/mock-data";
 import { money } from "@/lib/format";
 
+/** Standard shipping is free from this subtotal (the shipping FAQ says the same). */
+const FREE_SHIPPING_FROM = 2500;
+
 export default function CartPage() {
   const { cart, setCart } = useCart();
   const [busy, setBusy] = useState<string | null>(null);
@@ -17,7 +20,7 @@ export default function CartPage() {
     try { setCart(await fn()); } finally { setBusy(null); }
   };
 
-  const shipping = cart && cart.subtotal >= 50 ? 0 : 5.99;
+  const shipping = cart && cart.subtotal >= FREE_SHIPPING_FROM ? 0 : 99;
 
   return (
     <>
@@ -79,7 +82,7 @@ export default function CartPage() {
               <div className="flex justify-between border-t border-line pt-3 text-base font-semibold"><dt>Total</dt><dd>{money(cart.subtotal + (cart.items.length ? shipping : 0))}</dd></div>
             </dl>
           )}
-          {cart && cart.subtotal < 50 && cart.items.length > 0 && <p className="mt-3 text-xs text-amber">Add {money(50 - cart.subtotal)} more for free shipping.</p>}
+          {cart && cart.subtotal < FREE_SHIPPING_FROM && cart.items.length > 0 && <p className="mt-3 text-xs text-amber">Add {money(FREE_SHIPPING_FROM - cart.subtotal)} more for free shipping.</p>}
           <button disabled title="Checkout is outside this assignment's scope" className="btn-primary mt-5 w-full rounded-xl py-3 text-sm font-medium disabled:opacity-50">Checkout</button>
           <p className="mt-2 text-center text-xs text-muted">Checkout isn&apos;t part of the support demo.</p>
         </Card>

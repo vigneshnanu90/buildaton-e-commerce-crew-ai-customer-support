@@ -1,14 +1,13 @@
-"""Test profiles and per-user isolation, the 200-product catalog with substitutes, duplicate escalations,
-the safety gate and chat attachments. Offline: rules engine / ScriptedLLM, temp data folder."""
+"""The one demo customer, the 200-product catalog with substitutes, duplicate escalations, the safety
+gate and chat attachments. Offline: rules engine / ScriptedLLM, temp data folder."""
 
 import asyncio
-import threading
 from datetime import timedelta
 
 import pytest
 
 from app.config import get_settings
-from app.users import PROFILES, get_profile, use_user
+from app.customer import CUSTOMER
 from tests.test_agents import call, run, text
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
@@ -16,78 +15,22 @@ JPG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
 PDF = b"%PDF-1.4\n%fake but signed\n"
 
 
-def as_user(user_id: str) -> dict:
-    return {"X-User-Id": user_id}
+# ---- 1. the one customer ------------------------------------------------------------------------
+
+def test_orders_are_placed_for_the_customer_in_rupees(client):
+    o = client.post("/api/orders", json={"product_id": "P-3001", "customer_email": "someone@else.com"}).json()
+    assert o["customer_email"] == CUSTOMER.email                          # always the demo customer
+    assert o["shipping_address"] == CUSTOMER.address                      # their address by default
+    assert (o["currency"], o["total"]) == ("INR", 2499)
 
 
-# ---- 1. test profiles: data scoped per user ------------------------------------------------------
-
-def test_ten_profiles_and_the_default_user(client):
-    users = client.get("/api/users").json()
-    assert len(users) == 10 and len({u["email"] for u in users}) == 10
-    assert client.get("/api/users/me").json()["user_id"] == "u01"          # no header: Alex
-    assert client.get("/api/users/me", headers=as_user("u07")).json()["name"] == "Kenji Tanaka"
-    r = client.get("/api/users/me", headers=as_user("u99"))
-    assert r.status_code == 400 and "u01" in r.json()["detail"]
-
-
-def test_orders_are_scoped_to_the_user(client):
-    alex = client.get("/api/orders").json()
-    priya = client.get("/api/orders", headers=as_user("u02")).json()
-    assert len(alex) == 16 and {o["customer_email"] for o in alex} == {"alex@example.com"}
-    assert priya and {o["customer_email"] for o in priya} == {"priya@example.com"}
-    # another customer's order behaves exactly like an unknown one
-    assert client.get("/api/orders/NV558721", headers=as_user("u02")).status_code == 404
-    assert client.delete("/api/orders/NV558721", headers=as_user("u02")).status_code == 404
-    assert client.get("/api/orders", params={"email": "alex@example.com"}, headers=as_user("u02")).json() == []
-    o = client.post("/api/orders", json={"product_id": "P-3001", "customer_email": "alex@example.com"},
-                    headers=as_user("u03")).json()
-    assert o["customer_email"] == "marcus@example.com"                    # always the signed-in profile
-    assert o["shipping_address"] == get_profile("u03").address            # profile's address by default
-
-
-def test_carts_are_scoped_to_the_user(client):
-    alex_before = client.get("/api/cart").json()
-    priya = client.post("/api/cart/items", json={"product_id": "P-1005"}, headers=as_user("u02")).json()
-    assert "P-1005" in [i["product_id"] for i in priya["items"]]
-    assert client.get("/api/cart").json() == alex_before                  # Alex's cart unchanged
-    alex_item = alex_before["items"][0]["item_id"]
-    assert client.delete(f"/api/cart/items/{alex_item}", headers=as_user("u02")).status_code == 404
-    client.delete("/api/cart", headers=as_user("u02"))
-    assert client.get("/api/cart", headers=as_user("u02")).json()["items"] == []
-    assert client.get("/api/cart").json() == alex_before                  # clearing is per user too
-
-
-def test_concurrent_requests_never_mix_users(client):
-    errors = []
-
-    def worker(user_id: str):
-        email = get_profile(user_id).email
-        for _ in range(5):
-            orders = client.get("/api/orders", headers=as_user(user_id)).json()
-            if {o["customer_email"] for o in orders} != {email}:
-                errors.append(user_id)
-
-    threads = [threading.Thread(target=worker, args=(p.user_id,)) for p in PROFILES]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()
-    assert errors == []
-
-
-def test_agent_tools_and_memory_follow_the_user(client):
-    with use_user(get_profile("u02")):
-        res = run("show my orders", [call("transfer_to_order_agent"), call("list_my_orders"), text("Here they are.")],
-                  conversation_id="shared-id")
-        orders = [a.order for a in res.attachments if a.type == "order"]
-        assert orders and all(o.customer_email == "priya@example.com" for o in orders)
-        missing = run("NV558721?", [call("transfer_to_order_agent"), call("get_order", order_id="NV558721"),
-                                    text("I can't find that order.")], conversation_id="other")
-        assert not [a for a in missing.attachments if a.type == "order"]  # Alex's order is invisible to Priya
+def test_agent_memory_is_kept_per_conversation(client):
+    run("show my orders", [call("transfer_to_order_agent"), call("list_my_orders"), text("Here they are.")],
+        conversation_id="mem-a")
+    run("hi", [text("Hello!")], conversation_id="mem-b")
     from app.agents.runner import conversations
-    assert asyncio.run(conversations.get("u01:shared-id")) == []           # same conversation_id, other user
-    assert len(asyncio.run(conversations.get("u02:shared-id"))) == 2
+    assert [m for m, _ in asyncio.run(conversations.get("mem-a"))] == ["user", "assistant"]
+    assert asyncio.run(conversations.get("mem-b"))[0] == ("user", "hi")
 
 
 # ---- 5. catalog size, stock and substitutes ------------------------------------------------------
@@ -147,7 +90,7 @@ def test_rules_engine_offers_substitutes(client):
 
 # ---- 4. duplicate escalations --------------------------------------------------------------------
 
-TICKET = {"name": "Alex", "email": "alex@example.com", "subject": "Package late", "message": "Late", "order_id": "NV558721"}
+TICKET = {"name": "Vignesh", "email": "vignesh@example.com", "subject": "Package late", "message": "Late", "order_id": "NV558721"}
 
 
 def test_second_ticket_for_the_same_order_within_24h_is_refused(client):
@@ -164,14 +107,13 @@ def test_second_ticket_for_the_same_order_within_24h_is_refused(client):
     assert client.post("/api/escalations", json={**no_order, "subject": "Wrong colour"}).status_code == 201
 
 
-def test_duplicate_window_expires_after_24h_and_is_per_user(client):
+def test_duplicate_window_expires_after_24h(client):
     from app.storage.stores import escalations_store
     from app.utils import now_iso
 
     t = client.post("/api/escalations", json=TICKET).json()
-    priya = {**TICKET, "name": "Priya", "email": "priya@example.com"}
-    assert client.post("/api/escalations", json=priya, headers=as_user("u02")).status_code == 201  # other customer
-    with escalations_store().transaction() as tx:  # make Alex's ticket 25 hours old
+    assert client.post("/api/escalations", json=TICKET).status_code == 409
+    with escalations_store().transaction() as tx:  # make the ticket 25 hours old
         tx.table("tickets").update({"ticket_id": t["ticket_id"]}, {"created_at": now_iso(-timedelta(hours=25))})
     assert client.post("/api/escalations", json=TICKET).status_code == 201
 
@@ -251,9 +193,9 @@ def test_safety_gate_can_be_switched_off(client, monkeypatch):
 
 # ---- 1. attachments ------------------------------------------------------------------------------
 
-def _upload(client, name: str, data: bytes, conversation_id: str | None = None, user: str = "u01"):
+def _upload(client, name: str, data: bytes, conversation_id: str | None = None):
     form = {"conversation_id": conversation_id} if conversation_id else {}
-    return client.post("/api/attachments", files={"file": (name, data)}, data=form, headers=as_user(user))
+    return client.post("/api/attachments", files={"file": (name, data)}, data=form)
 
 
 def test_upload_accepts_png_jpg_pdf(client):
@@ -276,11 +218,9 @@ def test_upload_type_and_size_checks(client):
     assert _upload(client, "ok.png", PNG + b"\x00" * (5 * 1024 * 1024 - len(PNG))).status_code == 201  # exactly 5 MB
 
 
-def test_attachments_are_private_to_their_user(client):
-    att = _upload(client, "damage.png", PNG).json()
-    assert client.get(f"/api/attachments/{att['attachment_id']}", headers=as_user("u02")).status_code == 404
-    r = client.post("/api/chat", json={"conversation_id": "c", "message": "see photo", "attachment_ids": [att["attachment_id"]]},
-                    headers=as_user("u02"))
+def test_unknown_attachment_is_not_found(client):
+    assert client.get("/api/attachments/att_000000000000").status_code == 404
+    r = client.post("/api/chat", json={"conversation_id": "c", "message": "see photo", "attachment_ids": ["att_000000000000"]})
     assert r.status_code == 404
 
 
@@ -324,8 +264,8 @@ def test_agent_is_told_about_attachments(client, monkeypatch):
     assert chat_service.attachment_note([]) == ""
 
 
-def test_data_files_from_before_profiles_are_upgraded(tmp_path, monkeypatch):
-    """An existing data folder (15 products, one customer, no user_id columns) gains the new data, keeps its rows."""
+def test_data_files_from_before_the_big_catalog_are_upgraded(tmp_path, monkeypatch):
+    """An existing data folder (15 products, fewer orders) gains the new data and keeps its rows."""
     import openpyxl
 
     from app import seed
@@ -338,19 +278,8 @@ def test_data_files_from_before_profiles_are_upgraded(tmp_path, monkeypatch):
         cat = wb["catalog"]
         cat.delete_rows(17, cat.max_row)  # back to the original 15 products
         cat.delete_cols(7, 3)  # without brand, product_type, stock
-        orders = wb["orders"]
-        for i in range(orders.max_row, 1, -1):
-            if orders.cell(i, 2).value != PROFILES[0].email:
-                orders.delete_rows(i)
-        alex_orders = orders.max_row - 1
+        wb["orders"].delete_rows(5, 3)  # three sample orders missing
         wb.save(tmp_path / "orders.xlsx")
-        wb = openpyxl.load_workbook(tmp_path / "cart.xlsx")
-        cart = wb["cart"]
-        for i in range(cart.max_row, 1, -1):
-            if cart.cell(i, 9).value != "u01":
-                cart.delete_rows(i)
-        cart.delete_cols(9)
-        wb.save(tmp_path / "cart.xlsx")
 
         seed.ensure_data()
         assert seed.ensure_data() == []  # a second start changes nothing
@@ -358,10 +287,33 @@ def test_data_files_from_before_profiles_are_upgraded(tmp_path, monkeypatch):
         from app.services import cart_service, catalog_service, orders_service
         products = catalog_service.list_products()
         assert len(products) == 200 and all(p.brand and p.stock is not None for p in products)
-        with use_user(PROFILES[0]):
-            assert len(orders_service.list_orders()) == alex_orders
-            assert [i.product_id for i in cart_service.get_cart().items] == ["P-1021", "P-2210"]
-        with use_user(get_profile("u02")):
-            assert orders_service.list_orders() and cart_service.get_cart().items
+        assert len(orders_service.list_orders()) == 16
+        assert [i.product_id for i in cart_service.get_cart().items] == ["P-1021", "P-2210"]
+    finally:
+        get_settings.cache_clear()
+
+
+def test_dollar_data_files_are_rewritten_in_rupees(tmp_path, monkeypatch):
+    """Data written before prices moved to rupees: the sample orders and cart come back in rupees."""
+    import openpyxl
+
+    from app import seed
+
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    get_settings.cache_clear()
+    try:
+        seed.ensure_data(reset=True)
+        wb = openpyxl.load_workbook(tmp_path / "orders.xlsx")
+        orders = wb["orders"]
+        currency = [c.value for c in orders[1]].index("currency") + 1
+        for row in range(2, orders.max_row + 1):
+            orders.cell(row, currency).value = "USD"
+        wb.save(tmp_path / "orders.xlsx")
+
+        assert set(seed.ensure_data()) >= {"orders.xlsx", "cart.xlsx"}
+        from app.services import cart_service, orders_service
+        assert {o.currency for o in orders_service.list_orders()} == {"INR"}
+        assert cart_service.get_cart().subtotal == 5097
+        assert seed.ensure_data() == []
     finally:
         get_settings.cache_clear()

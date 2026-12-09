@@ -7,6 +7,7 @@ LLM call fails. It calls the same services as the agents' tools, on the same xls
 import re
 
 from app.agents.suggestions import order_suggestions
+from app.customer import CUSTOMER
 from app.errors import NotFoundError, OutOfStockError
 from app.schemas.cart import Product
 from app.schemas.chat import (
@@ -21,7 +22,6 @@ from app.schemas.chat import (
 )
 from app.schemas.orders import STATUS_LABEL
 from app.services import cart_service, catalog_service, escalation_service, faq_service, orders_service
-from app.users import current_user
 from app.utils import day_only, is_overdue, money, short_id
 
 ESCALATE = re.compile(r"(human|agent|person|escalat|complain|speak|talk to|contact support|email support)")
@@ -32,7 +32,7 @@ GREETING = re.compile(r"^(hi|hello|hey)\b")
 
 
 def _escalate(base: dict, order_id: str | None) -> ChatResponse:
-    existing = escalation_service.find_duplicate(current_user().email, order_id, None) if order_id else None
+    existing = escalation_service.find_duplicate(order_id, None) if order_id else None
     if existing:  # one ticket per issue per 24 hours
         return ChatResponse(
             **base, agent="support", tool="gmail_escalation", intent="escalate_duplicate",
@@ -85,9 +85,8 @@ def _cart(base: dict, m: str) -> ChatResponse:
 
 
 def _order(base: dict, order_id: str | None) -> ChatResponse:
-    email = current_user().email
     try:
-        order = orders_service.get_order(order_id) if order_id else orders_service.find_active_order(email)
+        order = orders_service.get_order(order_id) if order_id else orders_service.find_active_order()
     except NotFoundError:
         order = None
     if not order:
@@ -156,7 +155,7 @@ def route(req: ChatRequest) -> ChatResponse:
                             attachments=[FaqAttachment(faqs=hits)],
                             suggestions=["That didn't help, talk to a human", "Where is my order?"])
 
-    name = current_user().name.split()[0]                       # Managing Agent fallback
+    name = CUSTOMER.name.split()[0]                       # Managing Agent fallback
     return ChatResponse(**base, agent="managing", tool="router", intent="smalltalk",
                         reply=f"Hi {name}! I can track orders, manage your cart, answer questions from our help docs, "
                               "or hand you to a person. What do you need?",

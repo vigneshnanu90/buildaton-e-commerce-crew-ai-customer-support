@@ -71,7 +71,7 @@ def test_stream_keeps_conversation_history(client, agents):
     agents(text("Hi! I can help with orders, your cart, returns and more."))
     client.post("/api/chat/stream", json={"conversation_id": "st2", "message": "hi"})
     from app.agents.runner import conversations
-    history = next(list(v) for k, v in conversations._data.items() if k.endswith(":st2"))
+    history = next(list(v) for k, v in conversations._data.items() if k == "st2")
     assert history == [("user", "hi"), ("assistant", "Hi! I can help with orders, your cart, returns and more.")]
 
 

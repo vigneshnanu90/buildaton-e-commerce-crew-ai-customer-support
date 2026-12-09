@@ -39,7 +39,7 @@ def test_quick_answer_is_used_in_agents_mode_and_kept_in_history(client, monkeyp
     monkeypatch.setattr("app.agents.runner.run_chat", no_llm)
     res = client.post("/api/chat", json={"conversation_id": "q1", "message": "Where is order NV558721?"}).json()
     assert res["intent"] == "order_status_fast" and res["agent"] == "order"
-    history = next(list(v) for k, v in conversations._data.items() if k.endswith(":q1"))
+    history = next(list(v) for k, v in conversations._data.items() if k == "q1")
     assert history[0] == ("user", "Where is order NV558721?")
 
 

@@ -29,13 +29,13 @@ uvicorn app.main:app --reload --port 8000
 backend/
   app/
     main.py            app, CORS, middleware, error mapping (400 / 404 / 409 / 413 / 415 / 429 / 503), routers, seeding, health
-    middleware.py      X-Request-ID and per-user rate limits (chat, uploads)
+    middleware.py      X-Request-ID and per-client rate limits (chat, uploads)
     config.py          settings from env / .env
     errors.py          NotFoundError, ConflictError (+ OutOfStockError, DuplicateEscalationError), InvalidUploadError, ...
-    users.py           customer profiles from customers.xlsx (seeded with 10) and the per-request current user (ContextVar)
+    customer.py        the one demo customer (Vignesh, Chennai); there is no login
     mcp_server.py      the agent tools as MCP servers ("orders", "support") for outside MCP clients
-    seed.py            sample data: orders and carts for every profile (Alex's match the UI's mock data)
-    catalog_seed.py    the 200-product catalog (brands, product types, stock)
+    seed.py            sample data in rupees: 16 orders and a cart for the customer (match the UI's mock data)
+    catalog_seed.py    the 200-product catalog (brands, product types, stock, prices in rupees)
     schemas/           Pydantic models = frontend/src/lib/types.ts
     storage/           xlsx_store.py (sheet = table, per-file lock, atomic save), stores.py (workbook layouts)
     services/          orders, cart, catalog (search, substitutes), faq, escalation (dedupe, attachments), upload,
@@ -46,9 +46,8 @@ backend/
                        usage.py (tokens per request), rules_router.py
     routers/           HTTP layer only
   data/
-    customers.xlsx     sheet: customers (the 10 profiles: name, email, city, address; edits are saved here)
     orders.xlsx        sheets: orders · order_events (timeline) · catalog (200 products with brand and stock)
-    cart.xlsx          sheets: cart (current items, one cart per profile) · cart_log (append-only history)
+    cart.xlsx          sheets: cart (current items) · cart_log (append-only history)
     escalations.xlsx   sheets: tickets · attachments (files uploaded in chat)
     safety_log.xlsx    sheet: blocked (messages the safety gate refused, personal data masked)
     uploads/           the attached files (PNG / JPG / PDF)
@@ -62,14 +61,14 @@ backend/
 
 ## Routes
 
-Every route acts for one of the 10 test profiles: send `X-User-Id: u01` … `u10` (no header = `u01`, Alex; an unknown ID = 400). Orders, cart, tickets, attachments and chat memory are that profile's only.
+There is one customer, Vignesh in Chennai ([app/customer.py](app/customer.py)), and no login: every route acts for them. Prices and totals are in Indian rupees (`currency: "INR"`).
 
 | Method | Route | Body / query | Returns | Agent · source |
 |---|---|---|---|---|
 | POST | `/api/chat` | `{conversation_id, message, attachment_ids?}` | `ChatResponse` | safety gate, then CrewAI crew (Managing → Order / Support) |
 | POST | `/api/chat/stream` | same as `/api/chat` | Server-Sent Events: `step` (agent turn, tool call, handoff), `delta` (reply text as it's written), then `done` (`ChatResponse`) or `error` | same pipeline, streamed |
 | GET | `/api/chat/engine` | | `{engine, model}` | `agents` or `rules` |
-| GET | `/api/orders` | `?email=` | `Order[]` newest first | Order · orders.xlsx |
+| GET | `/api/orders` | | `Order[]` newest first | Order · orders.xlsx |
 | GET | `/api/orders/{order_id}` | | `Order` | Order · orders.xlsx |
 | POST | `/api/orders` | `{product_id, quantity, shipping_address?, payment_method?}` | `Order` (201) | Order · orders.xlsx (409 if out of stock) |
 | PUT | `/api/orders/{order_id}` | any of `{status, eta, quantity, shipping_address, payment_status}` | `Order` | Order · orders.xlsx |
@@ -90,17 +89,15 @@ Every route acts for one of the 10 test profiles: send `X-User-Id: u01` … `u10
 | GET | `/api/escalations` | `?email=` | `EscalationTicket[]` | escalations.xlsx |
 | GET | `/api/escalations/{ticket_id}` | | `EscalationTicket` | escalations.xlsx |
 | POST | `/api/attachments` | multipart `file` (+ `conversation_id`) | `Attachment` (201) | PNG / JPG / PDF, max 5 MB (413 / 415 / 400) |
-| GET | `/api/attachments/{attachment_id}` | | the file | own files only |
-| GET | `/api/users` | | `Profile[]` | the profiles in customers.xlsx |
-| GET | `/api/users/me` | | `Profile` | the profile of `X-User-Id` |
-| PATCH | `/api/users/me` | any of `{name, city, address}` | `Profile` | saved to customers.xlsx; the email can't change (422) |
-| GET | `/api/safety/log` | `?limit=50` | `BlockedMessage[]` | your refused chat messages (masked) |
+| GET | `/api/attachments/{attachment_id}` | | the file | as a download |
+| GET | `/api/customer` | | `Profile` | the demo customer (name, email, city, address) |
+| GET | `/api/safety/log` | `?limit=50` | `BlockedMessage[]` | refused chat messages (masked) |
 | GET | `/health` | | `{status: "ok"}` | liveness |
 | GET | `/api/health` | | `{status, checks, faq, chat_engine, model, gmail, ...}` | readiness: each workbook readable, FAQ index built; `degraded` names the failing check |
 
 Errors always have the form `{"detail": "..."}`:
-- **400**: unknown `X-User-Id`, or an empty upload.
-- **404**: the ID or product is unknown, or belongs to another profile (it isn't revealed that it exists).
+- **400**: an empty upload.
+- **404**: the ID or product is unknown.
 - **409**: the action isn't allowed in the current state, e.g. cancelling or changing the address of an order that has shipped, or changing a cancelled order. Out of stock adds `substitutes`; a duplicate escalation adds the open `ticket`.
 - **413 / 415**: the upload is over 5 MB / not a PNG, JPG or PDF.
 - **422**: the request body failed validation.
@@ -113,22 +110,20 @@ All data is in `backend/data/` (or `DATA_DIR`). You can open the workbooks in Ex
 
 | File · sheet | Columns | Written by |
 |---|---|---|
-| `customers.xlsx` · `customers` | user_id, name, email, city, address, avatar, created_at, updated_at | seed; `PATCH /api/users/me`; rows added in Excel work at once |
 | `orders.xlsx` · `orders` | order_id, customer_email, product_id, product_name, product_image, product_description, quantity, unit_price, total, currency, ordered_at, status, eta, shipping_address, payment_method, payment_status, carrier, tracking_number, updated_at | place / update / cancel / delete order |
 | `orders.xlsx` · `order_events` | order_id, status, label, at, estimated (the timeline) | status changes |
 | `orders.xlsx` · `catalog` | product_id, name, image, price, category, description, brand, product_type, stock | seed only |
-| `cart.xlsx` · `cart` | item_id, product_id, name, image, price, quantity, added_at, updated_at, user_id | add (appends a row), quantity, remove (deletes the row) |
-| `cart.xlsx` · `cart_log` | at, action, item_id, product_id, quantity, subtotal, user_id | every cart change (append-only) |
-| `escalations.xlsx` · `tickets` | ticket_id, created_at, status, …, order_id, conversation_id, error, user_id, attachments | escalations |
-| `escalations.xlsx` · `attachments` | attachment_id, user_id, conversation_id, filename, content_type, size, stored_as, created_at, ticket_id | uploads |
-| `safety_log.xlsx` · `blocked` | at, user_id, conversation_id, category, rule, excerpt (masked) | the safety gate |
+| `cart.xlsx` · `cart` | item_id, product_id, name, image, price, quantity, added_at, updated_at | add (appends a row), quantity, remove (deletes the row) |
+| `cart.xlsx` · `cart_log` | at, action, item_id, product_id, quantity, subtotal | every cart change (append-only) |
+| `escalations.xlsx` · `tickets` | ticket_id, created_at, status, …, order_id, conversation_id, error, attachments | escalations |
+| `escalations.xlsx` · `attachments` | attachment_id, conversation_id, filename, content_type, size, stored_as, created_at, ticket_id | uploads |
+| `safety_log.xlsx` · `blocked` | at, conversation_id, category, rule, excerpt (masked) | the safety gate |
 
 Sample data (`python scripts/seed_data.py --reset` restores it; it also empties `uploads/`):
-- **Catalog:** 200 products in 8 categories and 25 product types, each type sold by 2 to 5 brands (most by 3 or more). The first 15 are the original demo products (same IDs and prices); 23 of the others are out of stock.
-- **Alex (u01):** 16 orders covering every status (placed, processing, shipped, out for delivery, delivered, cancelled) and payment status (paid, pending = cash on delivery, failed, refunded), with carriers and tracking numbers on shipped orders, and 2 cart items.
-- **9 more profiles (u02 … u10):** 3 or 4 orders each (IDs `NV7nnkkk`) and 0 to 2 cart items.
+- **Catalog:** 200 products in 8 categories and 25 product types, each type sold by 2 to 5 brands (most by 3 or more). Prices are in rupees on Indian price points (₹999 to ₹13,499). The first 15 are the original demo products (same IDs); 23 of the others are out of stock.
+- **Vignesh (Chennai):** 16 orders covering every status (placed, processing, shipped, out for delivery, delivered, cancelled) and payment status (paid, pending = cash on delivery, failed, refunded), with carriers and tracking numbers on shipped orders, and 2 cart items (subtotal ₹5,097).
 
-Workbooks from an older version get the new columns added automatically (empty for old rows; cart rows without `user_id` belong to u01).
+Workbooks from an older version get the new columns added automatically. Orders and cart written in US dollars by an older version are rewritten in rupees at startup.
 
 ### Business rules
 - **Cart:** adding a product that is not in the cart appends a new row to the `cart` sheet. Adding one that is already there raises its quantity. Every change also appends a row to `cart_log`.
@@ -139,9 +134,9 @@ Workbooks from an older version get the new columns added automatically (empty f
 - **Stock:** a product with stock 0 can't be added to the cart or ordered (409). The answer lists up to 3 substitutes: in stock, same product type, another brand, closest price first (the same category if no other brand makes that type).
 - **One ticket per issue:** a second escalation from the same customer for the same issue within 24 hours (`ESCALATION_DEDUPE_HOURS`) is refused with 409 and the open ticket. The issue is the order ID, or the subject (case and punctuation ignored) when there is no order.
 
-## Test profiles, attachments, safety gate
+## The customer, attachments, safety gate
 
-**Profiles and isolation.** The customers are rows of `customers.xlsx` (seeded with 10 from [app/users.py](app/users.py)). The app re-reads the sheet only when the file changes, so a customer added or edited in Excel works without a restart, and `PATCH /api/users/me` saves a customer's name, city or address back to it. The email is fixed, because it links the customer to their orders and tickets. `UserContextMiddleware` reads `X-User-Id` once per request and puts the profile in a `ContextVar`; every service reads it from there, so a route can't forget to filter. Another profile's order, cart item, ticket or file is a 404, exactly like an unknown ID. The agents get the profile in their context, and each tool runs in a copy of the request's context, so a tool that CrewAI calls from a worker thread still acts for the right user. Chat memory is keyed by `user_id:conversation_id`.
+**One customer.** The demo serves one customer, Vignesh in Chennai ([app/customer.py](app/customer.py)). There is no login and no profile switching: every order, cart item, ticket and attachment in the data files is theirs, and the agents get their name and address in their context. Chat memory is kept per `conversation_id`. Money is shown in rupees with Indian digit grouping (₹1,24,999, `app/utils.py` `money`).
 
 **Attachments.** `POST /api/attachments` takes one PNG, JPG or PDF up to 5 MB (`UPLOAD_MAX_MB`). The type is checked from the file's first bytes as well as its name, so a renamed file is refused (415). Send the returned `attachment_id`s with a chat message (max 3). The agents are told what was attached (they can't open the files), and an escalation from that conversation, by form or by the agent's `escalate_to_human`, attaches the files to the Gmail message and lists them on the ticket.
 
@@ -161,16 +156,16 @@ A refused message gets a short explanation (`safety` set on the response, `route
 These sit around the chat flow and don't change it:
 
 - **Timeouts.** Each LLM call gives up after `OPENAI_TIMEOUT_S` (30 s) and a whole reply after `CHAT_TIMEOUT_S` (90 s). In `CHAT_ENGINE=auto` the keyword router then answers, so a stuck model call can't hang the chat. Before this, one e2e run waited 16.8 minutes on a single call.
-- **Rate limits.** `POST /api/chat` and `POST /api/attachments` are limited per profile and IP (`RATE_LIMIT_CHAT_PER_MIN=20`, `RATE_LIMIT_UPLOADS_PER_MIN=10`; 0 = off). Over the limit: 429 with `Retry-After`.
-- **Request ID and logs.** Every response has `X-Request-ID` (yours, or a new one). Each chat message writes one line: request ID, user, conversation, engine, route, tool, intent, safety category, whether the fallback answered, files, latency, tokens and LLM calls. The message text is never logged, because it may hold personal data. `LOG_LEVEL` sets the level.
+- **Rate limits.** `POST /api/chat` and `POST /api/attachments` are limited per client IP (`RATE_LIMIT_CHAT_PER_MIN=20`, `RATE_LIMIT_UPLOADS_PER_MIN=10`; 0 = off). Over the limit: 429 with `Retry-After`.
+- **Request ID and logs.** Every response has `X-Request-ID` (yours, or a new one). Each chat message writes one line: request ID, conversation, engine, route, tool, intent, safety category, whether the fallback answered, files, latency, tokens and LLM calls. The message text is never logged, because it may hold personal data. `LOG_LEVEL` sets the level.
 - **Token usage.** Agent replies carry `usage` (prompt, completion and total tokens, LLM calls, summed over every agent turn); the UI shows it under "Behind the reply". It is counted per request (`app/agents/usage.py`, a context variable), not from the shared LLM client's running totals, so replies running at the same time stay separate.
 - **Upload clean-up.** At startup, files never sent to support (no ticket) and older than `UPLOAD_RETENTION_HOURS` (48) are deleted. Files on a ticket are kept.
 - **Downloads.** Attachments are served as downloads with `X-Content-Type-Options: nosniff`, so the browser never renders an uploaded file inline or guesses its type.
 - **Optional moderation.** `SAFETY_MODERATION=true` adds OpenAI's moderation model after the rule-based gate (same refusal and log, rule `moderation:<category>`). It fails open: if the call errors or times out, the message goes through.
-- **Old data folders.** Data files from before the test profiles and the 200-product catalog are brought up to date at startup, keeping their rows.
+- **Old data folders.** Data files from before the 200-product catalog are brought up to date at startup, keeping their rows; dollar-priced sample orders and carts are rewritten in rupees.
 
 **Before production** (this is a demo):
-- `X-User-Id` is a profile switch, not authentication. Replace it with real login (session or JWT) and take the user from the token.
+- There is one built-in customer and no login. A real store needs accounts (session or JWT) and every order, cart and ticket scoped to the signed-in user.
 - Excel storage, chat memory and the rate-limit counters live in one process. Before running several workers, move them to a database (SQLite or Postgres) and a shared cache (Redis).
 
 ### Examples
@@ -180,7 +175,7 @@ curl -X POST localhost:8000/api/cart/items -H "Content-Type: application/json" -
 curl -X PUT  localhost:8000/api/orders/NV549870 -H "Content-Type: application/json" -d '{"status":"shipped"}'
 curl -X DELETE localhost:8000/api/orders/NV549870
 curl -X POST localhost:8000/api/chat -H "Content-Type: application/json" -d '{"conversation_id":"c1","message":"Where is order NV558721?"}'
-curl localhost:8000/api/orders -H "X-User-Id: u02"                          # Priya's orders
+curl localhost:8000/api/customer                                           # the demo customer
 curl -X POST localhost:8000/api/attachments -F "file=@damaged.jpg" -F "conversation_id=c1"
 curl "localhost:8000/api/catalog?q=headphones&in_stock=false"
 ```
@@ -206,7 +201,7 @@ safety gate ──► Managing Agent ──┬─► Order Agent   tools: get_or
 - **Stock and duplicates:** an out-of-stock error from `add_to_cart` / `place_order` carries substitutes, which become a products card; the Order Agent offers them and adds one only when the customer picks it. `show_escalation_form` checks for an open ticket on the same order first and returns it instead of a form; the Support Agent then gives that ticket number.
 - **UI cards:** every tool call is written to a run log; [app/agents/runner.py](app/agents/runner.py) turns the tool results into the UI's cards (order, cart, FAQ, escalation, products). It fills `agent` and `tool`, which the UI uses for its "Behind the reply" trace. It also adds `route` (which agents took part) and `engine`.
 - **Streaming (`POST /api/chat/stream`):** the same pipeline, reported as Server-Sent Events while it runs. Every agent turn, tool call and handoff is a `step` event (the UI's Live Route follows them), and the reply text arrives as `delta` events: the streaming LLM (`stream=True`) emits each chunk on CrewAI's event bus, and [app/agents/streaming.py](app/agents/streaming.py) passes it to the request whose agents made the call. The last event is `done` with the full `ChatResponse` (cards, route, usage), which replaces the streamed draft. The safety gate and attachment checks run before the stream starts, so a bad request is still a plain 404 / 422. The UI uses this endpoint; `POST /api/chat` is unchanged.
-- **Memory:** the last 10 exchanges of each profile's `conversation_id` are kept in memory and passed in as context. They're lost when the server restarts.
+- **Memory:** the last 10 exchanges of each `conversation_id` are kept in memory and passed in as context. They're lost when the server restarts.
 
 Enable it in `backend/.env`:
 
@@ -243,13 +238,13 @@ These tools are left out on purpose:
 - **`show_escalation_form`:** it's a form in NovaShop's own chat UI.
 - **`record_answer`:** it writes to the FAQ knowledge base, which only the Support Agent's checked flow may do.
 
-**Who the tools act for:** each server acts for one test profile (`--user u01` … `u10`, default `u01`), the same way `X-User-Id` does in the API. This is a local demo, not authentication. Results are the same trimmed JSON the agents read.
+**Who the tools act for:** the demo customer, as in the API. This is a local demo, not authentication. Results are the same trimmed JSON the agents read.
 
 **Running a server:**
 
 ```powershell
 cd backend
-python -m app.mcp_server orders --user u02                          # stdio
+python -m app.mcp_server orders                                    # stdio
 python -m app.mcp_server support --transport streamable-http --port 8765
 ```
 
@@ -260,7 +255,7 @@ python -m app.mcp_server support --transport streamable-http --port 8765
   "mcpServers": {
     "novashop-orders": {
       "command": "C:/path/to/backend/.venv/Scripts/python.exe",
-      "args": ["-m", "app.mcp_server", "orders", "--user", "u01"],
+      "args": ["-m", "app.mcp_server", "orders"],
       "env": { "PYTHONPATH": "C:/path/to/backend" }
     }
   }
@@ -269,7 +264,7 @@ python -m app.mcp_server support --transport streamable-http --port 8765
 
 **Tests:** [tests/test_mcp_server.py](tests/test_mcp_server.py) calls both servers through a real MCP client session. It checks:
 - the tool lists and schemas;
-- per-profile isolation (another customer's order is not found; cart changes stay in that profile's cart);
+- the tools act for the customer (their 16 orders; cart changes show in the API's cart);
 - FAQ search and escalation;
 - the `python -m app.mcp_server` command over stdio.
 
@@ -311,7 +306,7 @@ It runs on a temp copy of the sample data (backend/data is never touched) and us
 
 ## End-to-end tests
 
-The Playwright suite in [../e2e](../e2e/) tests this API end to end: 63 API cases (every route, 400 / 404 / 409 / 413 / 415 / 422, CORS, profiles, uploads, the safety gate) and 38 agent cases that send real messages to `POST /api/chat` on OpenAI, plus 38 UI cases. Each case checks the agent route, the tool, the cards, and the rows in `orders.xlsx`, `cart.xlsx` and `escalations.xlsx` read straight from disk. Results: [TEST_REPORT.md](../TEST_REPORT.md).
+The Playwright suite in [../e2e](../e2e/) tests this API end to end: 63 API cases (every route, 400 / 404 / 409 / 413 / 415 / 422, CORS, the customer, uploads, the safety gate) and 38 agent cases that send real messages to `POST /api/chat` on OpenAI, plus 38 UI cases. Each case checks the agent route, the tool, the cards, and the rows in `orders.xlsx`, `cart.xlsx` and `escalations.xlsx` read straight from disk. Results: [TEST_REPORT.md](../TEST_REPORT.md).
 
 How it runs this backend (see `e2e/playwright.config.ts`):
 

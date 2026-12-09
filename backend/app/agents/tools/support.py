@@ -4,12 +4,12 @@ import json
 from typing import Literal
 
 from app.config import get_settings
+from app.customer import CUSTOMER
 from app.schemas.escalations import EscalationRequest
 from app.schemas.faqs import FaqCategory, FaqCreate
 from app.services import escalation_service, faq_service
-from app.users import current_user
 
-from .common import CONVERSATION, _customer_email, _run
+from .common import CONVERSATION, _run
 
 NEXT_STEP = {
     "strong": "matches[0] answers it: answer from it, then call record_answer with based_on=\"faq\".",
@@ -75,7 +75,7 @@ def show_escalation_form(order_id: str | None = None, reason: str | None = None)
     Use this when the customer wants a person, is unhappy, or the FAQs can't solve the problem.
     If a ticket for the same order was opened in the last 24 hours, no form is shown: the result has
     existing_ticket, and you tell the customer that ticket is already with the team."""
-    existing = escalation_service.find_duplicate(_customer_email(), order_id, reason) if order_id else None
+    existing = escalation_service.find_duplicate(order_id, reason) if order_id else None
     if existing:
         return json.dumps({
             "escalation_form": False, "existing_ticket": existing.model_dump(), "order_id": order_id,
@@ -92,11 +92,11 @@ def show_escalation_form(order_id: str | None = None, reason: str | None = None)
 
 
 def escalate_to_human(subject: str, message: str, order_id: str | None = None) -> str:
-    """Send the case to the human support team by email right away, on behalf of the signed-in customer.
+    """Send the case to the human support team by email right away, on behalf of the customer.
     Use only when the customer explicitly asks you to send it now; otherwise use show_escalation_form.
     Files the customer attached in this chat are emailed with it. A second ticket for the same issue within
     24 hours is refused: the error names the open ticket."""
-    user = current_user()
+    user = CUSTOMER
     return _run(lambda: escalation_service.create_escalation(EscalationRequest(
         name=user.name, email=user.email, subject=subject, message=message, order_id=order_id,
         conversation_id=CONVERSATION.get())))

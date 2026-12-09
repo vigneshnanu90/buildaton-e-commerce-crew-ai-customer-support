@@ -2,10 +2,9 @@
 
 - Without Gmail credentials (GMAIL_USER / GMAIL_APP_PASSWORD) the ticket is saved with status "queued".
 - Files the customer attached in the conversation (upload_service) go with the email as attachments.
-- Duplicates are refused: a second ticket for the same issue from the same customer within
+- Duplicates are refused: a second ticket for the same issue within
   ESCALATION_DEDUPE_HOURS (24 h) raises DuplicateEscalationError with the open ticket. The issue is the
   order ID when there is one, otherwise the subject (case, spaces and punctuation ignored).
-- Tickets are listed and read per user (app/users.py).
 """
 
 import logging
@@ -20,7 +19,6 @@ from app.schemas.escalations import EscalationRequest, EscalationTicket
 from app.services import upload_service
 from app.services.upload_service import StoredFile
 from app.storage.stores import escalations_store
-from app.users import current_user
 from app.utils import digits, now_iso, parse_iso
 
 log = logging.getLogger(__name__)
@@ -64,8 +62,8 @@ def _issue(order_id: str | None, subject: str | None) -> tuple[str, str]:
     return "subject", " ".join(re.findall(r"[a-z0-9]+", (subject or "").lower()))
 
 
-def find_duplicate(email: str | None, order_id: str | None, subject: str | None) -> EscalationTicket | None:
-    """The newest ticket for the same issue opened by this customer (same profile or same email)
+def find_duplicate(order_id: str | None, subject: str | None) -> EscalationTicket | None:
+    """The newest ticket for the same issue opened by the customer
     within the dedupe window, if any."""
     hours = get_settings().escalation_dedupe_hours
     if hours <= 0:
@@ -73,12 +71,10 @@ def find_duplicate(email: str | None, order_id: str | None, subject: str | None)
     since = parse_iso(now_iso(-timedelta(hours=hours)))
     assert since is not None
     issue = _issue(order_id, subject)
-    uid, mail = current_user().user_id, (email or "").strip().lower()
     with escalations_store().transaction() as tx:
         rows = tx.table("tickets").all()
     same = [r for r in rows
-            if (r.get("user_id") == uid or str(r.get("email") or "").lower() == mail)
-            and (parse_iso(r.get("created_at")) or since) > since
+            if (parse_iso(r.get("created_at")) or since) > since
             and _issue(r.get("order_id"), r.get("subject")) == issue]
     newest = max(same, key=lambda r: r["created_at"], default=None)
     return _to_ticket(newest) if newest else None
@@ -86,7 +82,7 @@ def find_duplicate(email: str | None, order_id: str | None, subject: str | None)
 
 def create_escalation(req: EscalationRequest) -> EscalationTicket:
     settings = get_settings()
-    existing = find_duplicate(req.email, req.order_id, req.subject)
+    existing = find_duplicate(req.order_id, req.subject)
     if existing:
         about = f"order {req.order_id.strip().upper()}" if req.order_id and req.order_id.strip() else "this issue"
         raise DuplicateEscalationError(
@@ -110,7 +106,7 @@ def create_escalation(req: EscalationRequest) -> EscalationTicket:
     ticket = EscalationTicket(ticket_id=ticket_id, status=status, created_at=now_iso(),
                               expected_response=EXPECTED_RESPONSE, attachments=[f.filename for f in files])
     row = {**req.model_dump(exclude={"attachment_ids"}), **ticket.model_dump(), "error": error,
-           "user_id": current_user().user_id, "attachments": ", ".join(ticket.attachments) or None}
+           "attachments": ", ".join(ticket.attachments) or None}
     with escalations_store().transaction() as tx:
         tx.table("tickets").append(row)
     upload_service.mark_sent(files, ticket_id)
@@ -123,16 +119,9 @@ def _to_ticket(row: dict) -> EscalationTicket:
     return EscalationTicket(**data)
 
 
-def _mine(rows: list[dict]) -> list[dict]:
-    """Tickets of the current profile; tickets from before profiles existed match by email."""
-    user = current_user()
-    return [r for r in rows if r.get("user_id") == user.user_id
-            or (not r.get("user_id") and str(r.get("email") or "").lower() == user.email)]
-
-
 def get_escalation(ticket_id: str) -> EscalationTicket:
     with escalations_store().transaction() as tx:
-        rows = _mine(tx.table("tickets").find(ticket_id=ticket_id.strip().upper()))
+        rows = tx.table("tickets").find(ticket_id=ticket_id.strip().upper())
     if not rows:
         raise NotFoundError(f"Ticket {ticket_id} not found")
     return _to_ticket(rows[0])
@@ -140,7 +129,7 @@ def get_escalation(ticket_id: str) -> EscalationTicket:
 
 def list_escalations(email: str | None = None) -> list[EscalationTicket]:
     with escalations_store().transaction() as tx:
-        rows = _mine(tx.table("tickets").all())
+        rows = tx.table("tickets").all()
     if email:
         rows = [r for r in rows if str(r.get("email", "")).lower() == email.strip().lower()]
     return [_to_ticket(r) for r in sorted(rows, key=lambda r: r["created_at"], reverse=True)]

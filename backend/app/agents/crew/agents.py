@@ -13,7 +13,7 @@ from crewai.tools import BaseTool, tool
 
 from app.agents.tools import ORDER_TOOLS, SUPPORT_TOOLS, for_model
 from app.config import get_settings
-from app.users import current_user
+from app.customer import CUSTOMER
 
 from .prompts import HANDOFF_TO, MANAGING, MANAGING_PROMPT, ORDER, ORDER_PROMPT, STYLE, SUPPORT, SUPPORT_PROMPT
 from .runlog import RunLog
@@ -31,8 +31,8 @@ AGENTS: dict[str, dict[str, Any]] = {
 
 
 def _context() -> str:
-    s, user = get_settings(), current_user()
-    return (f"Store: NovaShop. Signed-in customer: {user.name} <{user.email}>, default shipping address "
+    s, user = get_settings(), CUSTOMER
+    return (f"Store: NovaShop. Customer: {user.name} <{user.email}>, default shipping address "
             f"{user.address}. Today is {date.today():%A, %B %d, %Y}. Currency: {s.currency}. You only ever see "
             "and change this customer's orders, cart and tickets.")
 

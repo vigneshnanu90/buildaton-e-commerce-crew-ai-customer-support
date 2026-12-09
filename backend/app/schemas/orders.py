@@ -52,7 +52,7 @@ class Order(BaseModel):
 class OrderCreate(BaseModel):
     product_id: str = Field(examples=["P-3001"])
     quantity: int = Field(1, ge=1, le=99)
-    customer_email: str | None = Field(None, description="Ignored: orders are always placed for the X-User-Id profile")
+    customer_email: str | None = Field(None, description="Ignored: orders are always placed for the demo customer")
     shipping_address: str | None = None
     payment_method: str = Field("Visa •••• 4242", description="'Cash on delivery' leaves the payment pending")
 

@@ -132,7 +132,7 @@ tc("API-FAQ-10", "Delete a learned answer; document FAQs can't be deleted", {
 
 // ---- Gmail escalation ---------------------------------------------------------------------------
 
-const ticket = { name: "Alex", email: "alex@example.com", subject: "Package late", message: "My order is late", order_id: "NV558721" };
+const ticket = { name: "Vignesh", email: "vignesh@example.com", subject: "Package late", message: "My order is late", order_id: "NV558721" };
 
 tc("API-ESC-01", "Create an escalation ticket (Gmail off in tests -> queued)", {
   type: "positive", req: ["REQ-API", "REQ-GMAIL"],
@@ -153,7 +153,7 @@ tc("API-ESC-02", "Get and list tickets", {
 }, async ({ request }) => {
   const t = await (await request.post("/api/escalations", { data: ticket })).json();
   expect((await (await request.get(`/api/escalations/${t.ticket_id}`)).json()).ticket_id).toBe(t.ticket_id);
-  const list = await (await request.get("/api/escalations", { params: { email: "alex@example.com" } })).json();
+  const list = await (await request.get("/api/escalations", { params: { email: "vignesh@example.com" } })).json();
   expect(list.map((x: { ticket_id: string }) => x.ticket_id)).toContain(t.ticket_id);
 });
 

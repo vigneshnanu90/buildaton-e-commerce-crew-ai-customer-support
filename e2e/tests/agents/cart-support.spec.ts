@@ -79,11 +79,11 @@ tc("AGT-CART-05", "Product that isn't sold: nothing is added", {
 
 tc("AGT-CART-06", "Show the cart", {
   type: "positive", req: ["REQ-CART"],
-  expected: "view_cart; cart card with the 2 items; reply gives the subtotal $60.50",
+  expected: "view_cart; cart card with the 2 items; reply gives the subtotal ₹5,097",
 }, async ({ request }) => {
   const r = await chat(request, newConversation("show"), "Show my cart");
   expect(cards(r, "cart")[0]?.cart.items).toHaveLength(2);
-  expect(r.reply).toContain("60.5");
+  expect(r.reply).toMatch(/5,?097/);
 });
 
 // ---- Support Agent: FAQ documents (RAG) ---------------------------------------------------------

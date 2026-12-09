@@ -20,7 +20,7 @@ Orders are cancelled automatically if the payment fails, the item sells out befo
 Yes. Guest checkout only needs an email address. You can create an account later with the same email to see your past orders.
 
 ## Do you offer gift wrapping or gift messages?
-Yes. Choose 'Gift options' at checkout to add gift wrapping for $4.99 per item and a free gift message. Gift orders include a receipt that hides the price.
+Yes. Choose 'Gift options' at checkout to add gift wrapping for ₹99 per item and a free gift message. Gift orders include a receipt that hides the price.
 
 ## Can I order in bulk or for my business?
 For 20 or more units of one item, contact support for business pricing and invoicing.

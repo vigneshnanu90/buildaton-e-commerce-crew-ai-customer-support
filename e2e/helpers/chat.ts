@@ -18,10 +18,9 @@ export const newConversation = (label: string) => `e2e-${label}-${Date.now()}-${
 
 /** Send one chat message to the real agents (POST /api/chat). */
 export async function chat(request: APIRequestContext, conversation_id: string, message: string,
-  opts: { user?: string; attachment_ids?: string[] } = {}): Promise<ChatReply> {
+  opts: { attachment_ids?: string[] } = {}): Promise<ChatReply> {
   const data = { conversation_id, message, ...(opts.attachment_ids ? { attachment_ids: opts.attachment_ids } : {}) };
-  const headers = opts.user ? { "X-User-Id": opts.user } : undefined;
-  const res = await request.post("/api/chat", { data, headers, timeout: 120_000 });
+  const res = await request.post("/api/chat", { data, timeout: 120_000 });
   expect(res.status(), await res.text()).toBe(200);
   const body = (await res.json()) as ChatReply;
   expect(body.engine).toBe("agents"); // never the offline fallback in these tests

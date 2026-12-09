@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, Check, ChevronDown, CloudOff, CircleHelp, Headset, Home, MessageCircle, Package, ShoppingCart, Sparkles, X } from "lucide-react";
-import { useCart, useChat, useUser } from "./providers";
+import { Bot, CloudOff, CircleHelp, Headset, Home, MessageCircle, Package, ShoppingCart, Sparkles, X } from "lucide-react";
+import { useCart, useChat } from "./providers";
+import { CUSTOMER } from "@/lib/customer";
 import { ChatPanel } from "./chat/chat-panel";
 import { MiniRoute } from "./chat/mini-route";
 import { USE_MOCK } from "@/lib/api";
@@ -51,49 +52,12 @@ function ApiOfflineBanner() {
   );
 }
 
-/** Test-profile switcher: 10 customers, each with their own orders, cart, tickets and chat. */
-function AccountMenu() {
-  const { user, users, switchUser } = useUser();
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [open]);
+/** The demo customer (there is no login). */
+function AccountBadge() {
   return (
-    <div className="relative">
-      <button onClick={() => setOpen((v) => !v)} aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}
-        className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-white/5">
-        <span className="grid size-8 place-items-center rounded-full bg-white/10 text-base">{user.avatar}</span>
-        <span className="hidden text-sm sm:inline" data-testid="current-user">{user.name}</span>
-        <ChevronDown className="size-4 text-muted" />
-      </button>
-      {open && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div role="menu" aria-label="Switch test customer" className="absolute right-0 top-12 z-50 w-72 rounded-2xl border border-line bg-ink-2 p-1.5 shadow-2xl">
-            <p className="px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Test customers</p>
-            <ul className="scroll-thin max-h-[60vh] overflow-y-auto">
-              {users.map((u) => (
-                <li key={u.user_id}>
-                  <button role="menuitemradio" aria-checked={u.user_id === user.user_id}
-                    onClick={() => { setOpen(false); if (u.user_id !== user.user_id) switchUser(u.user_id); }}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-white/[0.06] ${u.user_id === user.user_id ? "bg-violet/10" : ""}`}>
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10">{u.avatar}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm">{u.name}</span>
-                      <span className="block truncate text-[11px] text-muted">{u.email} · {u.city}</span>
-                    </span>
-                    {u.user_id === user.user_id && <Check className="size-4 text-violet" />}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="border-t border-line px-3 pb-1.5 pt-2 text-[11px] text-muted">Each customer has their own orders, cart and tickets.</p>
-          </div>
-        </>
-      )}
+    <div className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3" title={`${CUSTOMER.email} · ${CUSTOMER.city}`}>
+      <span className="grid size-8 place-items-center rounded-full bg-white/10 text-base" aria-hidden="true">{CUSTOMER.avatar}</span>
+      <span className="hidden text-sm sm:inline" data-testid="current-user">{CUSTOMER.name}</span>
     </div>
   );
 }
@@ -159,7 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Demo data
               </span>
             )}
-            <AccountMenu />
+            <AccountBadge />
           </div>
         </div>
       </header>

@@ -20,11 +20,8 @@ class Settings(BaseSettings):
 
     data_dir: Path = BACKEND_DIR / "data"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
-    currency: str = "USD"
+    currency: str = "INR"
     log_level: str = "INFO"  # for the app's own loggers (app.*), e.g. the one-line summary of each chat
-
-    # Test profiles live in app/users.py; requests without an X-User-Id header act for this one.
-    default_user_id: str = "u01"
 
     # Chat attachments (proof such as a photo of a damaged item): PNG, JPG or PDF up to this size.
     upload_max_mb: float = 5.0
@@ -40,7 +37,7 @@ class Settings(BaseSettings):
     safety_moderation: bool = False
     # Uploaded files that were never sent to support are deleted at startup after this many hours.
     upload_retention_hours: int = 48
-    # Per user (and IP) limits on chat messages and uploads per minute; 0 turns a limit off.
+    # Per client IP limits on chat messages and uploads per minute; 0 turns a limit off.
     rate_limit_chat_per_min: int = 20
     rate_limit_uploads_per_min: int = 10
 
@@ -91,9 +88,6 @@ class Settings(BaseSettings):
     def orders_path(self) -> Path:
         return self.resolved_data_dir / "orders.xlsx"
 
-    @property
-    def customers_path(self) -> Path:
-        return self.resolved_data_dir / "customers.xlsx"
 
     @property
     def cart_path(self) -> Path:

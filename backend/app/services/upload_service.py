@@ -15,7 +15,6 @@ from pathlib import Path
 from app.config import get_settings
 from app.errors import InvalidUploadError, NotFoundError
 from app.storage.stores import escalations_store
-from app.users import current_user
 from app.utils import now_iso, parse_iso, short_id
 
 # content type -> (accepted extensions, file signature check)
@@ -76,7 +75,7 @@ def save_upload(filename: str, data: bytes, conversation_id: str | None = None) 
     folder = get_settings().uploads_dir
     folder.mkdir(parents=True, exist_ok=True)
     (folder / stored_as).write_bytes(data)
-    row = {"attachment_id": attachment_id, "user_id": current_user().user_id, "conversation_id": conversation_id,
+    row = {"attachment_id": attachment_id, "conversation_id": conversation_id,
            "filename": filename, "content_type": content_type, "size": len(data), "stored_as": stored_as,
            "created_at": now_iso(), "ticket_id": None}
     with escalations_store().transaction() as tx:
@@ -91,8 +90,7 @@ def _to_file(row: dict) -> StoredFile:
 
 
 def _mine(tx) -> list[dict]:
-    uid = current_user().user_id
-    return [r for r in tx.table("attachments").all() if r.get("user_id") == uid]
+    return tx.table("attachments").all()
 
 
 def get_upload(attachment_id: str) -> StoredFile:

@@ -3,8 +3,7 @@
 Each order row holds the product (name, description), status, ETA, shipping address, payment
 (method, status) and tracking (carrier, number). The timeline is in `order_events`.
 
-Every query and command only sees the current user's orders (customer_email = the profile's email,
-see app/users.py): another customer's order ID is "not found", exactly like an unknown one.
+All orders belong to the one customer of this demo (app/customer.py).
 """
 
 import re
@@ -12,6 +11,7 @@ from collections.abc import Sequence
 from datetime import timedelta
 
 from app.config import get_settings
+from app.customer import CUSTOMER
 from app.errors import ConflictError, NotFoundError
 from app.schemas.orders import (
     SHIPPED_STATUSES,
@@ -25,7 +25,6 @@ from app.schemas.orders import (
 from app.services.catalog_service import ensure_available, get_product
 from app.storage.stores import orders_store
 from app.storage.xlsx_store import Row, Transaction
-from app.users import current_user
 from app.utils import digits, now_iso
 
 _ORDER_FIELDS = set(Order.model_fields) - {"timeline"}
@@ -44,14 +43,10 @@ def _build(row: Row, events: list[Row]) -> Order:
     return Order(**{k: v for k, v in row.items() if k in _ORDER_FIELDS}, timeline=_timeline(events))
 
 
-def _mine(row: Row) -> bool:
-    return str(row.get("customer_email") or "").strip().lower() == current_user().email
-
-
 def _load(tx: Transaction, order_id: str) -> Order:
     order_id = order_id.strip().upper()
     row = tx.table("orders").first(order_id=order_id)
-    if not row or not _mine(row):
+    if not row:
         raise NotFoundError(f"Order {order_id} not found")
     return _build(row, tx.table("order_events").find(order_id=order_id))
 
@@ -91,12 +86,10 @@ def _apply_status(tx: Transaction, order: Order, status: str) -> None:
 
 # ---- queries -------------------------------------------------------------------------------
 
-def list_orders(email: str | None = None) -> list[Order]:
-    """The current user's orders, newest first. An `email` other than theirs gives an empty list."""
-    if email and email.strip().lower() != current_user().email:
-        return []
+def list_orders() -> list[Order]:
+    """The customer's orders, newest first."""
     with orders_store().transaction() as tx:
-        rows = [r for r in tx.table("orders").all() if _mine(r)]
+        rows = tx.table("orders").all()
         events = tx.table("order_events").all()
     orders = [_build(r, [e for e in events if e["order_id"] == r["order_id"]]) for r in rows]
     return sorted(orders, key=lambda o: o.ordered_at, reverse=True)
@@ -112,11 +105,11 @@ _SEARCH_FIELDS = ("order_id", "product_name", "product_description", "status", "
 _SKIP = {"the", "and", "for", "with", "order", "orders", "my", "your", "where", "what", "is", "are", "of"}
 
 
-def search_orders(email: str | None = None, query: str = "", status: str | Sequence[str] | None = None,
+def search_orders(query: str = "", status: str | Sequence[str] | None = None,
                   payment_status: str | Sequence[str] | None = None) -> list[Order]:
     """Search the orders sheet: filter by status / payment status, then rank by how many words of the
     query appear in the order (ID, product name and description, payment, carrier, tracking number)."""
-    orders = list_orders(email)
+    orders = list_orders()
     if status:
         wanted = {status} if isinstance(status, str) else set(status)
         orders = [o for o in orders if o.status in wanted]
@@ -137,9 +130,9 @@ def search_orders(email: str | None = None, query: str = "", status: str | Seque
     return [o for sc, o in scored if sc > 0]
 
 
-def find_active_order(email: str | None = None) -> Order | None:
+def find_active_order() -> Order | None:
     """The order a customer most likely means by 'my order': the one furthest along that isn't finished."""
-    active = [o for o in list_orders(email) if o.status not in ("delivered", "cancelled")]
+    active = [o for o in list_orders() if o.status not in ("delivered", "cancelled")]
     return max(active, key=lambda o: STATUS_RANK[o.status], default=None)
 
 
@@ -157,12 +150,12 @@ def create_order(data: OrderCreate) -> Order:
         now, eta = now_iso(), now_iso(timedelta(days=5))
         orders.append({
             "order_id": order_id,
-            "customer_email": current_user().email,  # always the signed-in profile
+            "customer_email": CUSTOMER.email,
             "product_id": product.product_id, "product_name": product.name, "product_image": product.image,
             "product_description": product.description, "quantity": data.quantity, "unit_price": product.price,
             "total": round(product.price * data.quantity, 2),
             "currency": settings.currency, "ordered_at": now, "status": "placed", "eta": eta,
-            "shipping_address": data.shipping_address or current_user().address, "payment_method": data.payment_method,
+            "shipping_address": data.shipping_address or CUSTOMER.address, "payment_method": data.payment_method,
             "payment_status": "pending" if "cash" in data.payment_method.lower() else "paid",
             "updated_at": now,
         })

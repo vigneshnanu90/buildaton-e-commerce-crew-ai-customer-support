@@ -5,7 +5,8 @@ import { CheckCircle2, Clock, Loader2, Mail, Paperclip, Send } from "lucide-reac
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api/http";
 import type { EscalationTicket, Order } from "@/lib/types";
-import { useChat, useUser } from "./providers";
+import { useChat } from "./providers";
+import { CUSTOMER } from "@/lib/customer";
 import { AttachButton, FileChip, UploadStatus, useUploader } from "./uploads";
 
 /** What the customer filled in, shown on the confirmation so it's clear the form above was sent. */
@@ -58,16 +59,15 @@ export function TicketConfirmation({ ticket, sent, compact = false, duplicate = 
 export function EscalationForm({ orderId, conversationId, compact = false, onSent }: {
   orderId?: string; conversationId?: string; compact?: boolean; onSent?: (t: EscalationTicket) => void;
 }) {
-  const { user } = useUser();
   const chatFiles = useChat().files; // files already attached in this chat go with the email automatically
   const uploader = useUploader(conversationId);
   const [form, setForm] = useState({
-    name: user.name, email: user.email, subject: orderId ? `Help with order #${orderId}` : "", message: "", order_id: orderId ?? "",
+    name: CUSTOMER.name, email: CUSTOMER.email, subject: orderId ? `Help with order #${orderId}` : "", message: "", order_id: orderId ?? "",
   });
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
   const [errorText, setErrorText] = useState<string | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
-  useEffect(() => { api.listOrders(user.email).then(setOrders).catch(() => setOrders([])); }, [user.email]);
+  useEffect(() => { api.listOrders().then(setOrders).catch(() => setOrders([])); }, []);
   const [ticket, setTicket] = useState<EscalationTicket | null>(null);
   const [duplicate, setDuplicate] = useState<EscalationTicket | null>(null);
   // the form is much taller than the confirmation that replaces it: bring the confirmation into view

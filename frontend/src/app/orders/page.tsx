@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { MessageCircle, RotateCcw, Search, Truck } from "lucide-react";
 import { Card, PaymentPill, SectionTitle, Skeleton, StatusPill } from "@/components/ui";
 import { OrderTimeline } from "@/components/order-timeline";
-import { useChat, useUser } from "@/components/providers";
+import { useChat } from "@/components/providers";
 import { api } from "@/lib/api";
 import { dayOnly, etaDay, money } from "@/lib/format";
 import type { Order } from "@/lib/types";
@@ -14,13 +14,12 @@ function OrdersView() {
   const params = useSearchParams();
   const router = useRouter();
   const { send, setDrawerOpen } = useChat();
-  const { user } = useUser();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [query, setQuery] = useState("");
   const [lookupError, setLookupError] = useState<string | null>(null);
   const selectedId = params.get("id");
 
-  useEffect(() => { api.listOrders(user.email).then(setOrders).catch(() => setOrders([])); }, [user.email]);
+  useEffect(() => { api.listOrders().then(setOrders).catch(() => setOrders([])); }, []);
   const selected = orders?.find((o) => o.order_id === selectedId) ?? orders?.[0] ?? null;
 
   const lookup = async (e: React.FormEvent) => {

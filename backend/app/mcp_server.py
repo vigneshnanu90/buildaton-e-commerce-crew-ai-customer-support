@@ -10,8 +10,8 @@ Left out on purpose: the transfer tools (handoffs inside the crew), show_escalat
 NovaShop's own chat UI) and record_answer (it writes to the FAQ knowledge base, which only the Support
 Agent's checked flow may do).
 
-Like X-User-Id in the API, the server acts for one test profile (--user, default u01): it's a local
-demo, not authentication. Results are the trimmed JSON the agents read (for_model).
+Like the API, the server acts for the one demo customer (app/customer.py): it's a local demo, not
+authentication. Results are the trimmed JSON the agents read (for_model).
 
     cd backend
     python -m app.mcp_server orders --user u02                 # stdio (Claude Desktop, Cursor)
@@ -29,38 +29,33 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from app.agents.tools import ORDER_TOOLS, escalate_to_human, for_model, search_faqs
-from app.users import Profile, get_profile, use_user
+from app.customer import CUSTOMER
 
 SERVERS: dict[str, tuple[str, list[Callable[..., str]]]] = {
-    "orders": ("Look up and manage the signed-in customer's NovaShop orders, cart and the product catalog.",
+    "orders": ("Look up and manage the customer's NovaShop orders, cart and the product catalog.",
                ORDER_TOOLS),
     "support": ("Search NovaShop's FAQ knowledge base (vector + keyword search) and escalate a case to the human "
                 "support team by email.", [search_faqs, escalate_to_human]),
 }
 
 
-def _as_user(fn: Callable[..., str], profile: Profile) -> Callable[..., str]:
-    """`fn` run for `profile`, returning what the agents read. Keeps the name, docstring and signature,
-    which FastMCP turns into the tool's schema."""
+def _as_tool(fn: Callable[..., str]) -> Callable[..., str]:
+    """`fn` returning what the agents read. Keeps the name, docstring and signature, which FastMCP turns
+    into the tool's schema."""
     @wraps(fn)
     def run(*args: Any, **kwargs: Any) -> str:
-        with use_user(profile):
-            return for_model(fn(*args, **kwargs))
+        return for_model(fn(*args, **kwargs))
     run.__signature__ = inspect.signature(fn)  # type: ignore[attr-defined]
     return run
 
 
-def build_server(name: str, user_id: str = "u01", **settings: Any) -> FastMCP:
+def build_server(name: str, **settings: Any) -> FastMCP:
     if name not in SERVERS:
         raise ValueError(f"Unknown server '{name}'. Choose one of: {', '.join(SERVERS)}.")
-    profile = get_profile(user_id)
-    if profile is None:
-        raise ValueError(f"Unknown user '{user_id}'. Use u01 … u10.")
     instructions, tools = SERVERS[name]
-    server = FastMCP(f"novashop-{name}", instructions=f"{instructions} Acting for {profile.name} ({profile.user_id}).",
-                     **settings)
+    server = FastMCP(f"novashop-{name}", instructions=f"{instructions} Acting for {CUSTOMER.name}.", **settings)
     for fn in tools:
-        server.add_tool(_as_user(fn, profile), name=fn.__name__, description=inspect.getdoc(fn))
+        server.add_tool(_as_tool(fn), name=fn.__name__, description=inspect.getdoc(fn))
     return server
 
 
@@ -74,7 +69,6 @@ def _prepare_data() -> None:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.mcp_server", description=__doc__.split("\n\n")[0])
     parser.add_argument("server", choices=sorted(SERVERS))
-    parser.add_argument("--user", default="u01", help="test profile the tools act for (u01 … u10)")
     parser.add_argument("--transport", default="stdio", choices=["stdio", "streamable-http", "sse"])
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
@@ -84,7 +78,7 @@ def main(argv: list[str] | None = None) -> None:
     from app.config import get_settings
     get_settings.cache_clear()
     _prepare_data()
-    server = build_server(args.server, args.user, host=args.host, port=args.port)
+    server = build_server(args.server, host=args.host, port=args.port)
     server.run(transport=args.transport)
 
 

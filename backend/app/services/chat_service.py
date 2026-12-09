@@ -30,7 +30,6 @@ from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.escalations import Attachment
 from app.services import safety_service, upload_service
 from app.services.upload_service import StoredFile
-from app.users import current_user
 from app.utils import short_id
 
 log = logging.getLogger(__name__)
@@ -59,9 +58,9 @@ def _log_summary(req: ChatRequest, response: ChatResponse, started: float, fallb
     """One line per chat message, easy to grep or ship to a log tool (no message text: it may hold PII)."""
     usage = response.usage
     log.info(
-        "chat request_id=%s user=%s conversation=%s engine=%s route=%s tool=%s intent=%s safety=%s "
+        "chat request_id=%s conversation=%s engine=%s route=%s tool=%s intent=%s safety=%s "
         "fallback=%s files=%d latency_ms=%d tokens=%s llm_calls=%s",
-        REQUEST_ID.get(), current_user().user_id, req.conversation_id, response.engine,
+        REQUEST_ID.get(), req.conversation_id, response.engine,
         ">".join(response.route) or "-", response.tool or "-", response.intent or "-", response.safety or "-",
         fallback, len(response.files), (time.perf_counter() - started) * 1000,
         usage.total_tokens if usage else "-", usage.llm_calls if usage else "-",
@@ -158,7 +157,7 @@ async def _answer(req: ChatRequest, files: list[StoredFile],
         # "Where is order NV558721?" needs one lookup, not three OpenAI calls: answer it from orders.xlsx
         quick = None if files or not settings.quick_order_status else rules_router.quick_order_status(req)
         if quick:
-            await conversations.append(f"{current_user().user_id}:{req.conversation_id}",
+            await conversations.append(req.conversation_id,
                                        ("user", req.message), ("assistant", quick.reply))
             return quick, False
         try:

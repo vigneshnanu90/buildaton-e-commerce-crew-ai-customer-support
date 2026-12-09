@@ -54,7 +54,7 @@
   <div class="layer l1">
     <div class="name"><small>LAYER 1</small><b>User interface</b></div>
     <div class="row">
-      <div class="box"><h3>🛍️ 3D store (Next.js 16)</h3><p>Orders, cart, catalog, help center · 10 test customers</p></div>
+      <div class="box"><h3>🛍️ 3D store (Next.js 16)</h3><p>Orders, cart, catalog, help center · one customer, prices in ₹</p></div>
       <div class="arrow">→</div>
       <div class="box"><h3>💬 Chat with Nova</h3><p>Docked chat · attach photo / PDF proof · reply <b>streams in</b> as it's written</p></div>
       <div class="arrow">→</div>
@@ -66,7 +66,7 @@
   <div class="layer l2">
     <div class="name"><small>LAYER 2</small><b>API &amp; safety gate<br><span style="font-size:17px;color:var(--muted);font-weight:400">FastAPI</span></b></div>
     <div class="row">
-      <div class="box"><h3>🔌 <code>POST /api/chat/stream</code></h3><p>Server-Sent Events · user from <code>X-User-Id</code>, data scoped per customer · rate limits</p></div>
+      <div class="box"><h3>🔌 <code>POST /api/chat/stream</code></h3><p>Server-Sent Events · one demo customer · rate limits</p></div>
       <div class="arrow">→</div>
       <div class="box"><h3>🛡️ Safety gate</h3><p><span class="ok">✔ allowed</span> → agents &nbsp; <span class="no">✘ injection, abuse, card / ID numbers</span> → refused &amp; logged (masked)</p></div>
       <div class="arrow">→</div>
@@ -101,7 +101,7 @@
   <div class="layer l5">
     <div class="name"><small>LAYER 5</small><b>Data stores</b></div>
     <div class="row">
-      <div class="box"><h3>👤 customers.xlsx</h3><p>10 customer profiles · edits saved</p></div>
+      <div class="box"><h3>💰 Rupees</h3><p>200-product catalog, orders &amp; cart priced in ₹</p></div>
       <div class="box"><h3>📄 orders.xlsx</h3><p>Orders, timelines, 200-product catalog</p></div>
       <div class="box"><h3>🛒 cart.xlsx</h3><p>Add = row added · remove = row deleted · history</p></div>
       <div class="box"><h3>📚 FAQ → ChromaDB + BM25</h3><p>50 FAQs + learned answers</p></div>

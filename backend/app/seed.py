@@ -1,20 +1,19 @@
 """Sample data written into the xlsx workbooks and Markdown FAQ documents: the 200-product catalog
-(app/catalog_seed.py), 16 orders for the original demo customer Alex (u01) covering every order status
-and payment status, and a few orders and a cart for each of the other 9 test profiles (app/users.py).
-Alex's first three orders and cart match the UI's mock mode (frontend/src/lib/mock-data.ts)."""
+(app/catalog_seed.py) and 16 orders for the demo customer (app/customer.py) covering every order status
+and payment status, all in rupees. The first three orders and the cart match the UI's mock mode
+(frontend/src/lib/mock-data.ts)."""
 
 from datetime import datetime, timedelta
 
 from app.catalog_seed import CATALOG
 from app.config import Settings, get_settings
+from app.customer import CUSTOMER
 from app.faq_seed import FAQ_DOCS
 from app.schemas.orders import STATUS_LABEL, STATUS_RANK
-from app.storage.stores import cart_store, customers_store, escalations_store, orders_store, safety_store
-from app.users import PROFILES
+from app.storage.stores import cart_store, escalations_store, orders_store, safety_store
 
-ALEX = PROFILES[0]
-EMAIL = ALEX.email
-HOME = ALEX.address
+EMAIL = CUSTOMER.email
+HOME = CUSTOMER.address
 
 ORDERS: list[dict] = []
 ORDER_EVENTS: list[dict] = []
@@ -36,7 +35,7 @@ def _add(order_id, product_id, qty, ordered_at, status, *, eta=None, delivered_a
     ORDERS.append({
         "order_id": order_id, "customer_email": email, "product_id": product_id, "product_name": p["name"],
         "product_image": p["image"], "product_description": p["description"], "quantity": qty,
-        "unit_price": p["price"], "total": round(p["price"] * qty, 2), "currency": "USD", "ordered_at": ordered_at,
+        "unit_price": p["price"], "total": round(p["price"] * qty, 2), "currency": "INR", "ordered_at": ordered_at,
         "status": status, "eta": eta, "shipping_address": address, "payment_method": payment[0],
         "payment_status": payment[1], "carrier": tracking[0], "tracking_number": tracking[1],
         "updated_at": cancelled_at or delivered_at or ordered_at,
@@ -90,7 +89,7 @@ _add("NV561230", "P-1004", 1, "2026-12-04T09:30:00Z", "shipped", eta="2026-12-08
 _add("NV547812", "P-1005", 2, "2026-12-03T19:45:00Z", "shipped", eta="2026-12-09T20:00:00Z",
      payment=("Apple Pay", "paid"), tracking=("USPS", "9400111899223344556677"))
 _add("NV509731", "P-1002", 1, "2026-12-03T12:00:00Z", "processing", eta="2026-12-09T20:00:00Z",
-     payment=("Mastercard •••• 5521", "paid"), address="14 Market Lane, Manchester")
+     payment=("Mastercard •••• 5521", "paid"), address="Flat 4B, 22 MG Road, Bengaluru 560001")
 _add("NV542095", "P-1006", 1, "2026-12-01T11:05:00Z", "cancelled", cancelled_at="2026-12-01T15:30:00Z",
      payment=("Visa •••• 4242", "refunded"))
 _add("NV512985", "P-3003", 1, "2026-11-30T10:00:00Z", "cancelled", cancelled_at="2026-11-30T10:45:00Z",
@@ -109,65 +108,11 @@ _add("NV516402", "P-2210", 3, "2026-11-15T20:05:00Z", "delivered", delivered_at=
      payment=("PayPal", "paid"), tracking=("USPS", "9400111899223300112233"))
 
 CART = [
-    {"item_id": "ci_1", "user_id": "u01", "product_id": "P-1021", "name": "Insulated Water Bottle", "image": "🧴",
-     "price": 24.5, "quantity": 1, "added_at": "2026-12-05T09:00:00Z", "updated_at": "2026-12-05T09:00:00Z"},
-    {"item_id": "ci_2", "user_id": "u01", "product_id": "P-2210", "name": "Merino Wool Socks (3-pack)", "image": "🧦",
-     "price": 18.0, "quantity": 2, "added_at": "2026-12-05T09:05:00Z", "updated_at": "2026-12-05T09:05:00Z"},
+    {"item_id": "ci_1", "product_id": "P-1021", "name": "Insulated Water Bottle", "image": "🧴",
+     "price": 2099, "quantity": 1, "added_at": "2026-12-05T09:00:00Z", "updated_at": "2026-12-05T09:00:00Z"},
+    {"item_id": "ci_2", "product_id": "P-2210", "name": "Merino Wool Socks (3-pack)", "image": "🧦",
+     "price": 1499, "quantity": 2, "added_at": "2026-12-05T09:05:00Z", "updated_at": "2026-12-05T09:05:00Z"},
 ]
-
-# ---- the other 9 test profiles: a few orders and a cart each ------------------------------------------
-
-_PAYMENTS = [("Visa •••• 1881", "paid"), ("PayPal", "paid"), ("Mastercard •••• 3010", "paid"),
-             ("Apple Pay", "paid"), ("Cash on delivery", "pending")]
-_CARRIERS = [("UPS", "1Z999AA1"), ("DHL", "49302"), ("FedEx", "77129"), ("USPS", "94001118")]
-# (product_id, quantity, status) per profile, newest first
-_HISTORY = {
-    "u02": [("P-4005", 1, "out_for_delivery"), ("P-1008", 1, "delivered"), ("P-4022", 1, "cancelled"), ("P-3002", 2, "delivered")],
-    "u03": [("P-1010", 1, "processing"), ("P-4013", 1, "shipped"), ("P-1005", 1, "delivered")],
-    "u04": [("P-4015", 1, "placed"), ("P-1007", 1, "delivered"), ("P-4009", 1, "delivered")],
-    "u05": [("P-1004", 1, "shipped"), ("P-4002", 2, "delivered"), ("P-1021", 3, "delivered")],
-    "u06": [("P-4025", 1, "processing"), ("P-1006", 1, "cancelled"), ("P-4014", 1, "delivered")],
-    "u07": [("P-4007", 1, "out_for_delivery"), ("P-1002", 1, "delivered"), ("P-4011", 1, "delivered"), ("P-3001", 1, "delivered")],
-    "u08": [("P-4001", 1, "placed"), ("P-1009", 2, "delivered"), ("P-4040", 1, "delivered")],
-    "u09": [("P-1003", 1, "shipped"), ("P-4026", 1, "delivered"), ("P-2210", 2, "cancelled")],
-    "u10": [("P-4010", 1, "processing"), ("P-1001", 1, "delivered"), ("P-4033", 1, "delivered")],
-}
-_CARTS = {
-    "u02": [("P-4006", 1)], "u03": [("P-3001", 1), ("P-1021", 2)], "u04": [("P-1003", 1)],
-    "u05": [("P-4030", 1)], "u06": [("P-1008", 1), ("P-4003", 1)], "u07": [],
-    "u08": [("P-1005", 1)], "u09": [("P-4012", 2)], "u10": [("P-1007", 1), ("P-2210", 1)],
-}
-
-
-def _seed_other_profiles() -> None:
-    products = {p["product_id"]: p for p in CATALOG}
-    base = datetime(2026, 12, 5, 10, 0)
-    for n, profile in enumerate(PROFILES[1:], start=1):
-        for k, (pid, qty, status) in enumerate(_HISTORY[profile.user_id]):
-            ordered = base - timedelta(days=k * 4 + n % 3, hours=n)
-            order_id = f"NV7{n:02d}{k:03d}"
-            payment = _PAYMENTS[(n + k) % len(_PAYMENTS)]
-            if status == "cancelled":
-                payment = (payment[0], "refunded" if payment[1] == "paid" else "pending")
-            carrier, prefix = _CARRIERS[(n + k) % len(_CARRIERS)]
-            tracking = (carrier, f"{prefix}{n:02d}{k:02d}{4410 + n * 7}") if status in (
-                "shipped", "out_for_delivery", "delivered") else (None, None)
-            kwargs = {"payment": payment, "tracking": tracking, "address": profile.address, "email": profile.email}
-            if status == "delivered":
-                kwargs["delivered_at"] = _iso(ordered + timedelta(days=3, hours=4))
-            elif status == "cancelled":
-                kwargs["cancelled_at"] = _iso(ordered + timedelta(hours=2))
-            else:
-                kwargs["eta"] = _iso((ordered + timedelta(days=5)).replace(hour=20, minute=0))
-            _add(order_id, pid, qty, _iso(ordered), status, **kwargs)
-        for j, (pid, qty) in enumerate(_CARTS[profile.user_id], start=1):
-            p, at = products[pid], _iso(base + timedelta(minutes=10 * j))
-            CART.append({"item_id": f"ci_{profile.user_id}_{j}", "user_id": profile.user_id, "product_id": pid,
-                         "name": p["name"], "image": p["image"], "price": p["price"], "quantity": qty,
-                         "added_at": at, "updated_at": at})
-
-
-_seed_other_profiles()
 
 
 def _write_faqs(settings: Settings, reset: bool) -> None:
@@ -186,10 +131,9 @@ def _write_faqs(settings: Settings, reset: bool) -> None:
 
 
 def _upgrade() -> list[str]:
-    """Bring data files from before the test profiles and the 200-product catalog up to date, keeping
-    every existing row: missing catalog products (and brand / type / stock on the original ones), the
-    sample orders of the new profiles, and their carts if that profile never had one. New columns are
-    added by the store itself."""
+    """Bring data files from before the 200-product catalog up to date, keeping every existing row:
+    missing catalog products (and brand / type / stock on the original ones) and missing sample orders.
+    New columns are added by the store itself."""
     written = []
     with orders_store().transaction() as tx:
         catalog, orders, events = tx.table("catalog"), tx.table("orders"), tx.table("order_events")
@@ -215,26 +159,12 @@ def _upgrade() -> list[str]:
             tx.dirty = True
         if tx.dirty:
             written.append(orders_store().path.name)
-    with cart_store().transaction() as tx:
-        cart, log = tx.table("cart"), tx.table("cart_log")
-        for row in cart.all():  # rows from before profiles belong to the original demo customer
-            if row.get("user_id") is None:
-                cart.update({"item_id": row["item_id"]}, {"user_id": PROFILES[0].user_id})
-                tx.dirty = True
-        seen = {r.get("user_id") for r in cart.all()} | {r.get("user_id") for r in log.all()}
-        for row in CART:
-            if row["user_id"] != PROFILES[0].user_id and row["user_id"] not in seen:
-                cart.append(row)
-                tx.dirty = True
-        if tx.dirty:
-            written.append(cart_store().path.name)
     return written
 
 
-def _customers() -> list[dict]:
-    """The sample customer profiles as rows of customers.xlsx."""
-    now = datetime.now().isoformat(timespec="seconds")
-    return [{**p.model_dump(), "created_at": now, "updated_at": now} for p in PROFILES]
+def _in_dollars() -> bool:
+    with orders_store().transaction() as tx:
+        return any(r.get("currency") == "USD" for r in tx.table("orders").all())
 
 
 def ensure_data(reset: bool = False) -> list[str]:
@@ -242,14 +172,17 @@ def ensure_data(reset: bool = False) -> list[str]:
     Returns the names of the files written."""
     settings = get_settings()
     written = []
+    # data from before prices moved to rupees: the sample orders and cart are rewritten in rupees
+    orders, cart = orders_store(), cart_store()
+    dollars = not reset and orders.exists() and _in_dollars()
+    money_stores = (orders, cart)
     for store, seed in (
-        (customers_store(), {"customers": _customers()}),
-        (orders_store(), {"orders": ORDERS, "order_events": ORDER_EVENTS, "catalog": CATALOG}),
-        (cart_store(), {"cart": CART}),
+        (orders, {"orders": ORDERS, "order_events": ORDER_EVENTS, "catalog": CATALOG}),
+        (cart, {"cart": CART}),
         (escalations_store(), {}),
         (safety_store(), {}),
     ):
-        if reset or not store.exists():
+        if reset or not store.exists() or (store in money_stores and dollars):
             store.create(seed)
             written.append(store.path.name)
             if "orders" in seed:

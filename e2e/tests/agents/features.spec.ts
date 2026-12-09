@@ -6,17 +6,15 @@ import { tc } from "../../helpers/tc";
 
 test.beforeEach(() => resetData());
 
-tc("AGT-USR-01", "The Order Agent answers from the signed-in profile's orders only", {
-  type: "positive", req: ["REQ-USERS", "REQ-ORDERS"],
-  expected: "As Priya (u02): order cards are all priya@example.com; asking for Alex's NV558721 gives no order card",
+tc("AGT-CUS-01", "The Order Agent answers for the demo customer, in rupees", {
+  type: "positive", req: ["REQ-CUSTOMER", "REQ-ORDERS"],
+  expected: "'Show me my orders': order cards are all vignesh@example.com in INR; the reply has no dollar amounts",
 }, async ({ request }) => {
-  const conv = newConversation("usr");
-  const r = await chat(request, conv, "Show me my orders", { user: "u02" });
+  const r = await chat(request, newConversation("cus"), "Show me my orders");
   const orders = cards(r, "order").map((c) => c.order);
   expect(orders.length).toBeGreaterThan(0);
-  for (const o of orders) expect(o.customer_email).toBe("priya@example.com");
-  const other = await chat(request, newConversation("usr"), "Where is order NV558721?", { user: "u02" });
-  expect(cards(other, "order")).toHaveLength(0);
+  for (const o of orders) expect(o).toMatchObject({ customer_email: "vignesh@example.com", currency: "INR" });
+  expect(r.reply).not.toMatch(/\$\s?\d/);
 });
 
 tc("AGT-CAT-01", "Out-of-stock product: the Order Agent offers substitutes from other brands", {
@@ -44,7 +42,7 @@ tc("AGT-ESC-DUP-01", "Asking for a human again about the same order shows the op
   expected: "Ticket for NV558721 exists: the reply has an escalation_ticket card marked duplicate with that ID, no new form, still 1 ticket",
 }, async ({ request }) => {
   const t = await (await request.post("/api/escalations", {
-    data: { name: "Alex", email: "alex@example.com", subject: "Late", message: "Late", order_id: "NV558721" },
+    data: { name: "Vignesh", email: "vignesh@example.com", subject: "Late", message: "Late", order_id: "NV558721" },
   })).json();
   const r = await chat(request, newConversation("dup"), "My order NV558721 is late, I want to talk to a human");
   expect(r.agent).toBe("support");
@@ -67,7 +65,7 @@ tc("AGT-ATT-01", "A photo sent in chat is told to the agents and emailed with th
   expect(r.route).toContain("support_agent");
   expect(r.reply).not.toMatch(/I (can see|looked at|see in) (the|your) (photo|image|picture)/i);
   const t = await (await request.post("/api/escalations", {
-    data: { name: "Alex", email: "alex@example.com", subject: "Broken mugs", message: "See photo", conversation_id: conv },
+    data: { name: "Vignesh", email: "vignesh@example.com", subject: "Broken mugs", message: "See photo", conversation_id: conv },
   })).json();
   expect(t.attachments).toEqual(["broken-mug.jpg"]);
 });

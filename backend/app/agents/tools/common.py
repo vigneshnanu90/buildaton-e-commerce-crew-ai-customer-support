@@ -12,7 +12,6 @@ from app.errors import ConflictError, DetailedConflictError, NotFoundError, Stor
 from app.schemas.orders import Order
 from app.services import catalog_service
 from app.services.orders_service import AFTER_SHIPPING_ADDRESS, AFTER_SHIPPING_CANCEL
-from app.users import current_user
 from app.utils import is_overdue, relative_day
 
 # The chat's conversation_id, so an escalation sent from a tool carries the files attached in that chat.
@@ -114,6 +113,3 @@ def _product_id(product: str) -> str:
         raise NotFoundError(f"No product matches '{product}'.{hint} Use list_products to search the catalog.")
     return match.product_id
 
-
-def _customer_email() -> str:
-    return current_user().email

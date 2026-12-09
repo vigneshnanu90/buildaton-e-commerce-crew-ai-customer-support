@@ -23,7 +23,6 @@ def warm_up() -> float:
     from app.agents.crew import SupportFlow
     from app.agents.runner import get_llm, get_stream_llm
     from app.config import get_settings
-    from app.users import default_profile, use_user
 
     class OfflineLLM(BaseLLM):
         """Answers every call with a short text: the Managing Agent replies itself and the flow ends."""
@@ -43,9 +42,8 @@ def warm_up() -> float:
     if get_settings().openai_api_key:  # the OpenAI clients (no request is sent)
         get_llm()
         get_stream_llm()
-    with use_user(default_profile()):
-        flow = SupportFlow(OfflineLLM())
-        asyncio.run(flow.kickoff_async(inputs={"message": "hi", "history": []}))
+    flow = SupportFlow(OfflineLLM())
+    asyncio.run(flow.kickoff_async(inputs={"message": "hi", "history": []}))
     return time.perf_counter() - started
 
 
