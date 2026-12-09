@@ -4,6 +4,8 @@ UI → FastAPI → Managing Agent → Order Agent (cart append · orders xlsx) /
 
 Run: **2026-12-09 03:15 UTC** · commit `c853b87` + the uncommitted changes committed with this report · 1010.4 s in total
 
+> **Newer runs (Dec 9, 2026, after this report):** Playwright `ui` **40/40** and live `agents` **38/38**, and `api` passing on every push in CI; backend 308 pytest at 94% coverage. See the README's [Testing](README.md#testing) section. This page is the last full run of all three projects together.
+
 > The one failure, AGT-ESC-02, is **DEF-03** (see Defects): fixed in fast routing and re-tested live in run 10, where all four escalation cases passed. Since this run, escalation email goes through a Gmail MCP server; the suite sets no inbox, so tickets stay `queued` either way.
 
 ## Summary

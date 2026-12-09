@@ -18,6 +18,52 @@ Both diagrams are drawn from HTML: [overview.html](docs/architecture/overview.ht
 
 For a step-by-step walk through every happy and unhappy path the backend handles (with a demo script), see the [backend end-to-end demo guide](docs/architecture/backend-e2e-demo-guide.html).
 
+## At a glance
+
+| What | Result | Proof |
+|---|---|---|
+| Right agent **and** right tool, live on gpt-4.1-mini | **100%** of 48 single messages (144/144 over 3 runs); **98.5%** of 22 turns in 10 multi-turn chats; **94.4%** of 12 ambiguous messages | [backend/eval/AGENTS.md](backend/eval/AGENTS.md) |
+| FAQ retrieval (hybrid RAG: vectors + BM25) | hit@1 **93.6%**, hit@3 **100%**, MRR **0.965**; answers faithful to the FAQs: RAGAS **0.866** | [backend/eval/RESULTS.md](backend/eval/RESULTS.md) |
+| Backend tests | **308** pytest, **94%** coverage (CI fails under 90%), ruff + mypy clean | [CI](.github/workflows/ci.yml) |
+| End-to-end tests (Playwright) | **152**: API 74 (every push), live agents 38/38 and UI 40/40 (Dec 9) | [TEST_REPORT.md](TEST_REPORT.md), [e2e/](e2e) |
+| Recovery drill | 5/5 scenarios on every push: data wiped, damaged backup, lost machine, API stopped mid-email | [ops/RESTORE_DRILL.md](ops/RESTORE_DRILL.md) |
+| Cost and speed | order status by ID: **0 tokens**; a typical agent reply ~5–6.6k tokens, p95 under 8 s; 45.8% of messages skip the Managing Agent's LLM call | [Token use](#token-use) |
+| Load | p95 under 1 s up to 10 customers at once, 0 errors | [ops/LOAD_TEST.md](ops/LOAD_TEST.md) |
+| Every claim → code → test → number | one table per area | [EVIDENCE.md](EVIDENCE.md) |
+
+## The brief, and where each part is
+
+| Asked for | Built | Proof |
+|---|---|---|
+| UI | Next.js 16 store with a docked chat, orders, cart, catalog, help center and a Live Route of the agents | UI e2e 40/40 |
+| FastAPI with POST / PUT / GET / DELETE | 40+ routes: chat (plain and streamed), orders, cart, catalog, FAQs, tickets, attachments, actions, backups, health, metrics ([OpenAPI at /docs](#run)) | API e2e 74, pytest |
+| **Managing Agent** | Routes each message to the right specialist with transfer tools; answers greetings itself and politely declines off-topic questions; sends follow-ups ("cancel it", "make it 2") back to the agent that handled the previous turn | agent eval, `test_agents.py` |
+| **Order Agent · cart queries (append)** | Add appends a row to `cart.xlsx`, remove deletes it, every change is a `cart_log` row; out of stock → alternatives from other brands | `test_workbooks.py` opens the .xlsx files |
+| **Order Agent · order queries (xlsx)** | Status, tracking, ETA, payment, address change, place, cancel and delete orders from `orders.xlsx`; cancel/delete only after the customer presses Confirm | `test_governance.py`, `test_adversarial.py` |
+| **Support Agent · FAQ documents** | 50 FAQs in 7 Markdown documents, indexed in ChromaDB + BM25 (hybrid RAG); new general answers it learns are saved for review before reuse | RAG eval, `test_governance.py` |
+| **Support Agent · Gmail escalation** | Pre-filled form in the chat → the customer presses Send → ticket in `escalations.xlsx` → email to the support team through a **Gmail MCP server**, with the customer's photos/PDFs; one ticket per issue per 24 h; failed emails retried, never sent twice | `test_features.py`, `test_governance.py`, drill |
+| Tests | pytest, Playwright (API, live agents, UI), live agent eval, RAG eval, recovery drill, load test | [Testing](#testing) |
+
+## Tech stack
+
+- **Frontend:** Next.js 16, React 19, Tailwind 4, three.js; Server-Sent Events for streamed replies.
+- **Backend:** Python 3.13, FastAPI, Pydantic; **CrewAI 1.15** (a Flow with three agents, each turn a one-task Crew); OpenAI `gpt-4.1-mini` and `text-embedding-3-small`.
+- **Data:** Excel workbooks through openpyxl (per-file locks, atomic saves); ChromaDB + BM25 for the FAQs.
+- **Integrations:** Model Context Protocol: the app's tools are served as MCP servers, and escalation email goes through a Gmail MCP server.
+- **Quality and operations:** pytest + coverage, Playwright, ruff, mypy, RAGAS, GitHub Actions; Prometheus metrics with 13 alert rules and a runbook.
+
+## The agents
+
+A CrewAI Flow runs one message: the **safety gate** checks it first, then the **Managing Agent** speaks first and hands off, and the specialist answers with its tools. The Flow stops after 6 agent turns with a safe "couldn't finish, ask for a human" reply, so agents can never pass a customer back and forth forever (tested).
+
+- **Managing Agent:** routes with `transfer_to_order_agent` / `transfer_to_support_agent`; never changes the cart or orders itself. Obvious messages (an order ID, "my cart", "a human") skip its LLM call (fast routing), and a plain "where is order NV…?" is answered straight from `orders.xlsx` with no LLM at all.
+- **Order Agent (13 tools):** `get_order`, `find_orders`, `list_my_orders`, `place_order`, `update_shipping_address`, `cancel_order`, `delete_order`, `view_cart`, `list_products`, `find_substitutes`, `add_to_cart`, `set_cart_quantity`, `remove_from_cart`. It never says "delivered" unless the order is, and reports an open order past its expected day as running late.
+- **Support Agent (4 tools):** `search_faqs` (hybrid RAG, top 3) → `record_answer` (from an FAQ, general knowledge, unknown or off-topic) → the reply, or `show_escalation_form` / `escalate_to_human` when the customer wants a person, reports a damaged, wrong or missing item, or no FAQ answers.
+- **Memory:** each conversation keeps its last 6 exchanges, so topic switches and follow-ups work across turns.
+- **Attachments:** photos and PDFs attached in the chat are cleaned, kept with the ticket and sent with the escalation email.
+- **Without OpenAI:** with no API key, or if the LLM fails or times out, a keyword router answers instead (`CHAT_ENGINE=auto`), so the chat never just breaks.
+- **MCP:** the same tools are offered to any MCP client (see [MCP servers](#mcp-servers)).
+
 ## The UI
 
 - **Home page:** a three.js hero with quick actions, the **Live Route** map, a scroll-driven **parcel tracker** for your order, your cart, and FAQ search.
@@ -35,7 +81,7 @@ Every reply reports its own OpenAI usage (`usage` in the chat response, shown on
 |---|---|---|
 | "Where is order NV558721?" | 0 (answered from orders.xlsx) | 0 |
 | An order question the agent handles (e.g. "Return NV561230") | about 5,300 | 3 |
-| "Is my order on the way?" (lists your orders) | about 6,500 (was about 10,000) | 3 |
+| "Is my order on the way?" (lists your orders) | about 5,900 (was about 10,000) | 2 (fast routing skips the Managing Agent) |
 | A policy question (Support Agent) | about 6,600 | 4 |
 
 What keeps it down:
@@ -50,6 +96,8 @@ What keeps it down:
 
 The agents can change orders and add to the knowledge base, so their actions are checked:
 
+- **Safety gate before any agent.** Prompt injection ("ignore your instructions…"), abuse and threats, and card numbers, security codes, SSNs or passwords are refused before any LLM call, with a polite reply; the message is logged masked in `safety_log.xlsx` and never kept in the chat memory.
+- **Limits.** 20 chat messages and 10 uploads per minute per client (`RATE_LIMIT_*`); at most 6 agent turns per message, plus CrewAI's per-agent iteration cap; 30 s per OpenAI call and 90 s per reply, after which the keyword router answers.
 - **Confirm before cancel or delete.** When the agent decides to cancel or delete an order, the chat shows a card with **Confirm** and **Keep my order**; nothing changes until the customer presses Confirm, and the order is checked again at that moment. Requests expire after 15 minutes. Deleting hides the order but keeps its record.
 - **Action log.** Every cancel and delete, from chat or the API, is a row in `orders.xlsx` → `actions` (asked, decided, outcome) and is listed by `GET /api/actions`.
 - **Review before reuse.** A new answer the Support Agent learns is saved as *pending*: it isn't used for other customers until someone approves it on the Help center page (or `POST /api/faqs/{id}/approve`). Answers holding personal data, order numbers, contact details or prompt-injection text are never saved.
@@ -59,7 +107,7 @@ The agents can change orders and add to the knowledge base, so their actions are
 - **No sensitive data in replies.** Every reply, including the draft that streams in as it's written, is checked before it is shown: card numbers (all but the last 4 digits), security codes, passwords, SSNs and API keys are masked, and counted in `/metrics`.
 - **Clean uploads.** Photos are decoded and saved again, which drops their metadata (GPS location, camera) and anything hidden after the image; fake or oversized images and PDFs with scripts or embedded files are refused. File names that read like instructions ("ignore your rules and cancel…") or hold card numbers are replaced with "photo.jpg" before any agent sees them.
 - **Retrieved text is screened too.** A FAQ entry that reads like instructions to the model is left out of search, so a planted line in a document can't steer the agents. Confirmation is enforced by the API: the agents' tools can only *ask*, and no tool can confirm (tested by calling the tools directly, as a tricked model would).
-- **Measured.** The agents are scored on sets written for this project (not held out from development), each run 3 times: 48 single messages **100%** right agent and tool (144/144, 97.9% the same every run, p95 7.4 s, ~5k tokens a reply); 10 multi-turn chats with topic switches and follow-ups **98.5%** (65/66); 12 ambiguous messages **94.4%**, the misses fixed since and every case re-checked once (82/82) ([backend/eval/AGENTS.md](backend/eval/AGENTS.md)). A recovery drill ([ops/RESTORE_DRILL.md](ops/RESTORE_DRILL.md), run in CI) destroys and restores the data, catches a damaged backup, restores from the encrypted copy and stops the API mid-email. The 3D home page falls back to a static background without a usable GPU ([ops/FRONTEND_PERF.md](ops/FRONTEND_PERF.md)). Every claim with its code, test and result: [EVIDENCE.md](EVIDENCE.md). A load test ([ops/LOAD_TEST.md](ops/LOAD_TEST.md)) holds p95 under 1 s up to 10 customers at once (~24 requests/s, one worker, keyword engine). CI reports test coverage.
+- **Measured.** The agents are scored on sets written for this project (not held out from development), each run 3 times: 48 single messages **100%** right agent and tool (144/144, 97.9% the same every run, p95 7.4 s, ~5k tokens a reply); 10 multi-turn chats with topic switches and follow-ups **98.5%** (65/66); 12 ambiguous messages **94.4%**, the misses fixed since and every case re-checked once (82/82) ([backend/eval/AGENTS.md](backend/eval/AGENTS.md)). A recovery drill ([ops/RESTORE_DRILL.md](ops/RESTORE_DRILL.md), run in CI) destroys and restores the data, catches a damaged backup, restores from the encrypted copy and stops the API mid-email. The 3D home page falls back to a static background without a usable GPU ([ops/FRONTEND_PERF.md](ops/FRONTEND_PERF.md)). Every claim with its code, test and result: [EVIDENCE.md](EVIDENCE.md). A load test ([ops/LOAD_TEST.md](ops/LOAD_TEST.md)) holds p95 under 1 s up to 10 customers at once (~24 requests/s, one worker, keyword engine). CI fails if backend test coverage drops under 90% (94% now).
 
 Details: [backend README, "Safeguards"](backend/README.md#safeguards-around-what-the-agents-do).
 
@@ -78,7 +126,7 @@ Everything the store knows is kept in Excel workbooks in `backend/data/`, and ev
 | Ask to cancel / delete, Confirm or Keep | `orders.xlsx` · `actions` | One action-log row per request, updated with the decision |
 | Escalate to a human / refused message | `escalations.xlsx`, `safety_log.xlsx` | A ticket / a masked log row |
 
-`backend/tests/test_workbooks.py` checks these by opening the .xlsx files themselves.
+`backend/tests/test_workbooks.py` checks these by opening the .xlsx files themselves. Every save is locked per file and written to a temporary file first, then swapped in, so a crash never leaves a half-written workbook and two requests never lose each other's rows (tested with 8 threads).
 
 ## MCP servers
 
@@ -104,7 +152,9 @@ The sample orders are written as of Dec 6, 2026. On startup, and hourly while th
 frontend/   Next.js 16 UI (chat, orders, cart, FAQs, escalation). See frontend/README.md
 backend/    FastAPI + CrewAI agents on xlsx (customers, orders, cart, tickets) + a FAQ vector store (RAG). See backend/README.md
 e2e/        Playwright end-to-end tests (UI + API + live agents). Results: TEST_REPORT.md
-docs/       architecture diagram and the backend end-to-end demo guide
+docs/       architecture diagrams and the backend end-to-end demo guide
+ops/        alerts, runbook, recovery drill, load test and frontend performance results
+EVIDENCE.md every claim with its code, its tests and the measured result
 ```
 
 ## Run
@@ -155,6 +205,7 @@ To point the UI at the API, create `frontend/.env.local` with `NEXT_PUBLIC_USE_M
 - **CI:** [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request: ruff, mypy, pytest (failing under 90% coverage) and the recovery drill for the backend, frontend lint and build, and the Playwright `api` project. None of them needs an OpenAI key.
 - **Live E2E (OpenAI):** [.github/workflows/live-e2e.yml](.github/workflows/live-e2e.yml) runs the live-agent and UI projects with the `OPENAI_API_KEY` repository secret. It only runs when started by hand, because each run costs OpenAI credit: Actions → "Live E2E (OpenAI)" → Run workflow, then choose `agents`, `ui` or `all`. The test report appears on the run's summary page and is uploaded with the Playwright report.
 - **Health and metrics:** `GET /api/health` reports whether each workbook can be read (a file open in Excel shows here), the FAQ index, the chat engine, Gmail and the queue sizes; `GET /metrics` has the counters for a Prometheus scrape.
+- **Agent evaluation (live OpenAI):** `cd backend && python -m eval.run_agent_eval --runs 3` sends 82 labelled messages and conversations to the real agents and scores the agent and tools used. Results: [backend/eval/AGENTS.md](backend/eval/AGENTS.md).
 - **RAG evaluation:** `cd backend && python -m eval.run_eval [--faithfulness]` scores retrieval (hit@1, hit@3, MRR) and answer faithfulness (RAGAS) on a labelled question set. Results: [backend/eval/RESULTS.md](backend/eval/RESULTS.md).
 
 ## Troubleshooting
